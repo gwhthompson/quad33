@@ -1,0 +1,14 @@
+# Fixture map — CLEAN: the same exempt row in cited {reason, source} form.
+version: 1
+mpn_values: {}
+blocks: {}
+decks:
+  - file: mini.cir
+    elements:
+      R_FB: { board: fixtureboard, design: R1, groups: [[R5]] }
+    exempt:
+      R_LOAD: { reason: "downstream load model, not a board part", source: "fixture citation — supplement p.294 pot analogue" }
+census:
+  decks: 1
+  blocks: 0
+  mpn_values: 0

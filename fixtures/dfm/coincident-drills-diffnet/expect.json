@@ -1,0 +1,13 @@
+{
+  "class": "coincident-drills-diffnet",
+  "consumer": "normalizeDrills",
+  "pending": false,
+  "description": "two different-net vias drilled at one coordinate — a manufactured short no wire-vs-via gate catches",
+  "defect": {
+    "minConflicts": 1
+  },
+  "clean": {
+    "maxConflicts": 0,
+    "minNotes": 1
+  }
+}

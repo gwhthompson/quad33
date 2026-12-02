@@ -1,0 +1,5 @@
+[
+ {"type":"source_component","source_component_id":"sc0","ftype":"simple_resistor","name":"R5","resistance":64900,"display_resistance":"64.9kΩ"},
+ {"type":"source_component","source_component_id":"sc1","ftype":"simple_capacitor","name":"C1","capacitance":0.0000022,"display_capacitance":"2.2uF"},
+ {"type":"source_component","source_component_id":"sc2","ftype":"simple_chip","name":"C9","manufacturer_part_number":"ECWFD2W474J"}
+]

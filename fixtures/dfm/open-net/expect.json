@@ -1,0 +1,14 @@
+{
+  "class": "open-net",
+  "consumer": "checkCopper",
+  "pending": false,
+  "includeOpen": true,
+  "description": "a two-pad named net whose second pad is unidentifiable to the connectivity map (orphaned pad) — models the amplifier pcbPack GND-fragmentation incident",
+  "defect": {
+    "minHard": 1,
+    "rule": "open"
+  },
+  "clean": {
+    "maxHard": 0
+  }
+}

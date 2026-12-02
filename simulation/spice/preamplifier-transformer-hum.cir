@@ -1,0 +1,112 @@
+* Preamplifier M12019, one channel: hum induced by the power supply's toroidal transformer in the
+* loop of the phono input. A 50 Hz field B through a loop of area A puts an EMF of 2 pi f B A in
+* series with the cartridge, so it takes the same RIAA bass lift as the signal. The central case
+* is 0.5 uT at 10 cm through 2 cm^2, the worst 2 uT through 10 cm^2, with the field falling as
+* 1/r^3 over 3, 5 and 10 cm. The hum's level at the speaker is 86 dB SPL, the level of 4 mV at
+* 1 kHz, plus its ratio to that signal at sk_out, and the central case must stay at least 20 dB
+* under the 44 dB SPL threshold of hearing at 50 Hz in ISO 226 (0.9 dB SPL, a 43.1 dB margin, on
+* the last run).
+*
+* Run: bun run check:spice-acceptance --only preamplifier-transformer-hum.cir
+*      or, from simulation/spice, ngspice -b preamplifier-transformer-hum.cir
+
+.include models/OPA2210_pspice_ngspice.lib
+
+V_HT   ht   0  DC 15
+V_VGND vgnd 0  DC 7.5
+C_byp_ht  ht 0 100n
+C_bulk_ht ht 0 47u
+
+* === Injected magnetic EMF, in series with the cartridge coil (unit AC; the
+*     real EMF magnitudes are applied arithmetically in .control) ===
+V_INJ inj 0 DC 0 AC 1
+R_CART inj cart_coil 485
+L_CART cart_coil cart_sig 550m
+R_DRAIN cart_sig 0 150k
+R_IN    cart_sig 0 68k
+C_CABLE cart_sig 0 150p
+
+C_IN cart_sig cart 470n
+R_bias cart vgnd 1MEG
+
+* === STAGE 1: V5.8-THT RIAA (ADR-034) ===
+X_OPA1 cart inv1 ht 0 riaa_raw OPAx210
+R1_fb riaa_raw mid 64.9k
+C1_fb riaa_raw mid 49.2n
+R2_fb mid inv1 5.36k
+C2_fb mid inv1 14.0n
+R0_fb inv1 r0c0 196
+C0_fb r0c0 vgnd 470u
+R3_hf riaa_raw riaa_out 768
+C3_hf riaa_out 0 1.8n
+
+* === STAGE 2: single-stage 3rd-order SK HP ===
+C4_sk riaa_out n4 470n
+RA_sk n4 vgnd 16.5k
+C_SK1 n4 sk_a 470n
+RB_sk sk_a sk_out 7.5k
+C_SK2 sk_a sk_b 470n
+RC_sk sk_b vgnd 61.9k
+X_OPA2 sk_b sk_out ht 0 sk_out OPAx210
+
+R_load sk_out vgnd 100k
+
+.control
+set klu
+option chgtol=1e-16 trtol=1.0 rshunt=1e12
+
+op
+ac dec 200 10 2000
+
+* Transfers for a UNIT injected source (dB): at 50 Hz (hum) and 1 kHz (signal).
+meas ac t50  find vdb(sk_out) at=50
+meas ac t1k  find vdb(sk_out) at=1000
+
+* Signal reference at sk_out: 4 mV cartridge EMF (5 cm/s @ 1 kHz), same injection
+let sig_db = t1k + 20*log10(4e-3)
+
+* --- Case EMFs:  V_emf = 2*pi*50 * B * A  (B in T, A in m^2) ---
+* Central: B=0.5uT @10cm, A=2cm^2.  Worst: B=2uT @10cm, A=10cm^2.
+* Distance sweep uses 1/r^3 from the 10 cm reference.
+let w = 2*3.14159265358979*50
+* B scales 1/r^3 from the 10 cm reference: (10/5)^3=8, (10/3)^3=37.037
+let emf_c10 = w * 0.5e-6          * 2e-4
+let emf_c05 = w * 0.5e-6*8        * 2e-4
+let emf_c03 = w * 0.5e-6*37.037   * 2e-4
+let emf_w10 = w * 2e-6            * 10e-4
+let emf_w05 = w * 2e-6*8          * 10e-4
+let emf_w03 = w * 2e-6*37.037     * 10e-4
+
+* hum SPL for a given EMF: 86 + [ (t50 + 20log10(emf)) - sig_db ]
+let spl_c10 = 86 + (t50 + 20*log10(emf_c10)) - sig_db
+let spl_c05 = 86 + (t50 + 20*log10(emf_c05)) - sig_db
+let spl_c03 = 86 + (t50 + 20*log10(emf_c03)) - sig_db
+let spl_w10 = 86 + (t50 + 20*log10(emf_w10)) - sig_db
+let spl_w05 = 86 + (t50 + 20*log10(emf_w05)) - sig_db
+let spl_w03 = 86 + (t50 + 20*log10(emf_w03)) - sig_db
+
+* V_hum at sk_out (uV) for the two 10 cm anchors, for cross-check vs the hum budget
+let vhum_c10 = emf_c10 * exp((t50/20)*ln(10)) * 1e6
+let vhum_w10 = emf_w10 * exp((t50/20)*ln(10)) * 1e6
+
+echo ""
+echo "=== Chain transfers (unit injected EMF) ==="
+echo "  sk_out/V_inj: 50 Hz = $&t50 dB, 1 kHz = $&t1k dB  (RIAA boost 50Hz-1k = $&t50 - $&t1k dB, expect +16.9)"
+echo ""
+echo "=== 50 Hz magnetic hum at sk_out + speaker-referred SPL (thr 44 dB SPL) ==="
+echo "  CENTRAL (B=0.5uT@10cm, A=2cm^2): V_hum=$&vhum_c10 uV  SPL: 3cm=$&spl_c03  5cm=$&spl_c05  10cm=$&spl_c10 dB"
+echo "  WORST   (B=2uT@10cm,  A=10cm^2): V_hum=$&vhum_w10 uV  SPL: 3cm=$&spl_w03  5cm=$&spl_w05  10cm=$&spl_w10 dB"
+
+* === GATE (hum budget row 2): central @ nominal 10 cm clears 44 dB SPL by >=20 dB ===
+let margin_c10 = 44 - spl_c10
+echo ""
+if margin_c10 ge 20
+  echo "** PASS: central 50Hz magnetic hum = $&spl_c10 dB SPL, margin $&margin_c10 dB vs ISO226 44 dB (gate >=20)"
+else
+  echo "!! FAIL: central 50Hz magnetic hum = $&spl_c10 dB SPL, margin $&margin_c10 dB vs ISO226 44 dB (need >=20)"
+end
+echo "  (hand chain: +2.7 dB SPL / 41 dB margin; deck ~1.9 dB lower = its"
+echo "   gain-consistent sk_out ratio vs U's 95 mV chassis-loss-skewed anchor — flagged, not tuned.)"
+
+.endc
+.end

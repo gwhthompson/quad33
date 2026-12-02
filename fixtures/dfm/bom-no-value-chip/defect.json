@@ -1,0 +1,23 @@
+[
+  {
+    "case": "no-value chip whose mpn_values truth DISAGREES with the catalogue part",
+    "why": "preamp C9-class line: the board declares no capacitance, so the old gate skipped it silently. The designed value now comes from mpn_values (470 n) and the fitted part is a 100 n — a 4.7x wrong part that must hard-fail as value-mismatch via=mpn_values.",
+    "component": { "name": "C9", "mpn": "ECWFD2W474J", "designedResistance": null, "designedCapacitance": null },
+    "catalogue": { "resistance": null, "capacitance": 1e-7, "category": "Capacitors" },
+    "mpnValues": { "ECWFD2W474J": { "kind": "capacitance", "value": 4.7e-7 } }
+  },
+  {
+    "case": "no-value chip with NO mpn_values row and no board value",
+    "why": "PSU CX1-class line: catalogue types it as a 0.1 uF safety capacitor but nothing declares the designed value, so the comparison cannot run. Must surface as value-uncheckable (soft, visible) rather than being skipped.",
+    "component": { "name": "CX1", "mpn": "B32922C3104K189", "designedResistance": null, "designedCapacitance": null },
+    "catalogue": { "resistance": null, "capacitance": 1e-7, "category": "Capacitors" },
+    "mpnValues": {}
+  },
+  {
+    "case": "board-declared value disagreeing with the catalogue (pre-existing rule, must still fire)",
+    "why": "regression guard: the original value-mismatch path must survive the C14 refactor. 7.5k declared against a 20k part — the exact historical escape this gate exists for.",
+    "component": { "name": "R5", "mpn": "RC0603FR-077K5L", "designedResistance": 7500, "designedCapacitance": null },
+    "catalogue": { "resistance": 20000, "capacitance": null, "category": "Resistors" },
+    "mpnValues": {}
+  }
+]

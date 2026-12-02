@@ -1,0 +1,10 @@
+* id: metered-R
+* title: George's metered values, right channel (C59/C60/C61, TAC2, A2C1/A2C2, R16 4.58k)
+* respin: no
+C4 riaa_out n4 473.7n
+CS1 n4 ska 474.2n
+CS2 ska skb 472.6n
+C_T1 ch_in ch_out 477.2n
+C_A1 amp_in ac_in 2.244u
+C_A2 apost x4 2.2075u
+R15 sk6 0 4.58k

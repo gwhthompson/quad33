@@ -1,0 +1,247 @@
+* The original Quad 33, serial 6264, as found: the Disc path from the Disc socket to the output
+* socket SK6, with Disc selected, Cancel pressed and the volume at full, both channels driven
+* together. The cards are the preamplifier M12019, the disc adaptor M12021, the tape adaptor
+* M12027 (its Disc path only), both amplifier cards M12017, the filter board's tone network
+* M12029 and the power supply M12032, with the values in Quad's service supplement for this
+* serial and R15 and R16 at their metered 4.620 kOhm and 4.580 kOhm.
+*
+* Checked against the meter readings of the unmodified unit on 3 April 2026
+* (resources/build/original-unit-readings-2026-04-03.md):
+*   HT rail, C500 to earth    11.40 V measured, 11.40 V here
+*   across the zener MR500    11.36 V measured, 11.40 V here
+*   HT current                23.5 mA derived from the readings, 23.3 mA here
+* The rectifier is a fixed 17.0 V source standing for the 17.04 V measured across C502, so that
+* reading is an input, not a check. The deck has no node for the DC switching output on SK6
+* pin 4, which read 6.93 V. The AC sweep, 1 Hz to 30 kHz, feeds the Disc socket from a 50 Ohm
+* source through a 22.04 kOhm and 119.84 Ohm pad, into 4.57 kOhm and 470 pF at SK6.
+*
+* Run from the repository root: ngspice -b simulation/original/disc-path.cir
+* The transistors use the simple models of the tracing, TONE.cir's NPN_109 and NPN_100. The three
+* checks do not depend on the transistor model. A full Gummel-Poon BC109 model in place of the
+* simple one raises the level at SK6 by 0.50 dB on both channels.
+.model BC109 NPN (BF=109)
+.model BC114 NPN (BF=100)
+*
+.subckt POT p1 p2 wiper resistance=10k position=0.5
+R_TOP p1 wiper {resistance * max(position, 0.001)}
+R_BOT wiper p2 {resistance * max(1 - position, 0.001)}
+.ends POT
+*
+* ---- preamplifier M12019 ----
+.subckt preamp 1 2 3 4 5 6 7 8
+R300 N1 8 560
+R305 N1 N2 82k
+R315 N1 N3 3.3k
+C305 N3 2 330n
+R317 N4 N5 1k
+C300 N5 4 25u
+C301 N6 3 100u
+R303 N3 N6 120k
+R301 N4 N7 47k
+Q_TR300 N2 N4 N6 BC109
+C307 N7 N6 25u
+C309 N4 N6 2n
+Q_TR302 N3 N2 N8 BC109
+R309 N9 N7 47k
+R311 N9 N8 560
+R312 5 N9 1k
+C311 N8 5 50u
+R306 N6 5 5.6k
+C313 N1 5 100u
+R307 5 N10 5.6k
+C302 N10 7 100u
+C303 N13 6 25u
+C306 N12 1 330n
+R302 N14 N11 47k
+R318 N11 N13 1k
+R304 N10 N12 120k
+C308 N14 N10 25u
+C310 N10 N11 2n
+R310 N15 N14 47k
+R313 N15 5 1k
+R314 N16 N15 560
+C312 5 N16 50u
+Q_TR301 N17 N11 N10 BC109
+Q_TR303 N12 N17 N16 BC109
+R316 N12 N1 3.3k
+R308 N17 N1 82k
+.ends preamp
+*
+* ---- disc adaptor M12021, in the M2 position ----
+.subckt disk_m2 1 2 3 4 5 6 7 8 9 10 11 12 13 14
+R_SHORT1 1 2 0.001
+R_SHORT5 5 12 0.001
+R_SHORT6 6 7 0.001
+R_SHORT10 10 11 0.001
+R111 3 4 3.3k
+C103 4 N1 29n
+C102 N1 8 10n
+R109 N1 8 8.2k
+R105 8 N2 470
+R103 7 12 68k
+R107 N2 12 220
+C105 3 12 1.5n
+R104 12 11 68k
+R108 12 N3 220
+R106 N3 9 470
+C101 9 N4 10n
+R110 9 N4 8.2k
+C104 N4 13 29n
+R112 13 14 3.3k
+C106 12 14 1.5n
+.ends disk_m2
+*
+* ---- tape adaptor M12027, Disc path only ----
+* Replay-sensitivity network omitted: it hangs off the tape replay pins, not the Disc path.
+.subckt tape_disc 13 14 15 17 4 3 2
+* left: pin14 in, pin13 out
+R215 17 N1 220k
+Q_Tr200 17 N2 N3 BC109
+C202 N3 13 330n
+R207 N3 N4 3.9k
+R208 N4 N5 820
+R209 N5 15 180
+R205 N2 N1 4.7k
+C200 14 N1 330n
+R218 14 15 1meg
+R203 N1 15 220k
+* right: pin3 in, pin4 out
+R216 17 N10 220k
+Q_TR201 17 N11 N12 BC109
+R206 N11 N10 4.7k
+C203 N12 4 330n
+R210 N12 N13 3.9k
+R211 N13 N14 820
+R212 N14 2 180
+R204 N10 2 220k
+R219 3 2 1meg
+C201 3 N10 330n
+.ends tape_disc
+*
+* ---- amplifier card M12017 ----
+.subckt amplifier 1 2 3 4 5 6 7
+R400 2 N1 15k
+R401 N1 3 15k
+R402 N2 N1 47k
+C401 N1 N3 2u
+C400 1 N2 68n
+R403 N4 N2 4.7k
+Q_Tr400 2 N4 N5 BC109
+R404 N5 N3 270
+C402 5 N3 2.2u
+R405 N3 3 4.7k
+C403 6 N6 2.2u
+R406 2 N6 270k
+R407 N6 3 100k
+C404 N6 N7 1n
+Q_Tr401 N8 N6 N7 BC109
+R410 N7 3 10k
+C405 N7 3 50u
+R408 2 N9 4.7k
+R409 N9 N8 15k
+C406 N9 N10 12u
+Q_Tr402 2 N8 N10 BC114
+R411 N10 7 1.8k
+R412 7 3 470
+R413 N11 N10 1.2k
+C407 N11 4 2.2u
+.ends amplifier
+*
+* ---- power supply M12032 ----
+.subckt powersupply 3 4
+V_RECT n_rect 3 DC 17.0
+C502 n_rect 3 400u
+R501 n_rect n_c501 120
+C501 n_c501 3 640u
+R500 n_c501 n_c500 120
+C500 n_c500 3 640u
+D_MR500 3 n_c500 D_1S2120
+R_HT_OUT n_c500 4 0.001
+.model D_1S2120 D(BV=11.2 IBV=1m IS=5u)
+.ends powersupply
+*
+X_PSU 0 HT powersupply
+*
+* ---- bench source: a 50 Ohm generator through a 22.04k and 119.84 Ohm pad into the Disc socket SK1 ----
+Vgen gen 0 AC 1
+Rgen gen g1 50
+Rpad_s g1 disc 22040
+Rpad_sh disc 0 119.84
+* both channels driven from the same pad (in-phase stereo)
+Rlink disc disc_r 0.001
+* C17 1000p sits between SK1's earth pin and chassis (M12021 drawing), not across
+* the signal, so it is not modelled.
+*
+* ---- disc adaptor and preamplifier ----
+X_disk N_HT1 HT output_l N_C305 0 disc N_INPUT_L N_EMITTER_FB N_SUPPLY_R N_INPUT_R disc_r 0 N_C306 output_r disk_m2
+X_preamp N_C306 N_C305 N_EMITTER_FB N_INPUT_L 0 N_INPUT_R N_SUPPLY_R N_HT1 preamp
+R_DC1 N_C305 0 10meg
+R_DC2 N_C306 0 10meg
+*
+* ---- switching, Disc pressed: series contacts to tape adaptor pins 14 and 3 ----
+Rsw_l output_l ta14 0.003
+Rsw_r output_r ta3 0.003
+X_tape ta13 ta14 0 HT ta4 ta3 0 tape_disc
+* chassis R1/R2 1M at TA13/TA4, Tape, Monitor and Stereo switches normal, volume pots RV1/RV2 50k at full
+R1 ta13 0 1meg
+R2 ta4 0 1meg
+X_RVL ta13 0 wip_l POT resistance=50k position=0.001
+X_RVR ta4 0 wip_r POT resistance=50k position=0.001
+*
+* ---- amplifier cards, left and right ----
+X_AMP_LH wip_l HT 0 x_l lh5 lh6 lh7 amplifier
+X_AMP_RH wip_r HT 0 x_r rh5 rh6 rh7 amplifier
+*
+* ---- filter board M12029 tone network, Cancel pressed ----
+* LH: R3 pin 5 to pin 6 (bass left end on pin 6), R4 pin 6 to pin 7 (bass right end on pin 6);
+*     RV4, C3, C4 have both ends on pin 6 and drop out. Treble: C1 - (R5 10k || RV3 10k) - C2,
+*     R7 1M from its centre to pin 6; wiper leg R6 lifted by Cancel.
+R3  lh5 lh6 5.6k
+R4  lh6 lh7 5.6k
+C1  lh5 lh_t1 33n
+R5  lh_t1 lh_t2 10k
+RV3 lh_t1 lh_t2 10k
+C2  lh_t2 lh7 33n
+R7  lh_t2 lh6 1meg
+* RH mirrored: R10 pin 7 side, R11 pin 5 side (schematic tone section, TONE.cir lines 207 to 222)
+R11 rh5 rh6 5.6k
+R10 rh6 rh7 5.6k
+C8  rh5 rh_t1 33n
+R13 rh_t1 rh_t2 10k
+RV6 rh_t1 rh_t2 10k
+C7  rh_t2 rh7 33n
+R12 rh_t2 rh6 1meg
+* balance leg: pin7 L - R8 100 - C5 100u - RV5 1k (wiper to Earth, centre) - C6 100u - R9 100 - pin7 R
+R8  lh7 b1 100
+C5  b1 b2 100u
+RV5a b2 0 500
+RV5b b3 0 500
+C6  b3 b4 100u
+R9  b4 rh7 100
+
+*
+* ---- output: X = Y with Cancel pressed and no filter button; R15/R16 to earth ----
+Rfilt_l x_l sk6_l 0.001
+Rfilt_r x_r sk6_r 0.001
+R15 sk6_l 0 4.62k
+R16 sk6_r 0 4.58k
+
+R_LOAD_L sk6_l 0 4573.5
+R_LOAD_R sk6_r 0 4573.5
+C_LOAD_L sk6_l 0 470p
+C_LOAD_R sk6_r 0 470p
+*
+.options gmin=1e-12
+.control
+op
+print v(HT) v(output_l) v(ta13) v(x_amp_lh.n10) v(x_l)
+let mr500_v = v(x_psu.n_c500)
+let ht_ma = (v(x_psu.n_rect) - v(x_psu.n_c500)) / 240 * 1000
+print mr500_v ht_ma
+ac dec 100 1 30000
+meas ac disc_db find vdb(disc) at=1000
+meas ac sk6_l_db find vdb(sk6_l) at=1000
+meas ac sk6_r_db find vdb(sk6_r) at=1000
+quit
+.endc
+.end

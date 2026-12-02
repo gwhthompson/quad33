@@ -1,0 +1,8 @@
+{
+  "class": "deck-exempt-uncited",
+  "consumer": "checkDeckValues",
+  "pending": false,
+  "description": "An exempt row in deck-board-map.yaml carries only a free-text reason and no source citation. The reason string is load-bearing on nothing (the gate never reads it), so chassis-model values ride on uncited assumptions - a 53x-wrong pop-deck chassis load, a phantom 100k pot and a stale power-amplifier model all passed through exactly this hole. DEFECT: mini.cir's R_LOAD exempt row is a bare string -> 1 soft exempt-uncited. CLEAN: identical row in {reason, source} form -> 0. Deck, board and acceptance manifest are byte-identical twins; the row form is the only variable.",
+  "defect": { "softRule": "exempt-uncited", "minSoft": 1 },
+  "clean": { "maxHard": 0, "maxSoft": 0 }
+}

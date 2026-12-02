@@ -1,0 +1,113 @@
+[
+  {
+    "type": "source_net",
+    "source_net_id": "N_A",
+    "name": "NET_A"
+  },
+  {
+    "type": "source_net",
+    "source_net_id": "N_B",
+    "name": "NET_B"
+  },
+  {
+    "type": "source_component",
+    "source_component_id": "SC1",
+    "name": "R1",
+    "ftype": "simple_resistor"
+  },
+  {
+    "type": "source_port",
+    "source_port_id": "SP1",
+    "source_component_id": "SC1",
+    "pin_number": 1,
+    "name": "pin1"
+  },
+  {
+    "type": "source_port",
+    "source_port_id": "SP2",
+    "source_component_id": "SC1",
+    "pin_number": 2,
+    "name": "pin2"
+  },
+  {
+    "type": "source_trace",
+    "source_trace_id": "ST1",
+    "connected_source_port_ids": [
+      "SP1"
+    ],
+    "connected_source_net_ids": [
+      "N_A"
+    ]
+  },
+  {
+    "type": "source_trace",
+    "source_trace_id": "ST2",
+    "connected_source_port_ids": [
+      "SP2"
+    ],
+    "connected_source_net_ids": [
+      "N_B"
+    ]
+  },
+  {
+    "type": "pcb_component",
+    "pcb_component_id": "PC1",
+    "source_component_id": "SC1",
+    "center": {
+      "x": 0,
+      "y": 0
+    },
+    "layer": "top",
+    "rotation": 0,
+    "width": 2,
+    "height": 0.6
+  },
+  {
+    "type": "pcb_port",
+    "pcb_port_id": "PP1",
+    "source_port_id": "SP1",
+    "x": -0.75,
+    "y": 0,
+    "layers": [
+      "top"
+    ]
+  },
+  {
+    "type": "pcb_port",
+    "pcb_port_id": "PP2",
+    "source_port_id": "SP2",
+    "x": 0.75,
+    "y": 0,
+    "layers": [
+      "top"
+    ]
+  },
+  {
+    "type": "pcb_smtpad",
+    "pcb_component_id": "PC1",
+    "pcb_port_id": "PP1",
+    "layer": "top",
+    "shape": "rect",
+    "x": -0.75,
+    "y": 0,
+    "width": 0.6,
+    "height": 0.6,
+    "port_hints": [
+      "1"
+    ]
+  },
+  {
+    "type": "pcb_smtpad",
+    "pcb_component_id": "PC1",
+    "pcb_port_id": "PP2",
+    "layer": "top",
+    "shape": "rect",
+    "x": 0.75,
+    "y": 0,
+    "width": 0.6,
+    "height": 0.6,
+    "port_hints": [
+      "1"
+    ]
+  }
+]

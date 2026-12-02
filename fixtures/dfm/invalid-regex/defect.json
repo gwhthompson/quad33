@@ -1,0 +1,11 @@
+{
+  "kind": "component-presence",
+  "id": "BAD_REGEX",
+  "severity": "must-do",
+  "component_pattern": "([unclosed",
+  "count_min": 1,
+  "citation": {
+    "adr_number": 1
+  },
+  "description": "invalid regex pattern"
+}

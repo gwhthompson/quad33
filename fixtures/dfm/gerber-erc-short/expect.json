@@ -1,0 +1,16 @@
+{
+  "class": "gerber-erc-short",
+  "consumer": "checkGerberErc",
+  "board": "gerber-erc-short",
+  "pending": false,
+  "gerberPrefix": "fx",
+  "variants": "clean/ and defect/ hold a full 4-layer copper set + PTH drill; circuit.json is shared and IDENTICAL for both, so the only difference is gerber bytes.",
+  "description": "Round-trip gerber ERC, SHORT arm. Minimal 2-net 4-layer board: VCC = R1.pin1 (top smtpad) + C1.pin1 (plated hole at 0,0); GND = R2.pin1 (top smtpad) + a via at (1.5,0) bonded to the In1 GND plane. DEFECT: one extra F_Cu D01 draw from (1.5,0) to (0,0) bridges the GND via to the VCC barrel \u2014 a manufactured short that exists ONLY in the gerber bytes (the netlist is untouched, so every circuit-json-based gate reads clean). CLEAN: the identical file without that one draw. This is the arm that proves the gate re-derives connectivity from copper rather than trusting the netlist.",
+  "defect": {
+    "minHard": 1,
+    "rule": "short"
+  },
+  "clean": {
+    "maxHard": 0
+  }
+}

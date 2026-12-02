@@ -1,0 +1,4 @@
+[
+ {"type":"source_component","source_component_id":"sc0","ftype":"simple_resistor","name":"R5","resistance":64900,"display_resistance":"64.9kΩ"},
+ {"type":"source_component","source_component_id":"sc1","ftype":"simple_capacitor","name":"C7","capacitance":1e-7,"display_capacitance":"100nF"}
+]

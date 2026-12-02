@@ -1,0 +1,58 @@
+* Power supply M12032 as fitted, at its worst corner: the Talema 70013K's two 15 V windings in
+* parallel (21.4 V RMS open circuit, 29.9 Ohm), a Schottky bridge with its RC snubbers, the
+* 1000 uF reservoir with 30 mOhm of ESR, mains 6 % low, and the worst sustained load of 96.7 mA,
+* rising to 147 mA for 10 ms in every 100 ms while the streamer transmits. The lowest voltage on
+* the reservoir must stay at least 1.0 V above the regulator's 15.1 V floor (3.42 V on the last
+* run; 2.44 V at the gate's tolerance corner, winding resistance 15 % high and reservoir 20 %
+* low). The secondary current, 72 % of the parallel windings' 214 mA rating, is printed, not
+* gated. The bridge diodes are a fitted SS24-class Schottky model standing for the board's
+* PMEG6030EVP.
+*
+* Run: bun run check:spice-acceptance --only power-supply-regulator-headroom.cir
+*      or, from simulation/spice, ngspice -b power-supply-regulator-headroom.cir
+.param VOCRMS=21.4 RWVAL=29.9 IBASE=0.0967 IBURST=0.147 VSCALE=0.94
+VSEC seca0 secb SIN(0 {VOCRMS*1.41421356*VSCALE} 50 0 0)
+RW   seca0 seca {RWVAL}
+D1 seca  htraw DSS24
+D2 secb  htraw DSS24
+D3 gnd2  seca  DSS24
+D4 gnd2  secb  DSS24
+VGM gnd2 0 0
+.model DSS24 D(IS=2.5e-5 RS=0.03 N=1.05 BV=40 CJO=200p M=0.4)
+
+* --- as-built per-diode RC snubbers (R1-R4 150 ohm + C1-C4 100 nF) ---
+RS1 seca sn1 150
+CS1 sn1 htraw 100n
+RS2 secb sn2 150
+CS2 sn2 htraw 100n
+RS3 gnd2 sn3 150
+CS3 sn3 seca 100n
+RS4 gnd2 sn4 150
+CS4 sn4 secb 100n
+
+CRES htraw cesr 1000u
+RESR cesr 0 0.03
+VBCTL bctl 0 PULSE(0 1 0.05 1u 1u 10m 100m)
+BLOAD htraw 0 I={(IBASE + (IBURST-IBASE)*V(bctl)) * max(0, min(1, V(htraw)/5))}
+.options reltol=1e-3 abstol=1e-9 vntol=1e-6 method=trap
+.control
+echo A_SS24_WORST_LOWMAINS_70013K
+save all @d1[id]
+tran 20u 1.2 0 50u
+meas tran vmin MIN v(htraw) from=0.6 to=1.2
+meas tran irms RMS vsec#branch from=0.6 to=1.2
+meas tran idpk MAX @d1[id] from=0.6 to=1.2
+let headroom = vmin-15.1
+let secpct   = 100*irms/0.214
+print headroom
+
+* === Acceptance gate (ADR-033 floor; see header derivation) ===
+let pass_hr = headroom ge 1.0
+if pass_hr eq 1
+  echo "** PASS: LDO-input valley $&vmin V, headroom $&headroom V (gate >= 1.0 V over the 15.1 V floor) | INFO sec $&irms Arms = $&secpct % of 214 mA rating, diode pk $&idpk A"
+else
+  echo "!! FAIL: LDO-input valley $&vmin V, headroom $&headroom V (need >= 1.0 V over the 15.1 V floor) | INFO sec $&irms Arms = $&secpct % of 214 mA rating"
+end
+quit
+.endc
+.end

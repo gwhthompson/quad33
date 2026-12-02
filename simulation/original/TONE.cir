@@ -1,0 +1,277 @@
+* disk-m2 - converted from disk-m2.icircuit
+.subckt disk_m2 1 2 3 4 5 6 7 8 9 10 11 12 13 14
+R_SHORT1 1 2 0.001
+R_SHORT5 5 12 0.001
+R_SHORT6 6 7 0.001
+R_SHORT10 10 11 0.001
+R111 3 4 3.3k
+C103 4 _net1 29n
+C102 _net1 8 10n
+R109 _net1 8 8.2k
+R105 8 _net2 470
+R103 7 12 68k
+R107 _net2 12 220
+C105 3 12 1.5n
+R104 12 11 68k
+R108 12 _net3 220
+R106 _net3 9 470
+C101 9 _net4 10n
+R110 9 _net4 8.2k
+C104 _net4 13 29n
+R112 13 14 3.3k
+C106 12 14 1.5n
+.ends disk_m2
+*
+* powersupply - converted from powersupply.icircuit
+.subckt powersupply 1 2 3 4 5
+R_SHORT1 1 3 0.001
+D_MR500 3 4 D_ZENER_D_MR500
+C500 4 3 640u
+C501 _net1 3 640u
+C502 _net2 3 400u
+D_MR501 _net3 _net2 D_STD_D_MR501
+D_MR502 _net4 _net2 D_STD_D_MR501
+R500 4 _net1 120
+R501 _net1 _net2 120
+C503 _net5 3 50u
+D_MR503 2 _net5 D_STD_D_MR501
+R502 _net5 5 220
+C504 5 3 50u
+L_K1_PRI _net6 _net7 4
+L_K1_SEC1 _net3 3 27.78m
+L_K1_SEC2 3 _net4 27.78m
+K1_1 L_K1_PRI L_K1_SEC1 0.999
+K1_2 L_K1_PRI L_K1_SEC2 0.999
+K1_3 L_K1_SEC1 L_K1_SEC2 0.999
+L_K2_PRI 3 _net6 4
+L_K2_SEC 2 _net7 3.6k
+K2 L_K2_PRI L_K2_SEC 0.999
+V1 _net6 _net7 DC 0 AC 230
+* UNKNOWN: type o
+*
+.model D_STD_D_MR501 D (IS=10f)
+.model D_ZENER_D_MR500 D (BV=12 IBV=1m IS=5u)
+.ends powersupply
+*
+* amplifier - converted from amplifier.icircuit
+.subckt amplifier 1 2 3 4 5 6 7
+R400 2 _net1 15k
+R401 _net1 3 15k
+R402 _net2 _net1 47k
+C401 _net1 _net3 2u
+R403 _net4 _net2 4.7k
+Q_TR400 2 _net4 _net5 NPN_100
+R404 _net5 _net3 270
+C402 5 _net3 2.2u
+R405 _net3 3 4.7k
+C403 6 _net6 2.2u
+R406 2 _net6 270k
+R407 _net6 3 100k
+C404 _net6 _net7 1n
+Q_TR401 _net8 _net6 _net7 NPN_100
+R409 _net9 _net8 15k
+R408 2 _net9 4.7k
+C406 _net9 _net10 12u
+Q_TR402 2 _net8 _net10 NPN_100
+C405 _net7 3 50u
+R410 _net7 3 10k
+R411 _net10 7 1.8k
+R412 7 3 470
+R413 _net11 _net10 1.2k
+C407 _net11 4 2.2u
+C400 1 _net2 68n
+*
+.model NPN_100 NPN (BF=100)
+.ends amplifier
+*
+* preamp - converted from preamp.icircuit
+.subckt preamp 1 2 3 4 5 6 7 8
+R300 _net1 8 560
+R305 _net1 _net2 82k
+R315 _net1 _net3 3.3k
+C305 _net3 2 330n
+R317 _net4 _net5 1k
+C300 _net5 4 25u
+C301 _net6 3 100u
+R303 _net3 _net6 120k
+R301 _net4 _net7 47k
+Q_TR300 _net2 _net4 _net6 NPN_109
+C307 _net7 _net6 25u
+C309 _net4 _net6 2n
+Q_TR302 _net3 _net2 _net8 NPN_109
+R309 _net9 _net7 47k
+R311 _net9 _net8 560
+R312 5 _net9 1k
+C311 _net8 5 50u
+R306 _net6 5 5.6k
+C313 _net1 5 100u
+R307 5 _net10 5.6k
+C302 _net10 7 100u
+C303 _net13 6 25u
+C306 _net12 1 330n
+R302 _net14 _net11 47k
+R318 _net11 _net13 1k
+R304 _net10 _net12 120k
+C308 _net14 _net10 25u
+C310 _net10 _net11 2n
+R310 _net15 _net14 47k
+R313 _net15 5 1k
+R314 _net16 _net15 560
+C312 5 _net16 50u
+Q_TR301 _net17 _net11 _net10 NPN_109
+Q_TR303 _net12 _net17 _net16 NPN_109
+R316 _net12 _net1 3.3k
+R308 _net17 _net1 82k
+*
+.model NPN_109 NPN (BF=109)
+.ends preamp
+*
+* tape-adapter - converted from tape-adapter.icircuit
+.subckt tape_adapter 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17
+*
+.subckt SPST p1 p2 pos=0
+R1 p1 p2 {pos == 0 ? 0.001 : 100meg}
+.ends SPST
+R215 17 _net1 220k
+Q_Tr200 17 _net2 _net3 NPN_109
+C202 _net3 13 330n
+R207 _net3 _net4 3.9k
+R208 _net4 _net5 820
+R209 _net5 15 180
+R205 _net2 _net1 4.7k
+C200 14 _net1 330n
+R218 14 15 1meg
+R203 _net1 5 220k
+R213 9 11 33k
+R201 6 8 33k
+R200 _net6 10 15k
+R217 _net7 12 15k
+R214 _net8 12 3.9k
+R202 _net9 12 3.9k
+R216 17 _net10 220k
+Q_TR201 17 _net11 _net12 NPN_109
+R206 _net11 _net10 4.7k
+C203 _net12 4 330n
+R210 _net12 _net13 3.9k
+R211 _net13 _net14 820
+R212 _net14 2 180
+R204 _net10 2 220k
+R219 3 2 1meg
+C201 3 _net10 330n
+X_L2 8 6 SPST pos=1
+X_M2 _net6 6 SPST
+X_H2 _net9 6 SPST pos=1
+X_H3 11 _net8 SPST pos=1
+X_M3 11 _net7 SPST
+X_L3 11 9 SPST pos=1
+X_H1 13 16 SPST pos=1
+X_M1 _net4 16 SPST
+X_L1 _net5 16 SPST pos=1
+X_M4 _net13 1 SPST
+X_L4 _net14 1 SPST pos=1
+X_H4 4 1 SPST pos=1
+*
+.model NPN_109 NPN (BF=109)
+.ends tape_adapter
+*
+* TONE - converted from TONE.icircuit
+* Internal ports: SK1_1 SK1_3 SK2_1 SK2_2 SK2_4 SK2_5 SK3_1 SK3_3 SK4_1 SK4_4 SK5_1 SK5_2 SK5_3 SK5_4 SK5_5 SK6_1 SK6_2 SK6_3 SK6_4
+.GLOBAL SK1_1 SK1_3 SK2_1 SK2_2 SK2_4 SK2_5 SK3_1 SK3_3 SK4_1 SK4_4 SK5_1 SK5_2 SK5_3 SK5_4 SK5_5 SK6_1 SK6_2 SK6_3 SK6_4
+*
+.subckt POT p1 p2 wiper resistance=10k position=0.5
+R_TOP p1 wiper {resistance * max(position, 0.001)}
+R_BOT wiper p2 {resistance * max(1 - position, 0.001)}
+.ends POT
+.subckt SPDT common throw1 throw2 pos=0
+R1 common throw1 {pos == 0 ? 0.001 : 100meg}
+R2 common throw2 {pos == 1 ? 0.001 : 100meg}
+.ends SPDT
+.subckt SPST p1 p2 pos=0
+R1 p1 p2 {pos == 0 ? 0.001 : 100meg}
+.ends SPST
+R5 _net1 _net2 10k
+X_RV3 _net2 _net1 _net3 POT resistance=10k
+C1 _net4 _net1 33n
+R7 _net2 _net5 1meg
+C2 _net2 _net6 33n
+C4 _net5 _net7 33n
+C3 _net8 _net5 33n
+X_RV4 _net8 _net7 _net5 POT resistance=47k
+R6 _net3 _net9 560
+R8 _net6 _net10 100
+R4 _net7 _net6 5.6k
+C5 _net10 _net11 100u
+X_RV5 _net12 _net11 0 POT resistance=1k
+C6 _net13 _net12 100u
+R9 _net13 _net14 100
+R13 _net15 _net16 10k
+X_RV6 _net16 _net15 _net17 POT resistance=10k
+C7 _net14 _net15 33n
+C8 _net16 _net18 33n
+C10 _net19 _net20 33n
+C9 _net21 _net19 33n
+X_RV7 _net21 _net20 _net19 POT resistance=47k
+R14 _net17 _net22 560
+R12 _net15 _net19 1meg
+X_CANCEL1 _net8 _net23 _net24 SPDT pos=1
+X_CANCEL2 _net5 _net25 _net9 SPDT pos=1
+R3 _net4 _net8 5.6k
+X_CANCEL3 _net21 _net26 _net27 SPDT pos=1
+X_CANCEL4 _net19 _net28 _net22 SPDT pos=1
+R11 _net20 _net18 5.6k
+R10 _net14 _net21 5.6k
+* amplifier pins: 1=_net29 2=_net30 3=0 4=SK6_1 5=_net4 6=_net5 7=_net6
+X_LHAMPLIFIER _net29 _net30 0 SK6_1 _net4 _net5 _net6 amplifier
+* amplifier pins: 1=_net31 2=_net30 3=0 4=SK6_3 5=_net18 6=_net19 7=_net14
+X_RHAMPLIFIER _net31 _net30 0 SK6_3 _net18 _net19 _net14 amplifier
+L1 SK6_1 SK6_1 1
+C13 SK6_1 SK6_1 2.2n
+X_RV8 SK6_1 _net32 SK6_1 POT resistance=22k
+C11 _net32 SK6_1 2.2n
+C15 _net33 _net32 15n
+X_CANCEL5 _net33 _net34 SPST pos=1
+R15 _net34 SK6_1 4.7k
+L2 SK6_3 SK6_3 1
+C14 SK6_3 SK6_3 2.2n
+X_RV9 SK6_3 _net35 SK6_3 POT resistance=22k
+C12 _net35 SK6_3 2.2n
+C16 _net36 _net35 15n
+X_CANCEL_6 _net36 _net37 SPST pos=1
+R16 _net37 SK6_3 4.7k
+X_RV1 _net38 0 _net31 POT resistance=50k
+R1 _net39 0 1meg
+X_LH_TAPE _net40 _net41 _net39 SPDT pos=1
+X_LH_M _net42 _net40 0 SPDT pos=1
+X_LH_STEREO _net38 _net40 _net42 SPDT pos=1
+X_RV2 _net43 0 _net29 POT resistance=50k
+R2 _net44 0 1meg
+X_RH_TAPE _net45 _net46 _net44 SPDT pos=1
+X_RH_M _net47 _net45 0 SPDT pos=1
+X_RH_STEREO _net43 _net45 _net47 SPDT pos=1
+* tape_adapter pins: 1=SK4_4 2=0 3=_net48 4=_net44 5=0 6=_net46 7=_net49 8=SK5_5 9=SK5_3 10=0 11=_net41 12=0 13=_net39 14=_net50 15=0 16=SK4_1 17=_net30
+X2 SK4_4 0 _net48 _net44 0 _net46 _net49 SK5_5 SK5_3 0 _net41 0 _net39 _net50 0 SK4_1 _net30 tape_adapter
+* disk_m2 pins: 1=_net51 2=_net30 3=_net52 4=_net53 5=0 6=SK1_1 7=_net54 8=_net55 9=_net56 10=_net57 11=SK1_3 12=0 13=_net58 14=_net59
+X4 _net51 _net30 _net52 _net53 0 SK1_1 _net54 _net55 _net56 _net57 SK1_3 0 _net58 _net59 disk_m2
+* preamp pins: 1=_net58 2=_net53 3=_net55 4=_net54 5=0 6=_net57 7=_net56 8=_net51
+X6 _net58 _net53 _net55 _net54 0 _net57 _net56 _net51 preamp
+X_STEREO_1 _net60 SK2_1 SK2_5 SPDT pos=1
+X_STEREO_2 _net61 SK5_2 SK2_5 SPDT pos=1
+X_RADIO1_3 SK2_1 _net62 0 SPDT pos=1
+X_RADIO2_3 0 _net63 SK3_1 SPDT pos=1
+X_RADIO1_1 _net64 _net60 _net65 SPDT pos=1
+X_RADIO2_1 _net50 SK3_1 _net64 SPDT pos=1
+X_MON_L _net59 _net52 _net66 SPDT pos=1
+X_MON_R _net59 _net52 _net67 SPDT pos=1
+X_RADIO1_5 SK2_5 _net68 SK2_2 SPDT pos=1
+X_RADIO1_4 _net69 _net61 _net70 SPDT pos=1
+X_RADIO2_4 _net48 SK3_3 _net69 SPDT pos=1
+X_RADIO1_2 0 _net71 SK5_2 SPDT pos=1
+X_RADIO2_2 0 _net72 SK3_3 SPDT pos=1
+X_DISK_3 0 0 _net52 SPDT pos=1
+X_DISK_4 _net70 _net59 0 SPDT pos=1
+X_DISK_1 _net65 _net52 0 SPDT pos=1
+X_DISK_2 0 0 _net59 SPDT pos=1
+* powersupply pins: 1=_net73 2=_net74 3=0 4=_net30 5=SK6_4
+X8 _net73 _net74 0 _net30 SK6_4 powersupply
+R_LP1 _net73 _net74 144
+.end

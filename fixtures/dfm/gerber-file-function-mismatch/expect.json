@@ -1,0 +1,22 @@
+{
+  "class": "gerber-file-function-mismatch",
+  "consumer": "checkGerberFileFunctions",
+  "pending": false,
+  "gerberPrefix": "fx",
+  "layerCount": 4,
+  "description": "A shipped Gerber/Excellon file declares the wrong Gerber X2 %TF.FileFunction or %TF.FilePolarity — or ships with no entry in the expected table at all. JLC help art. 'Misidentified Layers — Why Not Follow Gerber X2 Standards': 'the file includes built-in layer attributes, which take precedence over the filename'. Their worked example fabricated correctly-named .GBS/.GKO files as COPPER because the attributes said so. The project belief was the reverse (filename wins, X2 ignored), so this control point was unasserted until 2026-08-05 — and renaming files could never have fixed a wrong attribute. DEFECT arm carries all five rules at once, each a distinct physical outcome: In2_Cu declaring Copper,L2,Inr so BOTH inner planes fabricate as L2 (file-function-mismatch); F_Mask declaring FilePolarity,Positive so every mask opening inverts (file-polarity-mismatch); B_Paste with no TF.FileFunction, falling back to a filename matching NO row of JLC's published KiCad naming table (file-function-missing); a stray F_Fab.gbr nobody dispositioned (file-unexpected — this is the fail-closed property, and it is what would catch a future exporter growing a layer); and no plated drill emitted at all (file-absent). CLEAN arm is the exact 12-file set the fleet ships, NPTH omitted to pin that the optional row really is optional -> silent. The layerCount clause re-runs the CLEAN arm as a 2-layer board and requires file-function-layercount: the L1..L4 table must never silently grade a stack it does not describe.",
+  "defect": {
+    "rule": "file-function-mismatch",
+    "minHard": 1,
+    "alsoRules": [
+      "file-polarity-mismatch",
+      "file-function-missing",
+      "file-unexpected",
+      "file-absent"
+    ],
+    "minAlsoHard": 1
+  },
+  "clean": {
+    "maxHard": 0
+  }
+}

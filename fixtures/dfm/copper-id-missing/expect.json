@@ -1,0 +1,18 @@
+{
+  "class": "copper-id-missing",
+  "consumer": "copperIdentity",
+  "pending": false,
+  "description": "two pads on two different nets that carry no pcb_smtpad_id, which circuit-json-to-connectivity-map files under one key and so reads as one net, against the same pads with their ids",
+  "defect": {
+    "minHard": 2,
+    "minUnresolved": 2,
+    "minConflicts": 2,
+    "minErc": 2
+  },
+  "clean": {
+    "maxHard": 0,
+    "maxUnresolved": 0,
+    "maxConflicts": 0,
+    "maxErc": 0
+  }
+}

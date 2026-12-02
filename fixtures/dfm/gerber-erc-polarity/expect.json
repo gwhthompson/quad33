@@ -1,0 +1,16 @@
+{
+  "class": "gerber-erc-polarity",
+  "consumer": "checkGerberErc",
+  "board": "gerber-erc-polarity",
+  "pending": false,
+  "gerberPrefix": "fx",
+  "variants": "clean/ and defect/ hold a full 4-layer copper set + PTH drill; circuit.json is shared and IDENTICAL for both, so the only difference is gerber bytes.",
+  "description": "Round-trip gerber ERC, POLARITY arm \u2014 the F0 class (inner-plane pours flooding plated-hole barrels; the GND x HT short that passed JLCDFM twice). Same minimal board. DEFECT: the In1_Cu %LPC% region that carves a 0.6 mm-radius antipad around the VCC barrel at (0,0) is deleted, so the GND plane's copper reaches the barrel wall and the plated hole joins the plane \u2014 one island carrying VCC and GND. There is NO top-layer bridge in this variant, so the plane flood is the only possible current path and the finding proves the barrel/plane mechanism specifically. CLEAN: the identical file with the %LPC% block present \u2014 and this arm is a two-way proof, because a reader that ignored %LPC% entirely would flood the barrel in the CLEAN file too and fail it. Passing clean therefore requires honouring clear polarity in file order.",
+  "defect": {
+    "minHard": 1,
+    "rule": "short"
+  },
+  "clean": {
+    "maxHard": 0
+  }
+}

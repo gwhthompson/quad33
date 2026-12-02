@@ -1,0 +1,576 @@
+# Deck ↔ board value map — the machine-readable bridge consumed by check:deck-values.
+#
+# WHY THIS FILE EXISTS
+# The SPICE decks are written in DESIGN notation (Lipshitz/Self symbols R0/R1/R2/C0/C1…) and the
+# boards carry short sequential refdes since the 2026-07-08 rename. This file is the bridge between
+# the two. It was seeded from the project's reference-designator map (refdes-map.md), a prose record
+# that is not published; a `source:` value that names it, or a dated review, cites an unpublished
+# record.
+#
+# THE COLLISION THIS FILE EXISTS TO SURVIVE:
+# the new refdes reused R8 / R9 / C8 for DIFFERENT parts than the design symbols of the same
+# spelling. Design R3 = board R8 (768 Ω); design R8 = board R12 (22 k); design C3 = board C8
+# (1.8 nF); design C8 = board C12 (47 µF); design R9 = board R11 (100 Ω); design RB = board R9.
+# `power-supply-pop-breakdown.cir` mixes both worlds in one deck. Mapping is therefore per (deck, element)
+# and NEVER by name matching — a name-matching gate would compare the wrong parts and pass.
+#
+# SEMANTICS (enforced by scripts/check-deck-values.ts)
+#   groups   list of refdes groups. EVERY group's combined value must equal the deck value, so a
+#            two-group entry ([L],[R]) also proves L/R channel symmetry for free.
+#   combine  sum (parallel capacitors) | parallel (parallel resistors). A single-member group
+#            combines to itself under either.
+#   design   the design symbol, for human-readable findings. Documentation only.
+#   divergence   declares an INTENTIONAL mismatch. `deliberate-envelope` asserts a checkable
+#            direction (higher/lower) — if the board moves past the envelope the claim is refuted
+#            and the gate hard-fails. `legacy-relative` records a stale-by-design deck whose
+#            verdict is comparative; reported soft, never silent.
+#   exempt   deck elements with no board counterpart (cartridge/cable models, chassis network,
+#            loop-breaking elements, original-Quad-33 comparators, downstream loads).
+#
+# An element present in a deck but in neither `elements` nor `exempt` is an UNDECLARED element:
+# a soft finding, visible on every run (same philosophy as resources/dfm/defect-classes.yaml).
+#
+# VALUE-COMPARISON TOLERANCE — the first thing a triager needs. Two values match when they are
+# exactly equal OR within **0.5 % relative** of the larger magnitude (`valuesMatch`,
+# scripts/lib/spice-value.ts). That is deliberately tighter than one E96 step (1 %) so a real
+# component change cannot hide, and looser than float noise so 49.2n vs 49.2e-9 does not fire.
+# Why it matters here: when a rebuild populates a netlist value for a part that previously
+# resolved through `mpn_values`, a row that was matching can flip to a HARD value-divergence if
+# the two sources disagree by more than 0.5 %. That is the gate working — the netlist and the
+# cited MPN figure genuinely disagree — but check the tolerance before assuming a defect.
+
+version: 1
+
+# Board values that live ONLY in the MPN. These parts are declared `ftype: simple_chip` in the
+# board netlist and carry NO resistance/capacitance field, so neither this gate nor check:bom's
+# value-vs-catalogue check can see a designed value without this table. Every row cites its
+# source. See the report's "structural finding" section.
+# TRIMMING IS A TWO-PART, SINGLE-EDIT OPERATION. When a rebuild makes a row redundant (the board
+# now declares its own value), removing the row REQUIRES decrementing `census.mpn_values` in the
+# same edit — a half-landed trim is an instant hard census-mismatch whose cause is unobvious.
+# Rows marked `permanent: true` are NEVER trimmable regardless of redundancy: they are the part's
+# only machine-readable value anywhere. The gate repeats both rules in its failure message.
+mpn_values:
+  ECWFD2W474J:      { capacitance: 470n,  source: "refdes-map.md — 0.47 µF PP (preamp SK C9/C10/C11, tape C1/C2)" }
+  # EEEFT1C470AR row TRIMMED 2026-08-09 with census.mpn_values 8→7: the 1C→1E
+  # (C178589→C336270) consolidation retired that MPN from the fleet, so the row
+  # was not merely redundant but orphaned. C12/C62 now ship EEEFT1E470AR, whose
+  # import declares capacitance="47uF" on the <capacitor> — the value is in the
+  # board netlist, exactly as it already was for C83.
+  EEUFR1V102:       { capacitance: 1000u, source: "refdes-map.md — 1000 µF 35 V reservoir (PSU C5)" }
+  EEUFR1V101:       { capacitance: 100u,  source: "refdes-map.md — 100 µF output bulk (PSU C9)" }
+  CL31A226KAHNNNE:  { capacitance: 22u,   source: "refdes-map.md — 22 µF X5R streamer coupling (tape C3/C4)" }
+  ECWF2W225JA:      { capacitance: 2.2u,  source: "refdes-map.md — 2.2 µF PP coupling (amp C1/C2)" }
+  ECEA0JN471XB:     { capacitance: 470u,  source: "refdes-map.md — 470 µF 6.3 V bipolar C0 (preamp C3/C53)" }
+  # B32921C3104M000 row TRIMMED 2026-11-30, census.mpn_values from 7 to 6: CX1 is a <capacitor>
+  # declaring its 100 nF on the board. Core 0.0.2491 matches a refdes prefix with startsWith, so
+  # CX1 passes the refdes-convention check as a C, the reason this row was once permanent.
+
+# ───────────────────────────────────────────────────────────── reusable blocks
+blocks:
+  preamp-riaa-v58:
+    description: >-
+      V5.8-THT RIAA ladder + 3rd-order Sallen-Key subsonic, as re-optimised by ADR-034. The naming
+      convention (*_fb / *_hf / *_sk) is shared by every end-to-end preamp deck.
+    board: preamplifier
+    source: refdes-map.md § Preamplifier (Design notation column) + ADR-034
+    elements:
+      R1_fb: { design: R1, groups: [[R5], [R55]] }
+      C1_fb: { design: C1, groups: [[C4, C5], [C54, C55]], combine: sum }
+      R2_fb: { design: R2, groups: [[R6], [R56]] }
+      C2_fb: { design: C2, groups: [[C6, C7], [C56, C57]], combine: sum }
+      R0_fb: { design: R0, groups: [[R4], [R54]] }
+      C0_fb: { design: C0, groups: [[C3], [C53]] }
+      R3_hf: { design: R3, groups: [[R8], [R58]] }
+      C3_hf: { design: C3, groups: [[C8], [C58]] }
+      C4_sk: { design: C4, groups: [[C9], [C59]] }
+      RA_sk: { design: RA, groups: [[R7], [R57]] }
+      C_SK1: { design: C_SK1, groups: [[C10], [C60]] }
+      RB_sk: { design: RB, groups: [[R9], [R59]] }
+      C_SK2: { design: C_SK2, groups: [[C11], [C61]] }
+      RC_sk: { design: RC, groups: [[R10], [R60]] }
+
+  preamp-input-front:
+    description: Cartridge-facing loading + input coupling + bias, preamplifier side.
+    board: preamplifier
+    source: refdes-map.md § Preamplifier
+    elements:
+      R_DRAIN: { design: R_DRAIN, groups: [[R2], [R52]] }
+      R_IN:    { design: R_IN,    groups: [[R1], [R51]] }
+      C_IN:    { design: C_IN,    groups: [[C1], [C51]] }
+      R_bias:  { design: R_BIAS,  groups: [[R3], [R53]] }
+
+  preamp-ht-decoupling:
+    description: >-
+      The preamplifier's own HT decoupling as the decks lump it — C_byp_ht is the per-op-amp
+      100 nF bypass (C13/C63/C80 are all 100 nF), C_bulk_ht the 47 µF bulk reservoir at A8.
+    board: preamplifier
+    source: refdes-map.md § Preamplifier (shared 80+ block)
+    elements:
+      C_byp_ht:  { groups: [[C13], [C63], [C80]] }
+      C_bulk_ht: { groups: [[C83]] }
+
+  preamp-vgnd-ref:
+    description: Preamp VGND reference divider + filter feeding the U3 follower.
+    board: preamplifier
+    source: refdes-map.md § Preamplifier (shared 80+ block); C82 restored to 100 µF 2026-07-18
+    elements:
+      R80: { groups: [[R80]] }
+      R81: { groups: [[R81]] }
+      C82: { groups: [[C82]] }
+
+  cartridge-harness:
+    description: >-
+      AT-VM95E cartridge + tonearm-cable model. NOT board parts — the cartridge is external
+      and the cable capacitance is chassis-side.
+    exempt:
+      R_CART: { reason: "cartridge coil DC resistance (AT-VM95E 485 Ω)", source: "AT-VM95E datasheet (485 Ohm / 550 mH spec values)" }
+      L_CART: { reason: "cartridge coil inductance (550 mH)", source: "AT-VM95E datasheet (485 Ohm / 550 mH spec values)" }
+      C_CABLE: { reason: "tonearm + interconnect cable capacitance (150 pF), chassis-side", source: "ASSUMED 150 pF - unmeasured" }
+
+# ───────────────────────────────────────────────────────────── per-deck declarations
+decks:
+  # ---- the eight decks sharing the full preamp signal chain ----
+  - file: preamplifier-riaa-response.cir
+    uses: [preamp-riaa-v58, preamp-input-front, preamp-ht-decoupling, cartridge-harness]
+    exempt:
+      R_load: { reason: "downstream load model (chassis volume pot + amp input), not a board part", source: "supplement p.294 RV1-2 50K+50K + amp-board >100k input; 2026-08-09 header note: gate is preamp-output-referred" }
+
+  - file: preamplifier-op-amp-supply-rejection.cir
+    uses: [preamp-riaa-v58, preamp-input-front, preamp-ht-decoupling, cartridge-harness]
+    exempt:
+      R_load: { reason: "downstream load model, not a board part", source: "downstream-load convention shared with v5_endtoend (supplement p.294 pot + >100k amp input)" }
+
+  - file: preamplifier-supply-rejection.cir
+    uses: [preamp-riaa-v58, preamp-input-front, preamp-ht-decoupling, preamp-vgnd-ref, cartridge-harness]
+    exempt:
+      R_load: { reason: "downstream load model, not a board part", source: "downstream-load convention shared with v5_endtoend (supplement p.294 pot + >100k amp input)" }
+
+  - file: preamplifier-distortion-4mv.cir
+    uses: [preamp-riaa-v58, preamp-input-front, preamp-ht-decoupling, cartridge-harness]
+    exempt:
+      R_load: { reason: "downstream load model, not a board part", source: "downstream-load convention shared with v5_endtoend (supplement p.294 pot + >100k amp input)" }
+
+  - file: preamplifier-distortion-40mv.cir
+    uses: [preamp-riaa-v58, preamp-input-front, preamp-ht-decoupling, cartridge-harness]
+    exempt:
+      R_load: { reason: "downstream load model, not a board part", source: "downstream-load convention shared with v5_endtoend (supplement p.294 pot + >100k amp input)" }
+
+  - file: preamplifier-dc-offset.cir
+    uses: [preamp-riaa-v58, preamp-input-front, preamp-ht-decoupling, cartridge-harness]
+    exempt:
+      R_load: { reason: "downstream load model, not a board part", source: "downstream-load convention shared with v5_endtoend (supplement p.294 pot + >100k amp input)" }
+
+  - file: preamplifier-noise.cir
+    uses: [preamp-riaa-v58, preamp-input-front, preamp-ht-decoupling, cartridge-harness]
+    exempt:
+      R_load: { reason: "downstream load model, not a board part", source: "downstream-load convention shared with v5_endtoend (supplement p.294 pot + >100k amp input)" }
+
+  - file: preamplifier-transformer-hum.cir
+    uses: [preamp-riaa-v58, preamp-input-front, preamp-ht-decoupling, cartridge-harness]
+    exempt:
+      R_load: { reason: "downstream load model, not a board part", source: "downstream-load convention shared with v5_endtoend (supplement p.294 pot + >100k amp input)" }
+
+  - file: preamplifier-phase-margin.cir
+    uses: [preamp-riaa-v58, preamp-input-front, preamp-ht-decoupling, cartridge-harness]
+    exempt:
+      R_load: { reason: "downstream load model, not a board part", source: "downstream-load convention shared with v5_endtoend (supplement p.294 pot + >100k amp input)" }
+      L_break: { reason: "1 GH loop-break inductor — Middlebrook single-injection instrumentation, not a part", source: "Middlebrook single-injection instrumentation (ngspice manual; not physical)" }
+      C_inject: { reason: "1 GF injection capacitor — loop-break instrumentation, not a part", source: "Middlebrook single-injection instrumentation (ngspice manual; not physical)" }
+
+  - file: preamplifier-channel-balance.cir
+    uses: [preamp-riaa-v58]
+    note: RIAA ladder only; the tolerance envelope is applied by the deck's own corner sweep.
+
+  # ---- the V5 amp card's decks ----
+  # These four model the V5 amp card (amp-v5-as-built), not the v2-lite board now in
+  # amplifier.circuit.tsx, so their amp elements are exempt (7 Oct 2026). They keep
+  # running as the record of the cards in the unit now.
+  - file: amplifier-supply-rejection.cir
+    exempt:
+      C_byp_ht: &v5amp { reason: "the V5 amp card (git tag amp-v5-as-built), the cards in the unit now: this deck is kept as their record and is not compared with the v2-lite board on amplifier.circuit.tsx (7 Oct 2026)", source: "refdes-map.md § Amplifier, The V5 card; the v2-lite board is proved against final-v16 by check:amplifier-netlist" }
+      C_bulk_ht: *v5amp
+      C1: *v5amp
+      C2: *v5amp
+      R4: *v5amp
+      R5: *v5amp
+      R6: *v5amp
+      R7: *v5amp
+      C5: *v5amp
+      R_POT: { reason: "chassis volume pot source impedance (12.5 k at the modelled setting)", source: "supplement p.294 RV1-2 50K+50K at modelled rotation; function per TONE.cir tone-stage usage" }
+      R_FOSI: { reason: "Fosi V3 power-amp input impedance, downstream of the card", source: "Fosi V3 3-source reconciliation (ASR schematic + V3 Mono published 25 kOhm + AP-bench FR) - ADR-036" }
+
+  - file: power-supply-switch-off.cir
+    exempt:
+      R4v5: *v5amp
+      C_cpl_v5: *v5amp
+      R6: *v5amp
+      R7: *v5amp
+      C5: *v5amp
+      R_bleed_v5: { reason: "modelled bleed from the amp output node to the divider mid, analysis construct", source: "analysis construct (power-supply-switch-off.cir header)" }
+      R_ser_v5: { reason: "Fosi V3 input-network series R", source: "Fosi V3 3-source reconciliation (ASR schematic + V3 Mono published 25 kOhm + AP-bench FR) - ADR-036" }
+      R_shunt_v5: { reason: "Fosi V3 input-network shunt R", source: "Fosi V3 3-source reconciliation (ASR schematic + V3 Mono published 25 kOhm + AP-bench FR) - ADR-036" }
+      C_rfi_v5: { reason: "Fosi V3 input RFI cap", source: "Fosi V3 3-source reconciliation (ASR schematic + V3 Mono published 25 kOhm + AP-bench FR) - ADR-036" }
+      R_top_v5: { reason: "Fosi V3 volume-divider top", source: "Fosi V3 3-source reconciliation (ASR schematic + V3 Mono published 25 kOhm + AP-bench FR) - ADR-036" }
+      R_bot_v5: { reason: "Fosi V3 volume-divider bottom", source: "Fosi V3 3-source reconciliation (ASR schematic + V3 Mono published 25 kOhm + AP-bench FR) - ADR-036" }
+      C22_v5: { reason: "Fosi V3 internal coupling", source: "Fosi V3 3-source reconciliation (ASR schematic + V3 Mono published 25 kOhm + AP-bench FR) - ADR-036" }
+      R8_v5: { reason: "Fosi V3 internal gain-set R", source: "Fosi V3 3-source reconciliation (ASR schematic + V3 Mono published 25 kOhm + AP-bench FR) - ADR-036" }
+      Rfb_v5: { reason: "Fosi V3 internal feedback R", source: "Fosi V3 3-source reconciliation (ASR schematic + V3 Mono published 25 kOhm + AP-bench FR) - ADR-036" }
+      C_leg_v5: { reason: "Fosi V3 internal leg cap", source: "Fosi V3 3-source reconciliation (ASR schematic + V3 Mono published 25 kOhm + AP-bench FR) - ADR-036" }
+      R_in_v5: { reason: "Fosi V3 input termination", source: "Fosi V3 3-source reconciliation (ASR schematic + V3 Mono published 25 kOhm + AP-bench FR) - ADR-036" }
+      C_gen_v5: { reason: "signal-generator coupling for the comparator branch", source: "deck stimulus network (analysis construct)" }
+      R_gen: { reason: "signal-generator source impedance", source: "deck stimulus network (analysis construct)" }
+      C_genc: { reason: "signal-generator shunt", source: "deck stimulus network (analysis construct)" }
+      R6o: { reason: "the original Quad 33 comparator branch on Quad's card, not a V5 part", source: "TONE.cir:78-81 + supplement M12017 values (original card, comparator branch)" }
+      R7o: { reason: "ORIGINAL Quad 33 comparator branch", source: "TONE.cir:78-81 + supplement M12017 values (original card, comparator branch)" }
+      C5o: { reason: "ORIGINAL Quad 33 comparator branch", source: "TONE.cir:78-81 + supplement M12017 values (original card, comparator branch)" }
+      R413: { reason: "ORIGINAL Quad 33 M12017 output resistor", source: "TONE.cir:78-81 + supplement M12017 values (original card, comparator branch)" }
+      C_cpl_or: { reason: "ORIGINAL Quad 33 output coupling", source: "TONE.cir:78-81 + supplement M12017 values (original card, comparator branch)" }
+      R_ser_or: { reason: "Fosi input network, original-branch copy", source: "Fosi V3 3-source reconciliation (ASR schematic + V3 Mono published 25 kOhm + AP-bench FR) - ADR-036" }
+      R_shunt_or: { reason: "Fosi input network, original-branch copy", source: "Fosi V3 3-source reconciliation (ASR schematic + V3 Mono published 25 kOhm + AP-bench FR) - ADR-036" }
+      C_rfi_or: { reason: "Fosi input network, original-branch copy", source: "Fosi V3 3-source reconciliation (ASR schematic + V3 Mono published 25 kOhm + AP-bench FR) - ADR-036" }
+      R_top_or: { reason: "Fosi input network, original-branch copy", source: "Fosi V3 3-source reconciliation (ASR schematic + V3 Mono published 25 kOhm + AP-bench FR) - ADR-036" }
+      R_bot_or: { reason: "Fosi input network, original-branch copy", source: "Fosi V3 3-source reconciliation (ASR schematic + V3 Mono published 25 kOhm + AP-bench FR) - ADR-036" }
+      C22_or: { reason: "Fosi input network, original-branch copy", source: "Fosi V3 3-source reconciliation (ASR schematic + V3 Mono published 25 kOhm + AP-bench FR) - ADR-036" }
+      R8_or: { reason: "Fosi input network, original-branch copy", source: "Fosi V3 3-source reconciliation (ASR schematic + V3 Mono published 25 kOhm + AP-bench FR) - ADR-036" }
+      Rfb_or: { reason: "Fosi input network, original-branch copy", source: "Fosi V3 3-source reconciliation (ASR schematic + V3 Mono published 25 kOhm + AP-bench FR) - ADR-036" }
+      C_leg_or: { reason: "Fosi input network, original-branch copy", source: "Fosi V3 3-source reconciliation (ASR schematic + V3 Mono published 25 kOhm + AP-bench FR) - ADR-036" }
+      R_in_or: { reason: "Fosi input network, original-branch copy", source: "Fosi V3 3-source reconciliation (ASR schematic + V3 Mono published 25 kOhm + AP-bench FR) - ADR-036" }
+
+  # ---- power-on transient family: DELIBERATE pre-ADR-036 worst-case envelope ----
+  - file: power-supply-switch-on.cir
+    uses: [preamp-vgnd-ref]
+    elements:
+      C12: { board: preamplifier, design: C8, groups: [[C12], [C62]] }
+      R12: { board: preamplifier, design: R8, groups: [[R12], [R62]] }
+      R11: { board: preamplifier, design: R9, groups: [[R11], [R61]] }
+    exempt:
+      R5: *v5amp
+      R4: *v5amp
+      C1: *v5amp
+      C2: *v5amp
+      R6: *v5amp
+      R7: *v5amp
+      C5: *v5amp
+      C3:
+        reason: >-
+          pre-ADR-036 second parallel output cap. Board refdes C3 was DELETED by ADR-036 and retired
+          (not reused); the deck keeps it deliberately as the worst-case envelope's other half.
+        source: power-supply-switch-on.cir header (2026-07-10) deliberate envelope; ADR-036
+      R_disc: { reason: "chassis disc-adapter forward path as seen from the preamp output", source: "preamplifier.circuit.tsx:1108 R11 100R + disc-adapter.circuit.tsx:24-28 R1 100R" }
+      R_pot: { reason: "chassis volume pot at maximum (50 k bottom load)", source: "supplement p.294 RV1-2 50K+50K; function per TONE.cir tone-stage usage" }
+      R_F47: { reason: "Fosi V3 input impedance, downstream of the card", source: "Fosi V3 3-source reconciliation (ASR schematic + V3 Mono published 25 kOhm + AP-bench FR) - ADR-036" }
+
+  - file: power-supply-pop-breakdown.cir
+    uses: [preamp-vgnd-ref]
+    elements:
+      # This deck mixes DESIGN notation (R1/C1/R3/C3 = the RIAA ladder) with BOARD refdes
+      # (C12/R12/R11). The R8/R9/C8 collision makes name-matching unsafe — see the file header.
+      C_IN:  { board: preamplifier, design: C_IN,  groups: [[C1], [C51]] }
+      R_bias: { board: preamplifier, design: R_BIAS, groups: [[R3], [R53]] }
+      R1: { board: preamplifier, design: R1, groups: [[R5], [R55]] }
+      C1: { board: preamplifier, design: C1, groups: [[C4, C5], [C54, C55]], combine: sum }
+      R2: { board: preamplifier, design: R2, groups: [[R6], [R56]] }
+      C2: { board: preamplifier, design: C2, groups: [[C6, C7], [C56, C57]], combine: sum }
+      R0: { board: preamplifier, design: R0, groups: [[R4], [R54]] }
+      C0: { board: preamplifier, design: C0, groups: [[C3], [C53]] }
+      R3: { board: preamplifier, design: R3, groups: [[R8], [R58]] }
+      C3: { board: preamplifier, design: C3, groups: [[C8], [C58]] }
+      C4: { board: preamplifier, design: C4, groups: [[C9], [C59]] }
+      RA: { board: preamplifier, design: RA, groups: [[R7], [R57]] }
+      Csk1: { board: preamplifier, design: C_SK1, groups: [[C10], [C60]] }
+      RB: { board: preamplifier, design: RB, groups: [[R9], [R59]] }
+      Csk2: { board: preamplifier, design: C_SK2, groups: [[C11], [C61]] }
+      RC: { board: preamplifier, design: RC, groups: [[R10], [R60]] }
+      C12: { board: preamplifier, design: C8, groups: [[C12], [C62]] }
+      R12: { board: preamplifier, design: R8, groups: [[R12], [R62]] }
+      R11: { board: preamplifier, design: R9, groups: [[R11], [R61]] }
+    exempt:
+      R5: *v5amp
+      R4: *v5amp
+      C1a: *v5amp
+      C_amp: *v5amp
+      R6: *v5amp
+      R7: *v5amp
+      C5: *v5amp
+      R_top: { reason: "chassis volume pot, top leg at maximum", source: "supplement p.294 RV1-2 50K+50K; function per TONE.cir tone-stage usage" }
+      R_bot: { reason: "chassis volume pot, bottom leg", source: "supplement p.294 RV1-2 50K+50K; function per TONE.cir tone-stage usage" }
+      R_sk6: { reason: "chassis SK6 tag-strip load", source: "TONE.cir SK6 branch + gap-1 M12029 trace (original drive R413 1.2k TONE.cir:80-81)" }
+      C_fosi: { reason: "Fosi V3 input coupling", source: "Fosi V3 3-source reconciliation (ASR schematic + V3 Mono published 25 kOhm + AP-bench FR) - ADR-036" }
+      R_in: { reason: "Fosi V3 input impedance", source: "Fosi V3 3-source reconciliation (ASR schematic + V3 Mono published 25 kOhm + AP-bench FR) - ADR-036" }
+
+  # ---- PSU ----
+  - file: power-supply-regulator-headroom.cir
+    elements:
+      RS1: { board: power-supply, design: R_SNUB1, groups: [[R1]] }
+      RS2: { board: power-supply, design: R_SNUB2, groups: [[R2]] }
+      RS3: { board: power-supply, design: R_SNUB3, groups: [[R3]] }
+      RS4: { board: power-supply, design: R_SNUB4, groups: [[R4]] }
+      CS1: { board: power-supply, design: C_SNUB1, groups: [[C1]] }
+      CS2: { board: power-supply, design: C_SNUB2, groups: [[C2]] }
+      CS3: { board: power-supply, design: C_SNUB3, groups: [[C3]] }
+      CS4: { board: power-supply, design: C_SNUB4, groups: [[C4]] }
+      CRES: { board: power-supply, design: C_RES, groups: [[C5]] }
+    exempt:
+      RW: { reason: "transformer secondary winding resistance, swept as {RWVAL} across the VA corners", source: "Talema 70013K catalog regulation -> winding DCR derivation (ADR-033)" }
+      RESR: { reason: "reservoir-capacitor ESR model, not a discrete part", source: "reservoir-cap datasheet ESR class value (ADR-033 snubber study)" }
+
+  - file: power-supply-rectifier.cir
+    note: >-
+      V3-era topology deck, already flagged as stale prose in the 2026-07-17 review §6
+      (pre-ADR-033 supply, phantom RC, psrr-min declared but never computed). Kept because
+      acceptance.yaml still declares it; every board-backed element is checked anyway.
+    elements:
+      C_RES: { board: power-supply, design: C_RES, groups: [[C5]] }
+      C_IN:  { board: power-supply, design: C_IN,  groups: [[C6]] }
+      C_OUT: { board: power-supply, design: C_OUT, groups: [[C7]] }
+      C_NR:
+        board: power-supply
+        design: C_NR
+        groups: [[C8]]
+        divergence:
+          kind: legacy-relative
+          rationale: >-
+            Already declared in the deck's own dated divergence block as one of six deliberate
+            V3-era divergences from as-built. Also electrically inert here: `V_LDO ht2 0 DC 15`
+            is an ideal source and C_NR hangs on that forced node, not on an NR pin, so its
+            value changes no result. Fixing it alone would half-correct a deliberately-preserved
+            V3 deck and falsify its own divergence list.
+          citation: >-
+            power-supply-rectifier.cir header, "DIVERGENCE FROM AS-BUILT (dated 2026-07-18,
+            stale-annotation sweep)": "- C_NR: deck = 1uF. AS-BUILT C8 = 10uF X5R 0603
+            (SBVS204F Fig 25)." 
+    exempt:
+      R_WIND: { reason: "transformer secondary winding resistance", source: "Talema 70013K catalog regulation -> winding DCR derivation (ADR-033)" }
+      R_WIND2: { reason: "transformer secondary winding resistance, second leg", source: "Talema 70013K catalog regulation -> winding DCR derivation (ADR-033)" }
+      CB_RES: { reason: "phantom reservoir bypass — no board counterpart (2026-07-17 review §6)", source: "2026-07-17 review s6 disposition - phantom by design (legacy deck)" }
+      R_F: { reason: "phantom RC smoothing resistor — no board counterpart (2026-07-17 review §6)", source: "2026-07-17 review s6 disposition - phantom by design (legacy deck)" }
+      C_F: { reason: "phantom RC smoothing capacitor — no board counterpart (2026-07-17 review §6)", source: "2026-07-17 review s6 disposition - phantom by design (legacy deck)" }
+      R_LOAD: { reason: "modelled 600 Ω load, not a board part", source: "ADR-033 load budget (modelled corner load, not a part)" }
+
+  - file: power-supply-regulator-ripple.cir
+    uses: [preamp-ht-decoupling]
+    elements:
+      C_NR:
+        board: power-supply
+        design: C_NR
+        groups: [[C8]]
+        divergence:
+          kind: reference-condition
+          rationale: >-
+            DO NOT "FIX" THIS TO THE BOARD VALUE. The deck replicates the datasheet's PSRR test
+            conditions so the macromodel can be checked against the datasheet's own number: VIN
+            ramps to 15 V, R_LOAD 30 ohm ~ 500 mA, and C_NR 1 uF. The 78 dB figure this deck's
+            Part-1 +/-3 dB macromodel-validity gate compares against is SPECIFIED AT CNR = 1 uF,
+            and no published PSRR figure exists at CNR = 10 uF to re-baseline onto. Measured
+            2026-07-27 at the as-built 10 uF: PSRR collapses 79.88 -> 18.04 dB at 100 Hz and
+            76.91 -> 18.03 dB at 1 kHz, because C_NR sets the reference/soft-start ramp
+            (tau ~ 2.5 s at 10 uF) and the output is still climbing at 2.30 V when the deck's
+            200-400 ms measurement window opens - the deck stops modelling a regulated LDO at
+            all. The as-built 10 uF is modelled where it belongs, in power-supply-switch-on.cir,
+            whose soft-start figure (t_ss = 1.39 s) needs the board value.
+          citation: >-
+            SBVS204F electrical-characteristics table, PSRR row: "V1 = 16 V, VQ(nom) = 15 V,
+            C0UT = 50 uF, I0 = 500 mA, CNR = 1 uF, f = 1 kHz | typ 78 dB"; acceptance.yaml
+            power-supply-regulator-ripple Part 1 (+/-3 dB gate); board C8 = 10 uF per
+            power-supply.circuit.tsx (the `<capacitor name="C8" capacitance="10uF">`
+            declaration; line was :64 before the 2026-08-25 relayout, now :1188 — cite the
+            refdes, the line drifts)
+    exempt:
+      R_FA: { reason: "1 GΩ float-isolation element, macromodel instrumentation", source: "macromodel float-isolation instrumentation (apply_noisy0 convention; not physical)" }
+      R_FB: { reason: "1 GΩ float-isolation element, macromodel instrumentation", source: "macromodel float-isolation instrumentation (apply_noisy0 convention; not physical)" }
+      R_FC: { reason: "1 GΩ float-isolation element, macromodel instrumentation", source: "macromodel float-isolation instrumentation (apply_noisy0 convention; not physical)" }
+      R_FD: { reason: "1 GΩ float-isolation element, macromodel instrumentation", source: "macromodel float-isolation instrumentation (apply_noisy0 convention; not physical)" }
+      R_FE: { reason: "1 GΩ float-isolation element, macromodel instrumentation", source: "macromodel float-isolation instrumentation (apply_noisy0 convention; not physical)" }
+      R_GA: { reason: "1 mΩ ground-tie element, macromodel instrumentation", source: "macromodel ground-tie instrumentation (not physical)" }
+      R_GB: { reason: "1 mΩ ground-tie element, macromodel instrumentation", source: "macromodel ground-tie instrumentation (not physical)" }
+      R_GC: { reason: "1 mΩ ground-tie element, macromodel instrumentation", source: "macromodel ground-tie instrumentation (not physical)" }
+      R_LOAD: { reason: "modelled ~500 mA worst-case load, not a board part", source: "ADR-033 load budget (modelled corner load, not a part)" }
+
+  # ---- tape adaptor / streamer ----
+  - file: tape-adapter-streamer-response.cir
+    elements:
+      C_CPL:      { board: tape-adapter, design: C_CPL, groups: [[C3], [C4]] }
+      R_L:        { board: tape-adapter, design: R_L,  groups: [[R5], [R8]] }
+      R_S:        { board: tape-adapter, design: R_S,  groups: [[R6], [R9]] }
+      R_SH:       { board: tape-adapter, design: R_SH, groups: [[R7], [R10]] }
+      R_BIAS_IN:  { board: tape-adapter, design: R200, groups: [[R1], [R3]] }
+      R_BIAS_OUT: { board: tape-adapter, design: R201, groups: [[R2], [R4]] }
+      C_200:      { board: tape-adapter, design: C200, groups: [[C1], [C2]] }
+    exempt:
+      R_DAC: { reason: "TAD5242 internal output impedance (datasheet §5.5), not a discrete part", source: "TAD5242 SLASF31A s5.5 output impedance" }
+      R_SEL_LOAD: { reason: "downstream chassis source-selector load", source: "supplement p.294 RV1-2 50K+50K - corrected 2026-08-09 (no 100k dual-gang exists in the Quad pot list)" }
+
+  # ---- V5.5-era comparator decks ----
+  - file: preamplifier-vgnd-layout-comparison.cir
+    note: >-
+      Layout-parasitic comparator (routed star vs poured plane, ADR-006 amendment). Every element
+      is a modelled trace/pour parasitic — the deck contains no board components at all.
+    exempt:
+      R_BUF_OUT: { reason: "op-amp output impedance, topology A", source: "geometry-derived R/L estimate (preamplifier-vgnd-layout-comparison.cir header, ADR-006 amendment study)" }
+      R_TRACE_A_L: { reason: "modelled trace resistance, topology A left", source: "geometry-derived R/L estimate (preamplifier-vgnd-layout-comparison.cir header, ADR-006 amendment study)" }
+      L_TRACE_A_L: { reason: "modelled trace inductance, topology A left", source: "geometry-derived R/L estimate (preamplifier-vgnd-layout-comparison.cir header, ADR-006 amendment study)" }
+      R_TRACE_A_R: { reason: "modelled trace resistance, topology A right", source: "geometry-derived R/L estimate (preamplifier-vgnd-layout-comparison.cir header, ADR-006 amendment study)" }
+      L_TRACE_A_R: { reason: "modelled trace inductance, topology A right", source: "geometry-derived R/L estimate (preamplifier-vgnd-layout-comparison.cir header, ADR-006 amendment study)" }
+      R_BUF_OUT_B: { reason: "op-amp output impedance, topology B", source: "geometry-derived R/L estimate (preamplifier-vgnd-layout-comparison.cir header, ADR-006 amendment study)" }
+      R_POUR_BUF: { reason: "modelled pour resistance, buffer tie", source: "geometry-derived R/L estimate (preamplifier-vgnd-layout-comparison.cir header, ADR-006 amendment study)" }
+      L_POUR_BUF: { reason: "modelled pour inductance, buffer tie", source: "geometry-derived R/L estimate (preamplifier-vgnd-layout-comparison.cir header, ADR-006 amendment study)" }
+      R_POUR_L: { reason: "modelled pour resistance, left tap", source: "geometry-derived R/L estimate (preamplifier-vgnd-layout-comparison.cir header, ADR-006 amendment study)" }
+      L_POUR_L: { reason: "modelled pour inductance, left tap", source: "geometry-derived R/L estimate (preamplifier-vgnd-layout-comparison.cir header, ADR-006 amendment study)" }
+      R_POUR_R: { reason: "modelled pour resistance, right tap", source: "geometry-derived R/L estimate (preamplifier-vgnd-layout-comparison.cir header, ADR-006 amendment study)" }
+      L_POUR_R: { reason: "modelled pour inductance, right tap", source: "geometry-derived R/L estimate (preamplifier-vgnd-layout-comparison.cir header, ADR-006 amendment study)" }
+
+  - file: preamplifier-input-filter-comparison.cir
+    uses: [preamp-ht-decoupling, cartridge-harness]
+    legacy:
+      rationale: >-
+        V5.5-era deck by construction. Five PARALLEL RIAA stages (A–E) identical except for the
+        input roofing filter, so the whole RIAA substrate (R1 63.4 k, C1 50 n, R0 169 Ω, C0 47 µF,
+        R3 976 Ω, C3 2.2 n, R_dc 10 M) predates the ADR-034 V5.8-THT re-optimisation. Its verdict
+        is a RELATIVE comparison between the five branches — the ADR-027 reversal evidence — so
+        the absolute network values do not carry the conclusion. Re-basing all five branches would
+        change no verdict and risks breaking the A/B symmetry the deck exists to demonstrate.
+      citation: >-
+        preamplifier-input-filter-comparison.cir header — "=== V5.5 RC Roofing Filter A/B Sweep (ADR-027
+        verification) ===" and "Five parallel V5.5 RIAA stages, identical except for the input
+        filter"; ADR-027
+      # Suffix case is inconsistent in the deck (R1_A but R_bias_a), so match either.
+      board_backed_pattern: '^(R_DRAIN|R_IN|C_CABLE|C_IN|R_bias|R[0-3]|C[0-3]|R_load|R_dc|R_RFL|C_RFL)_[A-Ea-e]$'
+
+# ───────────────────────────────────────────── board-side omission census (2026-08-09)
+# The inverse of the value scan: every board R/C refdes must appear in >=1 deck mapping above OR
+# be classified here with its reason. Explicit refdes only — a NEW board part is a soft
+# `board-element-unmodelled` finding until a human classifies it (fail-closed, like
+# check:pin-connections). Populated from the census's own first run, 2026-08-09; three review
+# findings (2026-08-07) walked through the pre-census hole (whole preamp output network omitted
+# from v5_endtoend; 53x-wrong pop-deck chassis load; phantom 100 k pot).
+unmodelled:
+  amplifier:
+    # The v2-lite card: no deck in this suite models it. Its design is the frozen final-v16
+    # (simulation/spice/amp-v2-lite/final-v16/, SHA256SUMS, independently checked), and
+    # check:amplifier-netlist proves the board equals it part for part, values and nets.
+    # The final-v16 folder and the board map that check reads are not published.
+    C1: &second_card "second amplifier card: validated as the frozen final-v16; check:amplifier-netlist proves the board equals it"
+    C2: *second_card
+    C4: *second_card
+    C5: *second_card
+    C6: *second_card
+    C7: *second_card
+    C8: *second_card
+    C9: *second_card
+    C10: *second_card
+    C11: *second_card
+    C12: *second_card
+    C13: *second_card
+    C14: *second_card
+    C15: *second_card
+    C16: *second_card
+    C17: *second_card
+    C18: *second_card
+    C19: *second_card
+    C20: *second_card
+    C21: *second_card
+    C22: *second_card
+    C23: *second_card
+    C24: *second_card
+    C25: *second_card
+    C26: *second_card
+    C27: *second_card
+    C28: *second_card
+    C29: *second_card
+    C30: *second_card
+    C31: *second_card
+    C32: *second_card
+    C33: *second_card
+    C34: *second_card
+    C35: *second_card
+    C51: *second_card
+    C52: *second_card
+    C53: *second_card
+    C54: *second_card
+    C55: *second_card
+    R4: *second_card
+    R5: *second_card
+    R6: *second_card
+    R7: *second_card
+    R9: *second_card
+    R10: *second_card
+    R11: *second_card
+    R12: *second_card
+    R13: *second_card
+    R14: *second_card
+    R15: *second_card
+    R16: *second_card
+    R17: *second_card
+    R18: *second_card
+    R19: *second_card
+    R20: *second_card
+    R21: *second_card
+    R51: *second_card
+    R52: *second_card
+    R53: *second_card
+    R54: *second_card
+    R55: *second_card
+    R56: *second_card
+    R57: *second_card
+    R58: *second_card
+    R59: *second_card
+    R60: *second_card
+    R61: *second_card
+    R62: *second_card
+  power-supply:
+    R5: front-panel pilot-LED series dropper (psu-loom-install §4a) — DC indicator, no audio role
+    C9: second output reservoir, parallel pair with C7 (power-supply.circuit.tsx, `<EEUFR1V101 name="C9">` — was :725-729, now :1231 after the 2026-08-25 relayout); PSRR/headroom decks model the C7 leg only — conservative direction (less C modelled than fitted)
+  disc-adapter:
+    R1: DA3 forward-path RC LPF (ADR-029) — analytical closure, 1.6 MHz pole, −0.003 dB at 20 kHz; no deck models the disc card
+    C1: DA3 forward-path RC LPF (ADR-029) — see R1
+    R2: DA14 forward-path RC LPF (ADR-029) — see R1
+    C2: DA14 forward-path RC LPF (ADR-029) — see R1
+  tape-adapter:
+    C5: HT-entry bypass at finger A17 (tape-adapter.circuit.tsx:697-700) — plane decoupling, no signal role
+    C51: TPSM82913 C_VIN 22 µF (≈14 µF derated at 15 V)
+    C52: TPSM82913 NR/SS 2.2 nF (datasheet §8.2.2)
+    C53: TPSM82913 C_OUT bank (requirements census)
+    C54: TPSM82913 C_OUT bank
+    C55: TPSM82913 C_OUT bank
+    C56: ESP32-S3 3V3 pin bypass 100 nF
+    C57: 3V3 rail bulk 10 µF, SoC side
+    C58: TPSM82913 NR_SS 220 nF (streamer.tsx C58 at R51/FB cluster)
+    C59: ESP32-S3 EN/CHIP_PU RC 1 µF (with R54 — power-on reset shaping)
+    C60: TAD5242 DREG 1 µF (SLASF31A §7)
+    C61: TAD5242 supply bypass 100 nF
+    C62: TAD5242 supply bypass 100 nF
+    C63: TAD5242 VREF 1 µF (top-layer direct return per §7.4.1)
+    C64: streamer 3V3A bypass 100 nF
+    C65: streamer 3V3A 1 µF
+    C66: 3V3A rail bulk 10 µF
+    R51: TPSM82913 FB bottom 5.11 k (ADR-028 — R2 ≤ 5 k mandate; value gated by check:bom + requirements file)
+    R52: TPSM82913 SCONF 7.5 k (datasheet §8.2.2.2)
+    R53: TPSM82913 FB top 15.8 k (ADR-028 pair with R51 → 3.2735 V)
+    R54: ESP32-S3 EN pull-up 10 k (with C59)
+    R55: ESP32-S3 IO0 boot-strap pull-up 10 k (TP2 test point)
+    R56: USB-C CC1 Rd 5.1 k (sink advertisement)
+    R57: USB-C CC2 Rd 5.1 k
+    R58: supply filter series 14 ohm, HT to VIN_FILT (ADR-028 Amendment 2); no acceptance deck
+    C67: supply filter reservoir 1000 uF, VIN_FILT to GND (ADR-028 Amendment 2); see R58
+
+# ───────────────────────────────────────────────────────────── census (pinned)
+# decks       = number of `decks:` entries; must equal the acceptance.yaml deck count at run time
+# blocks      = number of `blocks:` entries
+# mpn_values  = number of MPN-resolved board values
+census:
+  decks: 20
+  blocks: 5
+  mpn_values: 6
+  # Pinned OUTCOME counts (full runs only; a --deck subset is exempt). These make a change in how
+  # elements RESOLVE fail loudly instead of being diffed against someone's memory of the last run.
+  # Recorded 2026-07-27 pre-fleet-rebuild. EXPECTED TO HOLD across the imports swap: that swap
+  # changes which SOURCE a value resolves from (netlist vs mpn_values), not how many comparisons
+  # happen — and CX1 is modelled by no deck, so its row is never compared. If these move on the
+  # post-rebuild run, that is a finding to triage, not a pin to adjust.
+  # Re-pinned 7 Oct 2026: the four V5 amp decks' 28 amplifier comparisons (24 matched, 4 declared
+  # envelopes) left with their unbinding from the v2-lite board.
+  comparisons: 461
+  matched: 459
+  declared_divergences: 2
+  skips: 0

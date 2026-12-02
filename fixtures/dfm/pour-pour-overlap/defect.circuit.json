@@ -1,0 +1,17 @@
+[
+  { "type": "source_net", "source_net_id": "GND", "name": "GND" },
+  { "type": "source_net", "source_net_id": "HT", "name": "HT" },
+
+  { "type": "pcb_copper_pour", "pcb_copper_pour_id": "POUR_GND", "shape": "brep", "layer": "top", "source_net_id": "GND",
+    "brep_shape": {
+      "outer_ring": { "vertices": [ { "x": -5, "y": -5 }, { "x": 5, "y": -5 }, { "x": 5, "y": 5 }, { "x": -5, "y": 5 } ] },
+      "inner_rings": []
+    }
+  },
+  { "type": "pcb_copper_pour", "pcb_copper_pour_id": "POUR_HT", "shape": "brep", "layer": "top", "source_net_id": "HT",
+    "brep_shape": {
+      "outer_ring": { "vertices": [ { "x": 0, "y": -5 }, { "x": 10, "y": -5 }, { "x": 10, "y": 5 }, { "x": 0, "y": 5 } ] },
+      "inner_rings": []
+    }
+  }
+]

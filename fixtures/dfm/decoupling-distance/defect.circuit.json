@@ -1,0 +1,215 @@
+[
+  {
+    "type": "source_component",
+    "source_component_id": "source_component_17",
+    "name": "U2",
+    "ftype": "simple_chip",
+    "manufacturer_part_number": "TPSM82912RDUR"
+  },
+  {
+    "type": "source_component",
+    "source_component_id": "source_component_19",
+    "name": "C52",
+    "ftype": "simple_capacitor",
+    "capacitance": 2.2e-9
+  },
+  {
+    "type": "source_port",
+    "source_port_id": "source_port_131",
+    "source_component_id": "source_component_17",
+    "name": "VIN",
+    "pin_number": 18
+  },
+  {
+    "type": "source_port",
+    "source_port_id": "source_port_144",
+    "source_component_id": "source_component_19",
+    "name": "pin1",
+    "pin_number": 1
+  },
+  {
+    "type": "source_port",
+    "source_port_id": "source_port_145",
+    "source_component_id": "source_component_19",
+    "name": "pin2",
+    "pin_number": 2
+  },
+  {
+    "type": "source_net",
+    "source_net_id": "source_net_1",
+    "name": "GND"
+  },
+  {
+    "type": "source_net",
+    "source_net_id": "source_net_18",
+    "name": "_str_vin_filt"
+  },
+  {
+    "type": "source_trace",
+    "source_trace_id": "source_trace_83",
+    "connected_source_port_ids": [
+      "source_port_131"
+    ],
+    "connected_source_net_ids": [
+      "source_net_18"
+    ]
+  },
+  {
+    "type": "source_trace",
+    "source_trace_id": "source_trace_112",
+    "connected_source_port_ids": [
+      "source_port_144"
+    ],
+    "connected_source_net_ids": [
+      "source_net_18"
+    ]
+  },
+  {
+    "type": "source_trace",
+    "source_trace_id": "source_trace_113",
+    "connected_source_port_ids": [
+      "source_port_145"
+    ],
+    "connected_source_net_ids": [
+      "source_net_1"
+    ]
+  },
+  {
+    "type": "source_trace",
+    "source_trace_id": "source_trace_222",
+    "connected_source_port_ids": [
+      "source_port_144"
+    ],
+    "connected_source_net_ids": []
+  },
+  {
+    "type": "source_trace",
+    "source_trace_id": "source_trace_223",
+    "connected_source_port_ids": [
+      "source_port_131"
+    ],
+    "connected_source_net_ids": []
+  },
+  {
+    "type": "source_trace",
+    "source_trace_id": "source_trace_224",
+    "connected_source_port_ids": [
+      "source_port_144",
+      "source_port_131"
+    ],
+    "connected_source_net_ids": []
+  },
+  {
+    "type": "pcb_port",
+    "pcb_port_id": "pcb_port_131",
+    "source_port_id": "source_port_131",
+    "x": -34.57498309999986,
+    "y": -18.25004194999991,
+    "layers": [
+      "top"
+    ]
+  },
+  {
+    "type": "pcb_port",
+    "pcb_port_id": "pcb_port_144",
+    "source_port_id": "source_port_144",
+    "x": -37.7458,
+    "y": -20.6718,
+    "layers": [
+      "top"
+    ]
+  },
+  {
+    "type": "pcb_port",
+    "pcb_port_id": "pcb_port_145",
+    "source_port_id": "source_port_145",
+    "x": -38.7658,
+    "y": -20.6718,
+    "layers": [
+      "top"
+    ]
+  },
+  {
+    "type": "pcb_smtpad",
+    "pcb_smtpad_id": "pcb_smtpad_113",
+    "pcb_component_id": "pcb_component_26",
+    "pcb_port_id": "pcb_port_131",
+    "layer": "top",
+    "shape": "polygon",
+    "points": [
+      {
+        "x": -34.93496459999981,
+        "y": -18.63001324999982
+      },
+      {
+        "x": -34.215001599999916,
+        "y": -18.63001324999982
+      },
+      {
+        "x": -34.215001599999916,
+        "y": -17.870070650000002
+      },
+      {
+        "x": -34.93496459999981,
+        "y": -17.870070650000002
+      },
+      {
+        "x": -34.93496459999981,
+        "y": -18.120006649999823
+      },
+      {
+        "x": -34.62500839999982,
+        "y": -18.120006649999823
+      },
+      {
+        "x": -34.62500839999982,
+        "y": -18.37001884999995
+      },
+      {
+        "x": -34.93496459999981,
+        "y": -18.37001884999995
+      }
+    ],
+    "port_hints": [
+      "pin18"
+    ],
+    "is_covered_with_solder_mask": false,
+    "subcircuit_id": "subcircuit_source_group_0"
+  },
+  {
+    "type": "pcb_smtpad",
+    "pcb_smtpad_id": "pcb_smtpad_139",
+    "pcb_component_id": "pcb_component_28",
+    "pcb_port_id": "pcb_port_144",
+    "layer": "top",
+    "shape": "rect",
+    "width": 0.54,
+    "height": 0.64,
+    "port_hints": [
+      "1",
+      "left"
+    ],
+    "is_covered_with_solder_mask": false,
+    "x": -37.7458,
+    "y": -20.6718,
+    "subcircuit_id": "subcircuit_source_group_0"
+  },
+  {
+    "type": "pcb_smtpad",
+    "pcb_smtpad_id": "pcb_smtpad_140",
+    "pcb_component_id": "pcb_component_28",
+    "pcb_port_id": "pcb_port_145",
+    "layer": "top",
+    "shape": "rect",
+    "width": 0.54,
+    "height": 0.64,
+    "port_hints": [
+      "2",
+      "right"
+    ],
+    "is_covered_with_solder_mask": false,
+    "x": -38.7658,
+    "y": -20.6718,
+    "subcircuit_id": "subcircuit_source_group_0"
+  }
+]

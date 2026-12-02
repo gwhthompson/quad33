@@ -1,0 +1,12 @@
+{
+  "class": "bom-value-vs-catalogue-mismatch",
+  "consumer": "classifyComponentValue",
+  "pending": false,
+  "description": "The value-vs-catalogue check's no-value blind spot (C14). check-bom.ts previously skipped the comparison whenever the board declared no resistance/capacitance \u2014 no finding, no record, a silent pass \u2014 which is the class that once put a 20 kOhm part into a 7.5 kOhm position behind a green gate. 15 capacitor lines across 6 MPNs were in that hole fleet-wide. DEFECT (3 cases, each must yield >=1 verdict): (1) a no-value chip whose mpn_values-declared 470 n disagrees with a 100 n catalogue part -> hard value-mismatch with via=mpn_values, the newly-covered path; (2) a no-value chip with no mpn_values row at all (the live PSU CX1 case) -> soft value-uncheckable, visible rather than skipped; (3) a board-declared 7.5 k against a 20 k catalogue part -> hard value-mismatch with via=board, the regression guard proving the original rule survived the refactor. CLEAN (4 cases, each must yield 0 verdicts): a no-value chip whose mpn_values truth matches the catalogue (the live state of 14 of the 15 lines); a VARISTOR whose catalogue row carries a parasitic 110 pF@1kHz \u2014 the false-positive guard that forced the rule to key on catalogue CATEGORY rather than merely on a number being present; an op-amp NULL on both sides (the 20 legitimately value-less lines, which must not flood the gate); and a 4.99 k E96 part on a declared 5 k, inside the +/-1% band.",
+  "defect": {
+    "minVerdictsPerCase": 1
+  },
+  "clean": {
+    "maxVerdictsPerCase": 0
+  }
+}

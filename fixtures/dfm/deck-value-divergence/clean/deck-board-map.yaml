@@ -1,0 +1,25 @@
+# Fixture deck-board map. Identical in both variants — only the deck values differ,
+# so the fixture isolates the value comparison itself.
+version: 1
+mpn_values:
+  ECWFD2W474J: { capacitance: 470n, source: "fixture — 0.47 uF PP, proves the MPN-resolved path" }
+blocks:
+  fixture-block:
+    description: Minimal shared block, proves block merging works.
+    board: fixtureboard
+    source: fixture
+    elements:
+      R_FB: { design: R1, groups: [[R5]] }
+decks:
+  - file: mini.cir
+    uses: [fixture-block]
+    elements:
+      C_CPL: { board: fixtureboard, design: C407, groups: [[C1]] }
+      C_SK:  { board: fixtureboard, design: C4, groups: [[C9]] }
+    exempt:
+      R_LOAD: downstream load model, not a board part
+census:
+  decks: 1
+  blocks: 1
+  mpn_values: 1
+

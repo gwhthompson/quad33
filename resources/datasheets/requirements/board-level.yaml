@@ -1,0 +1,46 @@
+# Board-level layout constraints that don't tie to a single MPN.
+# Mostly ADR-mandated additions (chassis bond, RC roofing, etc.).
+# Loaded by scripts/check-layout.ts via scripts/schemas/layout-requirement.ts.
+# Mirrors structure of per-MPN requirements/<MPN>.yaml; constraints all use
+# kind: board-level-component since by definition they don't have a per-IC scope.
+
+source_doc: "ADR-derived; see per-constraint citation"
+
+# Empty list is intentional. As of 2026-05-08, both ADR-027 (RC roofing
+# filter) and ADR-023 (chassis-bond <platedhole>) have been rescinded —
+# the file is retained as a documentation anchor of what *was* prescribed
+# and why it no longer is. New ADR-derived constraints can be added below
+# the comments.
+constraints: []
+
+  # ─── ADR-027: RC roofing filter — REVERSED 2026-05-08 ────────────────────
+  # The original ADR-027 (2026-05-07) prescribed 100 Ω + 1 nF C0G at preamp
+  # J1.A4_L/R inputs. The SPICE A/B sweep in
+  # `simulation/spice/preamplifier-input-filter-comparison.cir` (run 2026-05-08) showed that
+  # NO cap value in 47 pF–1 nF satisfies the audio-band + RFI criteria for
+  # the AT-VM95E cartridge: cartridge inductance (550 mH) presents ~70 kΩ
+  # source impedance at 20 kHz, so any shunt cap interacts destructively
+  # with cartridge resonance. Path B (no filter) already achieves 114 dB of
+  # natural RF rejection between 20 kHz and 1.6 MHz. The original Self
+  # SSAD §18 component values were transferred from a *line-input* worked
+  # example and do not apply to phono.
+  #
+  # ADR-027 has been revised in-place with a "REVISED 2026-05-08" status
+  # block and SPICE evidence table. No R_ROOF / C_ROOF components are
+  # required on the preamp board. If a future revision adds a non-phono
+  # input (line-level aux), re-evaluate per Self SSAD §18 (100 Ω + 220 pF
+  # for line). See ADR-027 §SPICE Verification for the full audit trail.
+
+  # ─── ADR-023: chassis bond — RESCINDED 2026-05-08 ────────────────────────
+  # The original ADR-023 (2026-05-07) prescribed a `<platedhole>` chassis-bond
+  # at a preamp mounting screw. That prescription was rescinded in the
+  # 2026-05-08 revision after architecture review revealed the Quad 33 is a
+  # card-cage (boards plug into edge sockets, do not bolt to chassis). The
+  # chassis bond happens via the existing edge-finger GND ties (preamp A5,
+  # amp A3, PSU pin 3, disc A5+A12, tape A1/A2/A5/A7/A15) at the original
+  # backplane sockets. No CHASSIS_BOND / J_CHASSIS component is required or
+  # appropriate. See ADR-023 Status block for the full rationale.
+  #
+  # If a future revision re-introduces a chassis-bond mechanism (e.g. an HBR
+  # or Russell ground-lifter retrofit), restore a constraint here naming the
+  # specific component and citing the relevant ADR.

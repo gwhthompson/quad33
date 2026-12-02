@@ -1,0 +1,14 @@
+{
+  "class": "pour-body-overlap",
+  "consumer": "checkCopper",
+  "pending": false,
+  "includeOpen": false,
+  "description": "F16 class: a different-net pad whose BODY overlaps pour copper while its centroid sits inside a misregistered antipad hole (PAD_SIG1) or outside the pour boundary (PAD_SIG2). The centroid-only pour test is blind to both; the body-overlap test flags each as a hard short. Mirrors the shipped tape-adapter U_BUCK VIN_FILT/3V3D/PG top-GND-pour short.",
+  "defect": {
+    "rule": "short",
+    "minHard": 2
+  },
+  "clean": {
+    "maxHard": 0
+  }
+}

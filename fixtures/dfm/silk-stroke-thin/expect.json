@@ -1,0 +1,13 @@
+{
+  "class": "silk-stroke-below-floor",
+  "consumer": "artifactTextScans",
+  "pending": false,
+  "description": "An emitted silkscreen aperture is narrower than JLC's 0.15 mm stroke floor, so the legend does not print. The amplifier shipped a 0.125 mm F_SilkScreen stroke in the 2026-06 artefacts. DEFECT: %ADD10C,0.125% REFERENCED by a draw (D10 selected, then D02/D01) -> 1 hard silk-stroke finding. CLEAN: the identical drawing at 0.200 mm -> silent. Both arms additionally define %ADD11C,0.100% and NEVER reference it: the full aperture table is emitted on every layer, so a sub-floor definition that no draw uses puts zero ink on the board and must stay silent in BOTH arms. Passing therefore requires the used-aperture filter to work, not merely a width comparison — a scanner that flagged every sub-floor DEF would fail the clean arm.",
+  "defect": {
+    "minHard": 1,
+    "rule": "silk-stroke"
+  },
+  "clean": {
+    "maxHard": 0
+  }
+}

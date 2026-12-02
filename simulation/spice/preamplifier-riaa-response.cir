@@ -1,0 +1,140 @@
+* Preamplifier M12019, one channel from the cartridge to the subsonic filter's output, with TI's
+* OPA2210 model and an AT-VM95E cartridge (485 Ohm and 550 mH) behind 150 pF of cable. The
+* acceptance gate hands its output to two post-processors:
+*   scripts/post_gain.py checks the gain at 1 kHz, from the cartridge's EMF to sk_out, against
+*   +30.59 dB within 0.3 dB (+30.587 dB on the last run).
+*   scripts/post_riaa_deviation.py checks the response from 20 Hz to 20 kHz against the exact
+*   ideal-op-amp model of this network, warning at 0.087 dB and failing at 0.5 dB (0.023 dB on
+*   the last run). It also reports, ungated, the deviation from the RIAA curve with a
+*   third-order 20 Hz high-pass (0.151 dB on the last run).
+* Node names follow the board's nets: riaa_raw is RIAA_OUT, riaa_out is HF_OUT, n4 is N4, sk_a
+* is SK_MID, sk_b is SK_VPLUS and sk_out is SK_OUT. VGND is ideal here, so node 0 stands for it.
+* simulation/spice/deck-board-map.yaml maps the parts to the board's.
+*
+* Run: bun run check:spice-acceptance --only preamplifier-riaa-response.cir
+*      or, from simulation/spice, ngspice -b preamplifier-riaa-response.cir
+
+.include models/OPA2210_pspice_ngspice.lib
+
+* === SUPPLY ===
+V_HT   ht   0  DC 15
+V_VGND vgnd 0  DC 7.5
+
+* HT-to-GND bypass per board layout
+C_byp_ht  ht 0 100n
+C_bulk_ht ht 0 47u
+
+* === CARTRIDGE (AT-VM95E) ===
+V_CART cart_src 0 DC 0 AC 4m
+R_CART cart_src cart_coil 485
+L_CART cart_coil cart_sig 550m
+
+* Cartridge load network (matches preamplifier.circuit.tsx — AT-VM95E 47 kΩ
+* damping): R_DRAIN 150k ∥ R_IN 68k = 46.8 kΩ + 150 pF total load C.
+* C_CABLE = 150 pF stays REPRESENTATIVE after the C2/C52-DNP decision
+* (2026-07-10): the board contributes 0 pF, so 150 pF = the ~100 pF fixed-wiring
+* floor (tonearm ~60 + Quad harness ~40) + a low-C RCA lead — a mid-window
+* value. The groove-referred top-octave SENSITIVITY to this total (which this
+* deck's RIAA gate divides out by construction) is characterized separately in
+* a cartridge-sweep deck, which is not published.
+R_DRAIN cart_sig 0 150k
+R_IN    cart_sig 0 68k
+C_CABLE cart_sig 0 150p
+
+* Input coupling 470 nF C0G + 1 MΩ bias to VGND (ADR-018)
+C_IN cart_sig cart 470n
+R_bias cart vgnd 1MEG
+
+* === STAGE 1: V5.8-THT RIAA (Config-A), OPA2210 ch A ===
+* Pin order: IN+ IN- VCC VEE OUT
+X_OPA1 cart inv1 ht 0 riaa_raw OPAx210
+R1_fb riaa_raw mid 64.9k
+C1_fb riaa_raw mid 49.2n
+R2_fb mid inv1 5.36k
+C2_fb mid inv1 14.0n
+R0_fb inv1 r0c0 196
+C0_fb r0c0 vgnd 470u
+
+* HF shelf at stage-1 output
+R3_hf riaa_raw riaa_out 768
+C3_hf riaa_out 0 1.8n
+
+* === STAGE 2: single-stage 3rd-order SK HP (Self EFV Fig 12.10 class) ===
+C4_sk riaa_out n4 470n
+RA_sk n4 vgnd 16.5k
+C_SK1 n4 sk_a 470n
+RB_sk sk_a sk_out 7.5k
+C_SK2 sk_a sk_b 470n
+RC_sk sk_b vgnd 61.9k
+X_OPA2 sk_b sk_out ht 0 sk_out OPAx210
+
+* Light load to mimic next-stage input impedance (amp board takes >100 kΩ)
+* SCOPE (2026-08-09): this gate is
+* PREAMP-OUTPUT-REFERRED. The board's own output network (C12 47u + R11 100R +
+* R12 22k) and the real chassis load (~200R series into the tape adaptor's
+* ~0.9-1.0k mixing bus, then 0.47u into the 50k pot) are NOT modelled here:
+* they add -1.6..-1.9 dB of COMMON-MODE loss (no balance effect) and set the
+* true system LF corner (~6.8-7.1 Hz tape-coupling + ~2.9 Hz C12), so the
+* gated +16.36 dB at 20 Hz is preamp-referred only. An independent system-level
+* run was recorded on 2026-08-07; the chassis constants carry sources in
+* deck-board-map.yaml exempt rows.
+R_load sk_out vgnd 100k
+
+* === ANALYSIS ===
+.control
+
+* Manual SPICE convergence recipe (per cascade convergence research)
+set klu
+option rshunt=1e12
+option chgtol=1e-16
+option trtol=1.0
+
+op
+echo ""
+echo "=== DC operating point ==="
+print v(cart) v(inv1) v(riaa_raw) v(riaa_out) v(n4) v(sk_a) v(sk_b) v(sk_out)
+echo ""
+
+ac dec 200 1 1MEG
+
+echo ""
+echo "=== Stage 1 HF-corrected output (dBV, 4 mV cartridge input) ==="
+meas ac riaa_20    find vdb(riaa_out) at=20
+meas ac riaa_100   find vdb(riaa_out) at=100
+meas ac riaa_1k    find vdb(riaa_out) at=1000
+meas ac riaa_10k   find vdb(riaa_out) at=10000
+meas ac riaa_20k   find vdb(riaa_out) at=20000
+
+echo ""
+echo "=== Full chain output (dBV, 4 mV cartridge input) ==="
+meas ac chain_5     find vdb(sk_out) at=5
+meas ac chain_10    find vdb(sk_out) at=10
+meas ac chain_20    find vdb(sk_out) at=20
+meas ac chain_30    find vdb(sk_out) at=30
+meas ac chain_50    find vdb(sk_out) at=50
+meas ac chain_100   find vdb(sk_out) at=100
+meas ac chain_1k    find vdb(sk_out) at=1000
+meas ac chain_10k   find vdb(sk_out) at=10000
+meas ac chain_20k   find vdb(sk_out) at=20000
+
+echo ""
+echo "=== Subsonic protection deltas (chain output) ==="
+let chain_1k_db = chain_1k
+let delta_5_vs_1k = chain_5 - chain_1k_db
+let delta_10_vs_1k = chain_10 - chain_1k_db
+let delta_20_vs_1k = chain_20 - chain_1k_db
+echo "Δ at 5 Hz vs 1 kHz: $&delta_5_vs_1k dB"
+echo "Δ at 10 Hz vs 1 kHz: $&delta_10_vs_1k dB"
+echo "Δ at 20 Hz vs 1 kHz: $&delta_20_vs_1k dB (ideal RIAA × butter3: +16.27 dB)"
+
+* Save sk_out, riaa_out, cart_sig (preamp input pin — after cart LR + load
+* network) and cart_src (open-circuit cartridge voltage). Order locked
+* for post_gain.py / post_riaa_deviation.py: 12 cols (3 per complex AC vec).
+wrdata /tmp/v5_endtoend_real.dat v(sk_out) v(riaa_out) v(cart_sig) v(cart_src)
+
+echo ""
+echo "endtoend sweep complete — verdict is issued by scripts/post_gain.py +"
+echo "scripts/post_riaa_deviation.py against /tmp/v5_endtoend_real.dat"
+
+.endc
+.end

@@ -1,0 +1,12 @@
+# Fixture map — DEFECT: board carries C7 but no deck maps it and no unmodelled: row classifies it.
+version: 1
+mpn_values: {}
+blocks: {}
+decks:
+  - file: mini.cir
+    elements:
+      R_FB: { board: fixtureboard, design: R1, groups: [[R5]] }
+census:
+  decks: 1
+  blocks: 0
+  mpn_values: 0

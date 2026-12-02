@@ -1,0 +1,3 @@
+* fixture deck — board-omission twins (same netlist both variants)
+R_FB riaa_raw mid 64.9k
+.end

@@ -1,0 +1,76 @@
+* Quad 33 serial 6264, V5.8-THT cards, Disc selected: preamp input to output socket (left channel).
+* Harness base netlist, shared by the AC, noise, stability and thump decks (bench.py adds the
+* source, supplies, op-amp models, loads and analysis). Element and node names are those of
+* solutions/baseline_asbuilt.cir, so candidate patches written against it apply directly.
+*
+* Differences from baseline_asbuilt.cir, all AC-identical in the ideal-op-amp deck:
+*  - card VGND returns go to nodes vgnd_pre / vgnd_amp (0 V sources in the ideal deck, 7.5 V in
+*    the macromodel deck, ramped generators in the thump deck); baseline tied them to 0.
+*    R_BIAS, C0, C3 (board returns C8 to VGND), RA, RC, R12, R_A5.
+*  - the volume pot is two sections: Rwiper = top section ch_out-amp_in, R_POT = bottom section
+*    amp_in-0 (baseline wired R_POT ch_out-0; identical at maximum).
+*  - the source, the output load (R_LOAD, C_LOAD, the Fosi network) and R_DAC are set per case.
+*
+* E-elements "E<n> out 0 inp inn 1e7" are op-amps: bench.py keeps them ideal, or maps them to
+* the OPA2210 macromodel (X<n> inp inn ht 0 out OPAx210), or to a rail-clamped model for the
+* thump transient.
+
+* ---- preamp input (preamplifier.circuit.tsx:1178-1265): R1 68k + R2 150k to GND at the pin,
+*      C1 330n C0G, R3 1M to VGND. Disc adapter SK1 L is a straight link (disc-adapter:179-183).
+R_IN   disc 0 68k
+R_DR   disc 0 150k
+C_IN   disc cart 330n
+R_BIAS cart vgnd_pre 1meg
+* ---- stage 1 Config-A (U2 ch A): Zf = 64.9k||49.2n + 5.36k||14n, Z0 = 165 + 470u to VGND
+E1 riaa_raw 0 cart fb 1e7
+R1f riaa_raw mid 64.9k
+C1f riaa_raw mid 49.2n
+R2f mid fb 5.36k
+C2f mid fb 14n
+R0 fb c0 165
+C0 c0 vgnd_pre 470u
+* ---- HF shelf R8 768 / C8 1.8n to VGND, 3rd-order Sallen-Key high-pass (U2 ch B follower)
+R3 riaa_raw riaa_out 768
+C3 riaa_out vgnd_pre 1.8n
+C4 riaa_out n4 470n
+RA n4 vgnd_pre 16.5k
+CS1 n4 ska 470n
+RB ska sk_out 7.5k
+CS2 ska skb 470n
+RC skb vgnd_pre 61.9k
+E2 sk_out 0 skb sk_out 1e7
+* ---- preamp output (preamplifier.circuit.tsx:1344-1372): C12 47u, R11 100, R12 22k to VGND
+C12 sk_out outcap 47u
+R11 outcap pa2 100
+R12 pa2 vgnd_pre 22k
+* ---- disc adapter forward path (disc-adapter.circuit.tsx:27-31): R1 100 + C1 1n
+Rda pa2 da3 100
+Cda da3 0 1n
+* ---- chassis switching, Disc pressed (early switching): series contacts
+Rsw da3 ch_in 0.05
+* ---- tape adapter CH1_IN node (tape-adapter.circuit.tsx:457-545), resistors as fitted 2026-09-15
+R_T1 ch_in 0 1meg
+R_T7 ch_in 0 2.2k
+R_T6 ch_in cpl 1.2k
+R_T5 cpl 0 47k
+C_T3 cpl dac 22u
+R_DAC dac 0 1meg
+* coupler C1 (fitted #13 = 477.5 nF, power-on-procedure.md:92) to CH1_OUT, R2 1M to GND
+C_T1 ch_in ch_out 477.5n
+R_T2 ch_out 0 1meg
+* ---- chassis at CH1_OUT: R1 1M, volume pot RV1 50k (top section, bottom section)
+R_CH1 ch_out 0 1meg
+Rwiper ch_out amp_in 0.01
+R_POT amp_in 0 50k
+* ---- amplifier card (amplifier.circuit.tsx:363-427, 901-959): C1 2.2u (fitted 2.244), R5 47k
+*      to VGND, unity buffer U1 ch A, R4 47 (48 as measured), C2 2.2u (fitted 2.207)
+C_A1 amp_in ac_in 2.244u
+R_A5 ac_in vgnd_amp 47k
+E3 aout 0 ac_in aout 1e7
+R_A4 aout apost 48
+C_A2 apost x4 2.207u
+* ---- M12029 filter board, Cancel: X (amp pin 4) to Y = output socket L; R15 metered 4.620 k
+Rfilt x4 sk6 0.01
+R15 sk6 0 4.62k
+R_rv8 sk6 zz 1e9
+C15 zz 0 15n

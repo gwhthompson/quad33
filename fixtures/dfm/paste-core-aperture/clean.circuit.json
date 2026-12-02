@@ -1,0 +1,164 @@
+[
+  {
+    "type": "source_component",
+    "source_component_id": "source_component_17",
+    "ftype": "simple_chip",
+    "name": "U2",
+    "supplier_part_numbers": {
+      "jlcpcb": [
+        "C22456640"
+      ]
+    }
+  },
+  {
+    "type": "pcb_component",
+    "pcb_component_id": "pcb_component_26",
+    "center": {
+      "x": -32.475,
+      "y": -16.99999999999996
+    },
+    "width": 4.919979999999896,
+    "height": 5.900254900000014,
+    "layer": "top",
+    "rotation": 180,
+    "source_component_id": "source_component_17"
+  },
+  {
+    "type": "pcb_smtpad",
+    "pcb_smtpad_id": "pcb_smtpad_113",
+    "pcb_component_id": "pcb_component_26",
+    "pcb_port_id": "pcb_port_131",
+    "layer": "top",
+    "shape": "polygon",
+    "points": [
+      {
+        "x": -34.93496459999981,
+        "y": -18.63001324999982
+      },
+      {
+        "x": -34.215001599999916,
+        "y": -18.63001324999982
+      },
+      {
+        "x": -34.215001599999916,
+        "y": -17.870070650000002
+      },
+      {
+        "x": -34.93496459999981,
+        "y": -17.870070650000002
+      },
+      {
+        "x": -34.93496459999981,
+        "y": -18.120006649999823
+      },
+      {
+        "x": -34.62500839999982,
+        "y": -18.120006649999823
+      },
+      {
+        "x": -34.62500839999982,
+        "y": -18.37001884999995
+      },
+      {
+        "x": -34.93496459999981,
+        "y": -18.37001884999995
+      }
+    ],
+    "port_hints": [
+      "pin18"
+    ],
+    "is_covered_with_solder_mask": false,
+    "subcircuit_id": "subcircuit_source_group_0"
+  },
+  {
+    "type": "source_component",
+    "source_component_id": "source_component_53",
+    "ftype": "simple_chip",
+    "name": "K52",
+    "supplier_part_numbers": {
+      "jlcpcb": [
+        "C150424"
+      ]
+    }
+  },
+  {
+    "type": "pcb_component",
+    "pcb_component_id": "pcb_component_55",
+    "center": {
+      "x": 3.9499999999999997,
+      "y": 8.62
+    },
+    "width": 6.929999999999999,
+    "height": 3.1400000000000006,
+    "layer": "top",
+    "rotation": 90,
+    "source_component_id": "source_component_53"
+  },
+  {
+    "type": "pcb_smtpad",
+    "pcb_smtpad_id": "pcb_smtpad_125",
+    "pcb_component_id": "pcb_component_55",
+    "pcb_port_id": "pcb_port_130",
+    "layer": "top",
+    "shape": "rotated_pill",
+    "x": 6.645,
+    "y": 7.349999999999999,
+    "radius": 0.3,
+    "height": 1.54,
+    "width": 0.6,
+    "ccw_rotation": 90,
+    "port_hints": [
+      "pin1"
+    ],
+    "is_covered_with_solder_mask": false,
+    "subcircuit_id": "subcircuit_source_group_0"
+  },
+  {
+    "type": "pcb_solder_paste",
+    "pcb_solder_paste_id": "paste_synth_polygon_pcb_smtpad_113_0",
+    "shape": "rect",
+    "layer": "top",
+    "x": -34.57498309999986,
+    "y": -18.500016049999886,
+    "width": 0.7199629999998933,
+    "height": 0.2599943999998686,
+    "pcb_component_id": "pcb_component_26",
+    "pcb_smtpad_id": "pcb_smtpad_113"
+  },
+  {
+    "type": "pcb_solder_paste",
+    "pcb_solder_paste_id": "paste_synth_polygon_pcb_smtpad_113_1",
+    "shape": "rect",
+    "layer": "top",
+    "x": -34.42000499999987,
+    "y": -18.245012749999887,
+    "width": 0.4100067999999055,
+    "height": 0.25001220000012836,
+    "pcb_component_id": "pcb_component_26",
+    "pcb_smtpad_id": "pcb_smtpad_113"
+  },
+  {
+    "type": "pcb_solder_paste",
+    "pcb_solder_paste_id": "paste_synth_polygon_pcb_smtpad_113_2",
+    "shape": "rect",
+    "layer": "top",
+    "x": -34.57498309999986,
+    "y": -17.995038649999913,
+    "width": 0.7199629999998933,
+    "height": 0.24993599999982052,
+    "pcb_component_id": "pcb_component_26",
+    "pcb_smtpad_id": "pcb_smtpad_113"
+  },
+  {
+    "type": "pcb_solder_paste",
+    "pcb_solder_paste_id": "paste_synth_pill_pcb_smtpad_125",
+    "shape": "rect",
+    "layer": "top",
+    "x": 6.645,
+    "y": 7.349999999999999,
+    "width": 1.2015339366124405,
+    "height": 0.54,
+    "pcb_component_id": "pcb_component_55",
+    "pcb_smtpad_id": "pcb_smtpad_125"
+  }
+]

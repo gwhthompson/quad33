@@ -1,0 +1,15 @@
+{
+  "class": "mains-edge-spacing",
+  "consumer": "checkCopper",
+  "board": "power-supply",
+  "pending": false,
+  "includeOpen": false,
+  "description": "Mains copper → board-edge creepage (check:copper mains phase). Like the NPTH phase, invisible to the domain-pair check: the board perimeter is on no net, yet it is the touchable boundary of the assembly. DEFECT: a LIVE (J1.pin1) plated-hole pad of copper radius 1.0 mm at the centre of a 6×6 mm board → 2.0 mm to the edge, below the 2.5 mm 250 V PD2 creepage floor, must hard-fail. A second LIVE pad, F1.pin1, of copper radius 0.5 mm at (1.9, -1.9) is 0.6 mm from the edge: each pad under the floor is its own finding, so the defect carries two hard findings. CLEAN: the same pad on a 12×12 mm board → 5.0 mm, clear of both the hard floor and the 4.0 mm soft target, must be silent. Board is 'power-supply' so the per-board mains-domain config applies.",
+  "defect": {
+    "minHard": 2,
+    "rule": "mains-edge-clearance"
+  },
+  "clean": {
+    "maxHard": 0
+  }
+}

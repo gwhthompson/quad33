@@ -1,0 +1,14 @@
+{
+  "class": "pour-pour-overlap",
+  "consumer": "checkCopper",
+  "pending": false,
+  "includeOpen": false,
+  "description": "Two different-net pours (GND, HT) sharing copper on ONE layer — a plane-to-plane short the gate was previously blind to (pours were never compared to each other). Defect: GND (-5..5) and HT (0..10) overlap in x 0..5. Clean: HT moved to 6..16, no shared copper.",
+  "defect": {
+    "rule": "short",
+    "minHard": 1
+  },
+  "clean": {
+    "maxHard": 0
+  }
+}

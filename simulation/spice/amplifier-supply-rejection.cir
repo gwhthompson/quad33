@@ -1,0 +1,85 @@
+* Amplifier card M12017, one channel with TI's OPA2210 model: ripple on HT reaching the card's
+* output, which feeds the power amplifier after the volume control and so does not fall when the
+* volume is turned down. The card makes its own VGND (R6 and R7 22 kOhm, C5 100 uF, U1 channel B
+* as a follower), and channel A is a unity buffer behind C1 2.2 uF and R5 47 kOhm, driven from
+* the volume control at its highest source impedance, 12.5 kOhm. With 1 V of ripple on HT, the
+* transfer to the output must be at or below -6 dB at 50 Hz, -12 dB at 100 Hz and -20 dB at
+* 1 kHz (-70.4, -77.0 and -81.3 dB on the last run). A second, ungated sweep with C5 at 1 uF is
+* printed for comparison.
+*
+* Run: bun run check:spice-acceptance --only amplifier-supply-rejection.cir
+*      or, from simulation/spice, ngspice -b amplifier-supply-rejection.cir
+
+.include models/OPA2210_pspice_ngspice.lib
+
+* HT with AC ripple
+V_HT   ht   0  DC 15  AC 1
+C_byp_ht  ht 0 100n
+C_bulk_ht ht 0 47u
+
+* === AS-BUILT AMP VGND generator (C5 = 100 uF, no output bypass) ===
+R6 ht divmid 22k
+R7 divmid 0 22k
+C5 divmid 0 100u
+X_VGND divmid vgnd ht 0 vgnd OPAx210
+
+* === Signal source: silent volume-pot wiper (mid-rotation 12.5k, worst) ===
+V_SIG sig 0 DC 0 AC 0
+R_POT sig acin_src 12.5k
+
+* === Amp input: C1 coupling + R5 bias to VGND ===
+C1 acin_src ac_in 2.2u
+R5 ac_in vgnd 47k
+
+* === Amp ch A: UNITY buffer (IN1_NEG = OUTA) ===
+X_BUF ac_in amp_buf_out ht 0 amp_buf_out OPAx210
+
+* === Output network: R4 stopper + C2 coupling into SK6 / Fosi load ===
+R4 amp_buf_out out_post_r 47
+C2 out_post_r amp_out 2.2u
+* SK6 -> Fosi V3 input (worst case 47k, DC-coupled — see power-supply-switch-on
+* for the Fosi-input treatment). Amp_out sits at VGND DC via the buffer.
+R_FOSI amp_out 0 47k
+
+.control
+set klu
+option chgtol=1e-16
+option trtol=1.0
+option rshunt=1e12
+
+op
+echo "DC OP — vgnd, divmid, amp_buf_out should be ~7.5 V"
+print v(vgnd) v(divmid) v(amp_buf_out) v(amp_out)
+echo ""
+
+ac dec 100 1 1MEG
+echo "=== AS-BUILT (C5 = 100 uF): HT -> amp_out transfer (dB; NEGATIVE = rejection) ==="
+meas ac a_50   find vdb(amp_out) at=50
+meas ac a_100  find vdb(amp_out) at=100
+meas ac a_1k   find vdb(amp_out) at=1000
+meas ac a_10k  find vdb(amp_out) at=10000
+echo "=== VGND ripple vs HT (divider + C5 + follower alone) ==="
+meas ac vg_100 find vdb(vgnd) at=100
+
+* Acceptance gate (see header for the derivation)
+let pass_50  = a_50  le -6
+let pass_100 = a_100 le -12
+let pass_1k  = a_1k  le -20
+if pass_50 eq 1 & pass_100 eq 1 & pass_1k eq 1
+  echo "** PASS: amp HT->out 50Hz=$&a_50 dB (<=-6), 100Hz=$&a_100 dB (<=-12), 1kHz=$&a_1k dB (<=-20)"
+else
+  echo "!! FAIL: amp HT->out 50Hz=$&a_50 dB (need <=-6), 100Hz=$&a_100 dB (need <=-12), 1kHz=$&a_1k dB (need <=-20)"
+end
+
+* --- INFORMATIONAL: the C5 = 1 uF PRE-UPSIZE figure, for the record ---
+alter c5 1u
+ac dec 100 1 1MEG
+meas ac b_50   find vdb(amp_out) at=50
+meas ac b_100  find vdb(amp_out) at=100
+meas ac b_1k   find vdb(amp_out) at=1000
+echo ""
+echo "=== INFO — C5 = 1 uF (pre-upsize; already passed): HT -> amp_out ==="
+echo "  50Hz=$&b_50 dB  100Hz=$&b_100 dB  1kHz=$&b_1k dB  (upsized to 100uF, ~40 dB better)"
+
+.endc
+.end

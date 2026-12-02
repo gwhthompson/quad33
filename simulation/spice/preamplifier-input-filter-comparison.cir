@@ -1,0 +1,238 @@
+* Preamplifier M12019, five copies of the RIAA stage on one AT-VM95E cartridge model, differing
+* only in an RC filter at the input: none, which the board has, and 100 Ohm with 1 nF, 220 pF,
+* 100 pF or 47 pF. A filter worth having would hold the band to 20 kHz within 0.1 dB, add no
+* peak above 0.5 dB from 10 kHz to 500 kHz and cut 1.6 MHz by at least 3 dB. No value does: the
+* cartridge's 550 mH makes any shunt capacitor a low-pass inside the audio band. Without one the
+* chain already falls by more than 110 dB from 20 kHz to 1.6 MHz, which is why the board has no
+* input filter. The deck declares no metrics; the gate runs it for its record.
+*
+* Run: bun run check:spice-acceptance --only preamplifier-input-filter-comparison.cir
+*      or, from simulation/spice, ngspice -b preamplifier-input-filter-comparison.cir
+
+.include models/OPA2210_pspice_ngspice.lib
+
+V_HT   ht   0  DC 15
+V_VGND vgnd 0  DC 7.5
+C_byp_ht  ht 0 100n
+C_bulk_ht ht 0 47u
+
+* === SHARED CARTRIDGE (one source, drives all 5 paths via separate loads) ===
+* All paths replicate the cartridge so each sees its own load network. This
+* is electrically equivalent to one cartridge but lets each filter A/B/C/D/E
+* operate on an independent input — same source signal, independent loading.
+.subckt CARTRIDGE_PATH out
+V_CART   src 0 DC 0 AC 4m
+R_CART   src coil 485
+L_CART   coil out  550m
+.ends
+
+* === PATH A: 100 Ω + 1 nF (ADR-027 original) ===
+X_CART_A cart_sig_a CARTRIDGE_PATH
+R_DRAIN_A cart_sig_a 0 150k
+R_IN_A    cart_sig_a 0 68k
+C_CABLE_A cart_sig_a 0 150p
+R_RFL_A   cart_sig_a   filt_a 100
+C_RFL_A   filt_a       0      1n
+C_IN_A    filt_a       cart_a 330n
+R_bias_a  cart_a       vgnd   1MEG
+X_OPA_A cart_a inv_a ht 0 raw_a OPAx210
+R1_A raw_a mid_a 63.4k
+C1_A raw_a mid_a 50n
+R2_A mid_a inv_a 5.36k
+C2_A mid_a inv_a 13.9n
+R0_A inv_a r0c0_a 169
+C0_A r0c0_a vgnd 47u
+R_dc_A raw_a inv_a 10meg
+R3_A raw_a out_a 976
+C3_A out_a 0 2.2n
+R_load_a out_a vgnd 1meg
+
+* === PATH B: no filter (current production baseline) ===
+X_CART_B cart_sig_b CARTRIDGE_PATH
+R_DRAIN_B cart_sig_b 0 150k
+R_IN_B    cart_sig_b 0 68k
+C_CABLE_B cart_sig_b 0 150p
+C_IN_B    cart_sig_b cart_b 330n
+R_bias_b  cart_b     vgnd   1MEG
+X_OPA_B cart_b inv_b ht 0 raw_b OPAx210
+R1_B raw_b mid_b 63.4k
+C1_B raw_b mid_b 50n
+R2_B mid_b inv_b 5.36k
+C2_B mid_b inv_b 13.9n
+R0_B inv_b r0c0_b 169
+C0_B r0c0_b vgnd 47u
+R_dc_B raw_b inv_b 10meg
+R3_B raw_b out_b 976
+C3_B out_b 0 2.2n
+R_load_b out_b vgnd 1meg
+
+* === PATH C: 100 Ω + 220 pF ===
+X_CART_C cart_sig_c CARTRIDGE_PATH
+R_DRAIN_C cart_sig_c 0 150k
+R_IN_C    cart_sig_c 0 68k
+C_CABLE_C cart_sig_c 0 150p
+R_RFL_C   cart_sig_c   filt_c 100
+C_RFL_C   filt_c       0      220p
+C_IN_C    filt_c       cart_c 330n
+R_bias_c  cart_c       vgnd   1MEG
+X_OPA_C cart_c inv_c ht 0 raw_c OPAx210
+R1_C raw_c mid_c 63.4k
+C1_C raw_c mid_c 50n
+R2_C mid_c inv_c 5.36k
+C2_C mid_c inv_c 13.9n
+R0_C inv_c r0c0_c 169
+C0_C r0c0_c vgnd 47u
+R_dc_C raw_c inv_c 10meg
+R3_C raw_c out_c 976
+C3_C out_c 0 2.2n
+R_load_c out_c vgnd 1meg
+
+* === PATH D: 100 Ω + 100 pF ===
+X_CART_D cart_sig_d CARTRIDGE_PATH
+R_DRAIN_D cart_sig_d 0 150k
+R_IN_D    cart_sig_d 0 68k
+C_CABLE_D cart_sig_d 0 150p
+R_RFL_D   cart_sig_d   filt_d 100
+C_RFL_D   filt_d       0      100p
+C_IN_D    filt_d       cart_d 330n
+R_bias_d  cart_d       vgnd   1MEG
+X_OPA_D cart_d inv_d ht 0 raw_d OPAx210
+R1_D raw_d mid_d 63.4k
+C1_D raw_d mid_d 50n
+R2_D mid_d inv_d 5.36k
+C2_D mid_d inv_d 13.9n
+R0_D inv_d r0c0_d 169
+C0_D r0c0_d vgnd 47u
+R_dc_D raw_d inv_d 10meg
+R3_D raw_d out_d 976
+C3_D out_d 0 2.2n
+R_load_d out_d vgnd 1meg
+
+* === PATH E: 100 Ω + 47 pF (op-amp pin bypass scale) ===
+X_CART_E cart_sig_e CARTRIDGE_PATH
+R_DRAIN_E cart_sig_e 0 150k
+R_IN_E    cart_sig_e 0 68k
+C_CABLE_E cart_sig_e 0 150p
+R_RFL_E   cart_sig_e   filt_e 100
+C_RFL_E   filt_e       0      47p
+C_IN_E    filt_e       cart_e 330n
+R_bias_e  cart_e       vgnd   1MEG
+X_OPA_E cart_e inv_e ht 0 raw_e OPAx210
+R1_E raw_e mid_e 63.4k
+C1_E raw_e mid_e 50n
+R2_E mid_e inv_e 5.36k
+C2_E mid_e inv_e 13.9n
+R0_E inv_e r0c0_e 169
+C0_E r0c0_e vgnd 47u
+R_dc_E raw_e inv_e 10meg
+R3_E raw_e out_e 976
+C3_E out_e 0 2.2n
+R_load_e out_e vgnd 1meg
+
+.control
+set klu
+option chgtol=1e-16 trtol=1.0 rshunt=1e12
+
+op
+echo ""
+echo "=== DC operating point — all paths should be at VGND ==="
+print v(out_a) v(out_b) v(out_c) v(out_d) v(out_e)
+echo ""
+
+ac dec 200 1 5MEG
+
+* ----- Audio band response, all 5 paths -----
+* B is the no-filter baseline.
+
+* 1 kHz reference
+meas ac a_1k    find vdb(out_a) at=1000
+meas ac b_1k    find vdb(out_b) at=1000
+meas ac c_1k    find vdb(out_c) at=1000
+meas ac d_1k    find vdb(out_d) at=1000
+meas ac e_1k    find vdb(out_e) at=1000
+
+* 10 kHz
+meas ac a_10k   find vdb(out_a) at=10000
+meas ac b_10k   find vdb(out_b) at=10000
+meas ac c_10k   find vdb(out_c) at=10000
+meas ac d_10k   find vdb(out_d) at=10000
+meas ac e_10k   find vdb(out_e) at=10000
+
+* 20 kHz (audio band edge)
+meas ac a_20k   find vdb(out_a) at=20000
+meas ac b_20k   find vdb(out_b) at=20000
+meas ac c_20k   find vdb(out_c) at=20000
+meas ac d_20k   find vdb(out_d) at=20000
+meas ac e_20k   find vdb(out_e) at=20000
+
+* HF resonance scan (acceptance: |delta| ≤ 0.5 dB up to 500 kHz)
+meas ac a_50k   find vdb(out_a) at=50000
+meas ac b_50k   find vdb(out_b) at=50000
+meas ac c_50k   find vdb(out_c) at=50000
+meas ac d_50k   find vdb(out_d) at=50000
+meas ac e_50k   find vdb(out_e) at=50000
+
+* RFI band (acceptance: ≥ 3 dB rejection vs no-filter at 1.6 MHz)
+meas ac a_1meg6  find vdb(out_a) at=1.6e6
+meas ac b_1meg6  find vdb(out_b) at=1.6e6
+meas ac c_1meg6  find vdb(out_c) at=1.6e6
+meas ac d_1meg6  find vdb(out_d) at=1.6e6
+meas ac e_1meg6  find vdb(out_e) at=1.6e6
+
+echo ""
+echo "============================================================"
+echo "=== AUDIO-BAND DELTA (path − no-filter baseline B), dB"
+echo "============================================================"
+let dA_1k = a_1k - b_1k
+let dC_1k = c_1k - b_1k
+let dD_1k = d_1k - b_1k
+let dE_1k = e_1k - b_1k
+echo "  1 kHz:  A(1n)=$&dA_1k  C(220p)=$&dC_1k  D(100p)=$&dD_1k  E(47p)=$&dE_1k"
+
+let dA_10k = a_10k - b_10k
+let dC_10k = c_10k - b_10k
+let dD_10k = d_10k - b_10k
+let dE_10k = e_10k - b_10k
+echo " 10 kHz:  A(1n)=$&dA_10k  C(220p)=$&dC_10k  D(100p)=$&dD_10k  E(47p)=$&dE_10k"
+
+let dA_20k = a_20k - b_20k
+let dC_20k = c_20k - b_20k
+let dD_20k = d_20k - b_20k
+let dE_20k = e_20k - b_20k
+echo " 20 kHz:  A(1n)=$&dA_20k  C(220p)=$&dC_20k  D(100p)=$&dD_20k  E(47p)=$&dE_20k"
+
+echo ""
+echo "============================================================"
+echo "=== HF RESONANCE @ 50 kHz (acceptance |delta| ≤ 0.5 dB)"
+echo "============================================================"
+let dA_50k = a_50k - b_50k
+let dC_50k = c_50k - b_50k
+let dD_50k = d_50k - b_50k
+let dE_50k = e_50k - b_50k
+echo " 50 kHz:  A(1n)=$&dA_50k  C(220p)=$&dC_50k  D(100p)=$&dD_50k  E(47p)=$&dE_50k"
+
+echo ""
+echo "============================================================"
+echo "=== RFI REJECTION @ 1.6 MHz (acceptance: filter ≥ 3 dB BELOW B)"
+echo "============================================================"
+let rA = b_1meg6 - a_1meg6
+let rC = b_1meg6 - c_1meg6
+let rD = b_1meg6 - d_1meg6
+let rE = b_1meg6 - e_1meg6
+echo " 1.6 MHz attenuation vs B:  A(1n)=$&rA dB  C(220p)=$&rC dB  D(100p)=$&rD dB  E(47p)=$&rE dB"
+
+echo ""
+echo "Acceptance recipe: pick the cap value where"
+echo "  |delta @ 20 kHz| ≤ 0.1 dB"
+echo "  |delta @ 50 kHz| ≤ 0.5 dB"
+echo "  rejection @ 1.6 MHz ≥ 3 dB"
+
+* Acceptance .meas variables (consumed by check-spice-acceptance.ts):
+*   dD_20k    — Path D (100 pF) audio-band delta at 20 kHz, |delta| ≤ 0.1 dB
+*   dD_50k    — Path D HF resonance check, |delta| ≤ 0.5 dB
+*   rD        — Path D RFI rejection at 1.6 MHz, must be ≥ 3 dB
+
+wrdata /tmp/v5_roofing_filter_ab.dat v(out_a) v(out_b) v(out_c) v(out_d) v(out_e)
+
+.endc
+.end

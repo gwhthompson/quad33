@@ -1,0 +1,18 @@
+{
+  "class": "missing-inner-cu",
+  "consumer": "checkPlatedHoleAntipads",
+  "pending": false,
+  "description": "an inner-plane pour flooding a plated-hole barrel (no clear region carved in the gerber) and an outer pour flooding a different-net pad, each against a correctly-carved antipad and against an antipad shrunk to a 0.1 mm gap, under the clearance floor",
+  "defect": {
+    "antipadOk": false,
+    "outerPadOk": false
+  },
+  "clean": {
+    "antipadOk": true,
+    "outerPadOk": true
+  },
+  "shrunk": {
+    "antipadOk": false,
+    "outerPadOk": false
+  }
+}

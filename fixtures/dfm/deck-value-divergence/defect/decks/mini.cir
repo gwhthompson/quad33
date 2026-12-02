@@ -1,0 +1,6 @@
+* fixture deck — DEFECT variant
+R_FB   riaa_raw mid 64.9k
+C_CPL  out_post amp_out 4.7u
+C_SK   riaa_out n4 220n
+R_LOAD out 0 100k
+.end

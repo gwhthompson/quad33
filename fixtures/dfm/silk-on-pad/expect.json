@@ -1,0 +1,9 @@
+{
+  "class": "silk-on-pad",
+  "consumer": "silkScan",
+  "pending": false,
+  "board": "silkonpad",
+  "description": "an emitted F_SilkScreen legend stroke overlapping an SMT pad → hard silk-clearance finding; clean twin has the stroke 5mm clear. Consumer: check-fabdfm silkScan() measuring the emitted gerber vs fab.circuit.json copper.",
+  "defect": { "minHard": 1 },
+  "clean": { "maxFindings": 0 }
+}

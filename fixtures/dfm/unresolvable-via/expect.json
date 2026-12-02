@@ -1,0 +1,8 @@
+{
+  "class": "unresolvable-via",
+  "consumer": "analyzeBoardCrossings",
+  "pending": false,
+  "description": "a via whose net cannot be resolved must be a blocking conflict (fail-closed), not an assumed-clear silent skip. Clean twin is a stitch via keyed by source_net_id, the shape core emits for a net via.",
+  "defect": { "minUnresolved": 1 },
+  "clean": { "maxUnresolved": 0 }
+}

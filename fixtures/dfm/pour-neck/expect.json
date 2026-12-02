@@ -1,0 +1,14 @@
+{
+  "class": "pour-neck",
+  "consumer": "checkCopper",
+  "pending": false,
+  "includeOpen": false,
+  "description": "Minimum local copper width inside a pour (check:copper pour-neck phase), plus the boundary-crossing exclusion that keeps it honest. Island ERC is blind to the width property by construction: a pour that necks to a hair is still ONE island and still 'connected' in the ideal geometry, but below the etchable copper width the strip lifts or opens. This is the amp leading-edge pour-ribbon class — 0.080 mm GND strips along the edge-finger tips on both faces, found by eye, not by any gate. DEFECT, two arms: an identical 0.040 mm x 4 mm free-standing finger on the TOP pour AND on an INNER2 pour, both of which must hard-fail. The inner arm is the point — the exclusion below is LAYER-INDEPENDENT, because inner cores are imaged, etched, rinsed and AOI'd on bare laminate BEFORE lamination, so a detached inner-layer hair becomes a buried inclusion; 'inner layers cannot peel' is wrong about process order. CLEAN, two arms: the same top finger widened to 0.400 mm (above the 0.127 mm JLC preferred width, silent on width alone), plus an INNER2 pour whose antipad ring genuinely CROSSES its outer ring — the tape pour_1 geometry, where two boundaries meet and the copper vanishes to a point. That second arm is a real regression test, not a trivially-silent shape: measured, it yields 52 sub-floor pinches (narrowest 0.0168 mm) with the crossing guard removed and 0 with it, so if the guard regresses the clean arm goes red. Interior antipad-to-antipad saddles remain excluded separately (no free copper edge; see the phase doc-comment).",
+  "defect": {
+    "minHard": 2,
+    "rule": "pour-neck"
+  },
+  "clean": {
+    "maxHard": 0
+  }
+}

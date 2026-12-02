@@ -1,0 +1,15 @@
+{
+  "class": "mains-npth-spacing",
+  "consumer": "checkCopper",
+  "board": "power-supply",
+  "pending": false,
+  "includeOpen": false,
+  "description": "Mains copper → NPTH barrel creepage (check:copper mains phase). The domain-pair phase is blind to this: an NPTH hole is on no net, so a live conductor creeping up on a mounting hole — which takes an earthed screw or a hand-reachable standoff — can never appear as a mains-vs-mains pair. DEFECT: a LIVE (J1.pin1) plated-hole pad, copper radius 1.0 mm, 3.0 mm from the centre of a Ø2.0 NPTH → 1.0 mm barrel-to-copper, below the 2.5 mm 250 V PD2 creepage floor, must hard-fail. A second LIVE pad, F1.pin1, is 2.0 mm from the same hole: each pad under the floor is its own finding, so the defect carries two hard findings. CLEAN: the same hole at 6.5 mm → 4.5 mm gap, clear of both the hard floor and the 4.0 mm soft target, must be silent. Board is 'power-supply' so the per-board mains-domain config applies.",
+  "defect": {
+    "minHard": 2,
+    "rule": "mains-npth-clearance"
+  },
+  "clean": {
+    "maxHard": 0
+  }
+}

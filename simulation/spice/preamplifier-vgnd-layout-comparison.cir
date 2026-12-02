@@ -1,0 +1,125 @@
+* Preamplifier M12019, both channels sharing one VGND buffer, compared in two layouts: VGND run as
+* star traces (50 mOhm and 5 nH to each consumer) and VGND poured as a plane (1 mOhm and 0.1 nH).
+* 25 uA at 1 kHz drawn by the left channel's VGND consumers is coupled into the right channel's
+* output through a fixed common-mode rejection, and both layouts must stay at or below -90 dB.
+* Because the coupling is a fixed figure, the limit cannot fail: the deck shows that the two
+* layouts are equivalent, since the buffer's output impedance dominates either way. It is not a
+* channel-separation figure.
+*
+* Run: bun run check:spice-acceptance --only preamplifier-vgnd-layout-comparison.cir
+*      or, from simulation/spice, ngspice -b preamplifier-vgnd-layout-comparison.cir
+
+* === OPA2210 follower as V5 VGND buffer (idealized) ===
+* Closed-loop Zo at audio bounded by 50 mΩ (conservative estimate).
+* Use Thevenin source + R_o.
+V_VGND_REF vgnd_ref 0 DC 7.5 AC 0
+R_BUF_OUT  vgnd_ref vgnd_buf 50m
+
+* === Variant A: routed-star ===
+R_TRACE_A_L vgnd_buf vgnd_A_L 50m
+L_TRACE_A_L vgnd_A_L vgnd_A_L_tap 5n
+R_TRACE_A_R vgnd_buf vgnd_A_R 50m
+L_TRACE_A_R vgnd_A_R vgnd_A_R_tap 5n
+
+* L-channel VGND consumer injection (25 µA at 1 kHz — see header derivation)
+I_L_SK_A vgnd_A_L_tap 0 AC 25u
+
+* === Variant B: poured-plane ===
+V_VGND_REF_B vgnd_ref_B 0 DC 7.5 AC 0
+R_BUF_OUT_B  vgnd_ref_B vgnd_buf_B 50m
+
+R_POUR_BUF  vgnd_buf_B vgnd_pour 1m
+L_POUR_BUF  vgnd_pour  vgnd_pour_a 0.1n
+R_POUR_L    vgnd_pour_a vgnd_B_L 1m
+L_POUR_L    vgnd_B_L    vgnd_B_L_tap 0.1n
+R_POUR_R    vgnd_pour_a vgnd_B_R 1m
+L_POUR_R    vgnd_B_R    vgnd_B_R_tap 0.1n
+
+I_L_SK_B vgnd_B_L_tap 0 AC 25u
+
+.control
+set klu
+
+ac dec 100 1 1MEG
+
+* The disturbance the R-channel sees is the voltage at its VGND tap
+* (vgnd_*_R_tap). This appears as a common-mode shift of R-stage's
+* reference. R-channel OPA2210 rejects this at CMRR (Fig 6-13:
+* 140 dB at LF, dropping to ~80 dB at 1 MHz).
+*
+* Output crosstalk = V_R_tap × 10^(-CMRR/20) × G_R
+*   (G_R = +32 dB closed-loop gain at 1 kHz; full chain through SK)
+*
+* Conservative model: assume CMRR = 100 dB worst-case across audio
+* band (Fig 6-13 shows CMRR > 130 dB across 100 Hz-10 kHz; 100 dB
+* is intentional pessimism).
+*
+* xtalk_dB = 20*log10(V_R_tap) - CMRR + G_dB - 20*log10(V_signal_R)
+*
+* where V_signal_R is the R-channel SK's own sk_out signal level
+* under nominal operation. We'll express as RELATIVE crosstalk:
+* dB_above_signal = (V_R_tap_dB) + G_dB - CMRR - V_signal_R_dB
+*
+* Reference: V(sk_out) at nominal = 113 mV_RMS = vdb -19 dBV.
+* CMRR_assumed = 100 dB. G_audio = 32 dB. So:
+*   xtalk_dB_below_signal = (V_R_tap_dB) + 32 - 100 - (-19)
+*                         = V_R_tap_dB - 49
+
+meas ac vRtapA_20 find vdb(vgnd_A_R_tap) at=20
+meas ac vRtapA_1k find vdb(vgnd_A_R_tap) at=1000
+meas ac vRtapA_20k find vdb(vgnd_A_R_tap) at=20000
+
+meas ac vRtapB_20 find vdb(vgnd_B_R_tap) at=20
+meas ac vRtapB_1k find vdb(vgnd_B_R_tap) at=1000
+meas ac vRtapB_20k find vdb(vgnd_B_R_tap) at=20000
+
+let xA_20 = vRtapA_20 + 32 - 100 - (-19)
+let xA_1k = vRtapA_1k + 32 - 100 - (-19)
+let xA_20k = vRtapA_20k + 32 - 100 - (-19)
+let xB_20 = vRtapB_20 + 32 - 100 - (-19)
+let xB_1k = vRtapB_1k + 32 - 100 - (-19)
+let xB_20k = vRtapB_20k + 32 - 100 - (-19)
+
+echo ""
+echo "=== Variant A: routed-star (50 mΩ + 5 nH per trace) ==="
+echo "V_R_tap @20Hz:    $&vRtapA_20 dBV  → xtalk vs signal: $&xA_20 dB"
+echo "V_R_tap @1kHz:    $&vRtapA_1k dBV  → xtalk vs signal: $&xA_1k dB"
+echo "V_R_tap @20kHz:   $&vRtapA_20k dBV  → xtalk vs signal: $&xA_20k dB"
+echo ""
+echo "=== Variant B: poured-plane (1 mΩ + 0.1 nH inter-tap) ==="
+echo "V_R_tap @20Hz:    $&vRtapB_20 dBV  → xtalk vs signal: $&xB_20 dB"
+echo "V_R_tap @1kHz:    $&vRtapB_1k dBV  → xtalk vs signal: $&xB_1k dB"
+echo "V_R_tap @20kHz:   $&vRtapB_20k dBV  → xtalk vs signal: $&xB_20k dB"
+echo ""
+
+let max_xt = -200
+if xA_20 > max_xt
+  let max_xt = xA_20
+end
+if xA_1k > max_xt
+  let max_xt = xA_1k
+end
+if xA_20k > max_xt
+  let max_xt = xA_20k
+end
+if xB_20 > max_xt
+  let max_xt = xB_20
+end
+if xB_1k > max_xt
+  let max_xt = xB_1k
+end
+if xB_20k > max_xt
+  let max_xt = xB_20k
+end
+
+echo "Max channel-separation IMPACT (worst of either variant): $&max_xt dB below signal"
+echo ""
+
+if max_xt < -90
+  echo "** PASS: both variants at or below -90 dB under this deck's fixed CMRR coupling; a comparison of the two topologies, not a channel-separation result"
+else
+  echo "!! FAIL: VGND topology crosstalk exceeds -90 dB threshold"
+end
+
+.endc
+.end

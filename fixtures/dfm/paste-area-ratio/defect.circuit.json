@@ -1,0 +1,325 @@
+[
+  {
+    "type": "source_component",
+    "source_component_id": "source_component_7",
+    "ftype": "simple_chip",
+    "name": "U1",
+    "manufacturer_part_number": "OPA2210IDRGR",
+    "supplier_part_numbers": {
+      "jlcpcb": [
+        "C2866278"
+      ]
+    },
+    "source_group_id": "source_group_2"
+  },
+  {
+    "type": "pcb_component",
+    "pcb_component_id": "pcb_component_9",
+    "center": {
+      "x": 2.896999999999995,
+      "y": 4.363999999999998
+    },
+    "width": 3.6148264,
+    "height": 2.3999952000000007,
+    "layer": "top",
+    "rotation": 0,
+    "source_component_id": "source_component_7",
+    "subcircuit_id": "subcircuit_source_group_22",
+    "do_not_place": false,
+    "obstructs_within_bounds": true,
+    "is_allowed_to_be_off_board": false,
+    "pcb_group_id": "pcb_group_2",
+    "position_mode": "relative_to_group_anchor",
+    "positioned_relative_to_pcb_group_id": "pcb_group_2",
+    "display_offset_x": 0,
+    "display_offset_y": 0
+  },
+  {
+    "type": "pcb_smtpad",
+    "pcb_smtpad_id": "pcb_smtpad_35",
+    "pcb_component_id": "pcb_component_9",
+    "pcb_port_id": "pcb_port_33",
+    "layer": "top",
+    "shape": "rect",
+    "width": 0.7999984,
+    "height": 0.2800096,
+    "port_hints": [
+      "pin1"
+    ],
+    "is_covered_with_solder_mask": false,
+    "x": 1.4895859999999952,
+    "y": 5.114061999999999,
+    "subcircuit_id": "subcircuit_source_group_22",
+    "pcb_group_id": "pcb_group_2"
+  },
+  {
+    "type": "pcb_smtpad",
+    "pcb_smtpad_id": "pcb_smtpad_36",
+    "pcb_component_id": "pcb_component_9",
+    "pcb_port_id": "pcb_port_34",
+    "layer": "top",
+    "shape": "rect",
+    "width": 0.7999984,
+    "height": 0.2800096,
+    "port_hints": [
+      "pin2"
+    ],
+    "is_covered_with_solder_mask": false,
+    "x": 1.489585999999995,
+    "y": 4.613935999999998,
+    "subcircuit_id": "subcircuit_source_group_22",
+    "pcb_group_id": "pcb_group_2"
+  },
+  {
+    "type": "pcb_smtpad",
+    "pcb_smtpad_id": "pcb_smtpad_37",
+    "pcb_component_id": "pcb_component_9",
+    "pcb_port_id": "pcb_port_35",
+    "layer": "top",
+    "shape": "rect",
+    "width": 0.7999984,
+    "height": 0.2800096,
+    "port_hints": [
+      "pin3"
+    ],
+    "is_covered_with_solder_mask": false,
+    "x": 1.489585999999995,
+    "y": 4.114063999999998,
+    "subcircuit_id": "subcircuit_source_group_22",
+    "pcb_group_id": "pcb_group_2"
+  },
+  {
+    "type": "pcb_smtpad",
+    "pcb_smtpad_id": "pcb_smtpad_38",
+    "pcb_component_id": "pcb_component_9",
+    "pcb_port_id": "pcb_port_36",
+    "layer": "top",
+    "shape": "rect",
+    "width": 0.7999984,
+    "height": 0.2800096,
+    "port_hints": [
+      "pin4"
+    ],
+    "is_covered_with_solder_mask": false,
+    "x": 1.4895859999999947,
+    "y": 3.6139379999999983,
+    "subcircuit_id": "subcircuit_source_group_22",
+    "pcb_group_id": "pcb_group_2"
+  },
+  {
+    "type": "pcb_smtpad",
+    "pcb_smtpad_id": "pcb_smtpad_39",
+    "pcb_component_id": "pcb_component_9",
+    "pcb_port_id": "pcb_port_40",
+    "layer": "top",
+    "shape": "rect",
+    "width": 0.7999984,
+    "height": 0.2800096,
+    "port_hints": [
+      "pin8"
+    ],
+    "is_covered_with_solder_mask": false,
+    "x": 4.304413999999995,
+    "y": 5.114061999999998,
+    "subcircuit_id": "subcircuit_source_group_22",
+    "pcb_group_id": "pcb_group_2"
+  },
+  {
+    "type": "pcb_smtpad",
+    "pcb_smtpad_id": "pcb_smtpad_40",
+    "pcb_component_id": "pcb_component_9",
+    "pcb_port_id": "pcb_port_39",
+    "layer": "top",
+    "shape": "rect",
+    "width": 0.7999984,
+    "height": 0.2800096,
+    "port_hints": [
+      "pin7"
+    ],
+    "is_covered_with_solder_mask": false,
+    "x": 4.304413999999995,
+    "y": 4.613935999999998,
+    "subcircuit_id": "subcircuit_source_group_22",
+    "pcb_group_id": "pcb_group_2"
+  },
+  {
+    "type": "pcb_smtpad",
+    "pcb_smtpad_id": "pcb_smtpad_41",
+    "pcb_component_id": "pcb_component_9",
+    "pcb_port_id": "pcb_port_38",
+    "layer": "top",
+    "shape": "rect",
+    "width": 0.7999984,
+    "height": 0.2800096,
+    "port_hints": [
+      "pin6"
+    ],
+    "is_covered_with_solder_mask": false,
+    "x": 4.304413999999995,
+    "y": 4.114063999999998,
+    "subcircuit_id": "subcircuit_source_group_22",
+    "pcb_group_id": "pcb_group_2"
+  },
+  {
+    "type": "pcb_smtpad",
+    "pcb_smtpad_id": "pcb_smtpad_42",
+    "pcb_component_id": "pcb_component_9",
+    "pcb_port_id": "pcb_port_37",
+    "layer": "top",
+    "shape": "rect",
+    "width": 0.7999984,
+    "height": 0.2800096,
+    "port_hints": [
+      "pin5"
+    ],
+    "is_covered_with_solder_mask": false,
+    "x": 4.304413999999994,
+    "y": 3.613937999999998,
+    "subcircuit_id": "subcircuit_source_group_22",
+    "pcb_group_id": "pcb_group_2"
+  },
+  {
+    "type": "pcb_smtpad",
+    "pcb_smtpad_id": "pcb_smtpad_43",
+    "pcb_component_id": "pcb_component_9",
+    "pcb_port_id": "pcb_port_41",
+    "layer": "top",
+    "shape": "rect",
+    "width": 1.499997,
+    "height": 2.3999952,
+    "port_hints": [
+      "pin9"
+    ],
+    "is_covered_with_solder_mask": false,
+    "x": 2.896999999999995,
+    "y": 4.363999999999998,
+    "subcircuit_id": "subcircuit_source_group_22",
+    "pcb_group_id": "pcb_group_2"
+  },
+  {
+    "type": "pcb_solder_paste",
+    "pcb_solder_paste_id": "pcb_solder_paste_51",
+    "layer": "top",
+    "shape": "rect",
+    "width": 0.55999888,
+    "height": 0.19600672,
+    "x": 1.4895859999999952,
+    "y": 5.114061999999999,
+    "pcb_component_id": "pcb_component_9",
+    "pcb_smtpad_id": "pcb_smtpad_35",
+    "subcircuit_id": "subcircuit_source_group_22",
+    "pcb_group_id": "pcb_group_2"
+  },
+  {
+    "type": "pcb_solder_paste",
+    "pcb_solder_paste_id": "pcb_solder_paste_52",
+    "layer": "top",
+    "shape": "rect",
+    "width": 0.55999888,
+    "height": 0.19600672,
+    "x": 1.489585999999995,
+    "y": 4.613935999999998,
+    "pcb_component_id": "pcb_component_9",
+    "pcb_smtpad_id": "pcb_smtpad_36",
+    "subcircuit_id": "subcircuit_source_group_22",
+    "pcb_group_id": "pcb_group_2"
+  },
+  {
+    "type": "pcb_solder_paste",
+    "pcb_solder_paste_id": "pcb_solder_paste_53",
+    "layer": "top",
+    "shape": "rect",
+    "width": 0.55999888,
+    "height": 0.19600672,
+    "x": 1.489585999999995,
+    "y": 4.114063999999998,
+    "pcb_component_id": "pcb_component_9",
+    "pcb_smtpad_id": "pcb_smtpad_37",
+    "subcircuit_id": "subcircuit_source_group_22",
+    "pcb_group_id": "pcb_group_2"
+  },
+  {
+    "type": "pcb_solder_paste",
+    "pcb_solder_paste_id": "pcb_solder_paste_54",
+    "layer": "top",
+    "shape": "rect",
+    "width": 0.55999888,
+    "height": 0.19600672,
+    "x": 1.4895859999999947,
+    "y": 3.6139379999999983,
+    "pcb_component_id": "pcb_component_9",
+    "pcb_smtpad_id": "pcb_smtpad_38",
+    "subcircuit_id": "subcircuit_source_group_22",
+    "pcb_group_id": "pcb_group_2"
+  },
+  {
+    "type": "pcb_solder_paste",
+    "pcb_solder_paste_id": "pcb_solder_paste_55",
+    "layer": "top",
+    "shape": "rect",
+    "width": 0.55999888,
+    "height": 0.19600672,
+    "x": 4.304413999999995,
+    "y": 5.114061999999998,
+    "pcb_component_id": "pcb_component_9",
+    "pcb_smtpad_id": "pcb_smtpad_39",
+    "subcircuit_id": "subcircuit_source_group_22",
+    "pcb_group_id": "pcb_group_2"
+  },
+  {
+    "type": "pcb_solder_paste",
+    "pcb_solder_paste_id": "pcb_solder_paste_56",
+    "layer": "top",
+    "shape": "rect",
+    "width": 0.55999888,
+    "height": 0.19600672,
+    "x": 4.304413999999995,
+    "y": 4.613935999999998,
+    "pcb_component_id": "pcb_component_9",
+    "pcb_smtpad_id": "pcb_smtpad_40",
+    "subcircuit_id": "subcircuit_source_group_22",
+    "pcb_group_id": "pcb_group_2"
+  },
+  {
+    "type": "pcb_solder_paste",
+    "pcb_solder_paste_id": "pcb_solder_paste_57",
+    "layer": "top",
+    "shape": "rect",
+    "width": 0.55999888,
+    "height": 0.19600672,
+    "x": 4.304413999999995,
+    "y": 4.114063999999998,
+    "pcb_component_id": "pcb_component_9",
+    "pcb_smtpad_id": "pcb_smtpad_41",
+    "subcircuit_id": "subcircuit_source_group_22",
+    "pcb_group_id": "pcb_group_2"
+  },
+  {
+    "type": "pcb_solder_paste",
+    "pcb_solder_paste_id": "pcb_solder_paste_58",
+    "layer": "top",
+    "shape": "rect",
+    "width": 0.55999888,
+    "height": 0.19600672,
+    "x": 4.304413999999994,
+    "y": 3.613937999999998,
+    "pcb_component_id": "pcb_component_9",
+    "pcb_smtpad_id": "pcb_smtpad_42",
+    "subcircuit_id": "subcircuit_source_group_22",
+    "pcb_group_id": "pcb_group_2"
+  },
+  {
+    "type": "pcb_solder_paste",
+    "pcb_solder_paste_id": "pcb_solder_paste_59",
+    "layer": "top",
+    "shape": "rect",
+    "width": 1.0499979,
+    "height": 1.6799966400000002,
+    "x": 2.896999999999995,
+    "y": 4.363999999999998,
+    "pcb_component_id": "pcb_component_9",
+    "pcb_smtpad_id": "pcb_smtpad_43",
+    "subcircuit_id": "subcircuit_source_group_22",
+    "pcb_group_id": "pcb_group_2"
+  }
+]

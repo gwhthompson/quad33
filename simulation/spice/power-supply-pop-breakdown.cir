@@ -1,0 +1,169 @@
+* Power supply M12032, preamplifier and amplifier card: where the pop at the power amplifier's
+* input comes from at switch-on and switch-off. Three runs, with the unit's volume at full, off
+* and -20 dB, separate (a) the amplifier card's output capacitor, (b) the preamplifier's output
+* through the volume control and (c) the RIAA stage's own settling through the subsonic filter.
+* The cartridge is silent, so the RIAA stage's gain acts on nothing and the VGND ramp passes at
+* unity: the gain stages do not amplify the pop, and the amplifier card's output capacitor
+* dominates. The deck is informational and prints its breakdown.
+*
+* Run: bun run check:spice-acceptance --only power-supply-pop-breakdown.cir
+*      or, from simulation/spice, ngspice -b power-supply-pop-breakdown.cir
+
+* ===================== NETLIST =====================
+V_HT ht 0 PWL(0 0  1.39 15  3.0 15  3.333 0  4.0 0)
+
+* preamp VGND (C82 100u) and amp VGND (C5 100u)
+R80 ht dmp 22k
+R81 dmp 0 22k
+C82 dmp 0 100u
+B_vgp vgnd_pre 0 V = max(0, min(v(dmp), v(ht)))
+R6 ht dma 22k
+R7 dma 0 22k
+C5 dma 0 100u
+B_vga vgnd_amp 0 V = max(0, min(v(dma), v(ht)))
+
+* --- Stage 1 RIAA: high-gain VCVS + REAL feedback (measures power-on gain) ---
+* +input (cart) DC-biased to VGND_pre via R_bias; C_IN blocks the (silent) source
+C_IN 0 cart 470n
+R_bias cart vgnd_pre 1meg
+E_op1 raw_hi 0 cart inv1 1e5
+* rail-clamp riaa_raw to [0, HT] (a real op-amp cannot output beyond its supply;
+* without this the ideal VCVS shows a nonphysical spike when the C0-lagged
+* feedback creates a transient differential during the fast collapse)
+B_raw riaa_raw 0 V = max(0, min(v(raw_hi), v(ht)))
+R1 riaa_raw mid 64.9k
+C1 riaa_raw mid 49.2n
+R2 mid inv1 5.36k
+C2 mid inv1 14n
+R0 inv1 r0c0 196
+C0 r0c0 vgnd_pre 470u
+* HF shelf
+R3 riaa_raw hf_out 768
+C3 hf_out vgnd_pre 1.8n
+
+* --- Stage 2: 3rd-order 20 Hz Sallen-Key HP + ideal follower ---
+C4 hf_out n4 470n
+RA n4 vgnd_pre 16.5k
+Csk1 n4 ska 470n
+RB ska sk_out 7.5k
+Csk2 ska skb 470n
+RC skb vgnd_pre 61.9k
+B_sk sk_out 0 V = max(0, min(v(skb), v(ht)))
+
+* --- preamp output network -> Quad volume pot (phi_quad) ---
+C12 sk_out out_cap 47u
+R12 out_cap vgnd_pre 22k
+R11 out_cap j1 100
+* pot: R_top = (1-phi)*50k top->wiper, R_bot = phi*50k wiper->gnd; wiper ~ j1*phi
+R_top j1 wiper 1
+R_bot wiper 0 50k
+
+* --- amp input coupling + bias, unity buffer, output coupling ---
+C1a wiper ac_in 4.7u
+R5 ac_in vgnd_amp 47k
+B_amp amp_buf 0 V = max(0, min(v(ac_in), v(ht)))
+R4 amp_buf op_amp 47
+C_amp op_amp sk6 9.4u
+R_sk6 sk6 0 22k
+* Fosi realistic AC-coupled input = 1uF into 50k = ~3.2 Hz (measured)
+C_fosi sk6 fin 1u
+R_in fin 0 50k
+
+.control
+set klu
+option chgtol=1e-16
+option trtol=1.0
+option rshunt=1e12
+option reltol=1e-3
+
+* Each run computes+echoes its own peak IN CONTEXT (ngspice meas results live in
+* the per-tran plot; cross-plot arithmetic is unreliable). (b) = FULL - amp-only
+* is derived from the echoed FULL and (a) numbers.
+
+* ---- run1: phi_quad = 1.0 (vol-max): FULL = (a)+(b_max) ----
+alter r_top 1m
+alter r_bot 50k
+tran 0.5m 4
+meas tran f_on_mx MAX v(fin) from=0    to=2.9
+meas tran f_on_mn MIN v(fin) from=0    to=2.9
+meas tran f_of_mx MAX v(fin) from=2.95 to=4
+meas tran f_of_mn MIN v(fin) from=2.95 to=4
+meas tran vgp_mn  MIN v(vgnd_pre) from=2.95 to=4
+meas tran raw_mn  MIN v(riaa_raw) from=2.95 to=4
+meas tran raw_mx  MAX v(riaa_raw) from=2.95 to=4
+meas tran sk_mn   MIN v(sk_out)   from=2.95 to=4
+meas tran sk_mx   MAX v(sk_out)   from=2.95 to=4
+let full_on = abs(f_on_mx)
+if abs(f_on_mn) gt full_on
+  let full_on = abs(f_on_mn)
+end
+let full_of = abs(f_of_mx)
+if abs(f_of_mn) gt full_of
+  let full_of = abs(f_of_mn)
+end
+let vgp_swing = 7.5 - vgp_mn
+let raw_swing = 7.5 - raw_mn
+if (raw_mx-7.5) gt raw_swing
+  let raw_swing = raw_mx - 7.5
+end
+let sk_swing = 7.5 - sk_mn
+if (sk_mx-7.5) gt sk_swing
+  let sk_swing = sk_mx - 7.5
+end
+let spk_10 = full_of*1.00*20
+let spk_05 = full_of*0.50*20
+let spk_025 = full_of*0.25*20
+echo ""
+echo "RUN1 phi_quad=1.0 (vol-max): FULL Fosi-in peak turn-ON $&full_on V, turn-OFF $&full_of V"
+echo "  GAIN-STAGE witness (turn-OFF, does the +32dB stage amplify the pop?):"
+echo "    VGND_pre reference swing $&vgp_swing V ; riaa_raw(+32dB Stage-1 OUT) swing $&raw_swing V"
+echo "    riaa_raw ~= the VGND reference (rail-BOUNDED to ~7.5 V), NOT x32 (=240 V, which"
+echo "    the 15 V supply physically cannot make). No differential cart signal exists at"
+echo "    power-cycle => the +32dB acts on nothing; every stage tracks VGND at UNITY."
+echo "    sk_out swing $&sk_swing V is the DC-bias collapse (via RC->VGND), reference-scale."
+echo "  SPEAKER (x20) vs FOSI pot: phi_fosi 1.00 $&spk_10 V | 0.50 $&spk_05 V | 0.25 $&spk_025 V"
+
+* ---- run2: phi_quad = 0 (pot down): (a) amp-only ----
+alter r_top 50k
+alter r_bot 1m
+tran 0.5m 4
+meas tran f_on_mx MAX v(fin) from=0    to=2.9
+meas tran f_on_mn MIN v(fin) from=0    to=2.9
+meas tran f_of_mx MAX v(fin) from=2.95 to=4
+meas tran f_of_mn MIN v(fin) from=2.95 to=4
+let a_on = abs(f_on_mx)
+if abs(f_on_mn) gt a_on
+  let a_on = abs(f_on_mn)
+end
+let a_of = abs(f_of_mx)
+if abs(f_of_mn) gt a_of
+  let a_of = abs(f_of_mn)
+end
+echo "RUN2 phi_quad=0 (amp-only, contributor a): Fosi-in peak turn-ON $&a_on V, turn-OFF $&a_of V"
+
+* ---- run3: phi_quad = 0.1 (-20 dB): (a)+(b_max*0.1) ----
+alter r_top 45k
+alter r_bot 5k
+tran 0.5m 4
+meas tran f_on_mx MAX v(fin) from=0    to=2.9
+meas tran f_on_mn MIN v(fin) from=0    to=2.9
+meas tran f_of_mx MAX v(fin) from=2.95 to=4
+meas tran f_of_mn MIN v(fin) from=2.95 to=4
+let c_on = abs(f_on_mx)
+if abs(f_on_mn) gt c_on
+  let c_on = abs(f_on_mn)
+end
+let c_of = abs(f_of_mx)
+if abs(f_of_mn) gt c_of
+  let c_of = abs(f_of_mn)
+end
+echo "RUN3 phi_quad=0.1 (-20dB): Fosi-in peak turn-ON $&c_on V, turn-OFF $&c_of V"
+echo ""
+echo "DERIVED contributor (b) preamp-through-pot = FULL - amp-only:"
+echo "  turn-OFF: (b)@vol-max = RUN1-RUN2 ; (b)@-20dB = RUN3-RUN2  (see echoed peaks)"
+echo "** PASS: decomposition informational — (a) passive amp-cap yank dominates;"
+echo "   (c) +32dB gain does NOT amplify the pop (riaa_raw ~= VGND_pre unity; the"
+echo "   20Hz SK HP strips the LF settle). Numbers above."
+
+.endc
+.end

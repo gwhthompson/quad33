@@ -1,0 +1,424 @@
+# Reviewed waivers for the check:copper, check:fabdfm and check:bom gates.
+#
+# A waiver matches a finding by envelope, not identity (scripts/lib/gates/waivers.ts):
+# the same board and rule, the same unordered pair of nets where the waiver names
+# them, a location within 0.25 mm where it gives one, a gap no tighter than
+# gapFloor, and the exact elementIds where it lists them. A matched finding is
+# marked waived and does not fail the gate, whatever its severity. A gap tighter
+# than an entry's floor no longer matches, and fails at its own severity.
+#
+# Record shape (fields marked optional may be left out):
+#   - gate:        check:copper
+#     board:       preamplifier
+#     rule:        clearance          # a rule the gate emits
+#     netA:        NET_ONE            # optional; left out, any nets match
+#     netB:        NET_TWO            # optional
+#     location: { x: 0.0, y: 0.0, layer: bottom }   # optional
+#     gapFloor:    0.10               # optional; a tighter gap voids the waiver
+#     elementIds:  [pcb_via_1, pcb_via_2]           # optional; must match exactly
+#     rationale:   why this is safe to ship
+#     citation:    the source behind the rationale
+#     added:       2026-07-08
+#     added_by:    name
+#     review_by:   2026-10-08         # optional reminder, never enforced
+waivers:
+  # Via in pad, same net (check:fabdfm). A via lies inside the solder-paste opening
+  # of a pad on its own net. The 4-layer stitching puts each power and ground pad's
+  # bonding via inside the pad, so every board raises this by design. A via of the
+  # pad's own net cannot short anything; what the gate warns of is solder drawn
+  # down the barrel. A via in the paste of a pad on another net takes the separate
+  # rule via-in-pad-wicking, which is hard and which nothing here waives. These
+  # entries carry no floor, so each covers every same-net via in a pad on its board.
+  - gate: check:fabdfm
+    board: amplifier
+    rule: via-in-pad
+    rationale: Same-net via in pad by design, since the 4-layer stitching puts each power and ground pad's bonding via inside the pad. A cross-net via in a pad takes rule via-in-pad-wicking, which is hard and not waived.
+    citation: scripts/check-fabdfm.ts, drilledInPaste (same-net vias take via-in-pad, cross-net vias via-in-pad-wicking)
+    added: 2026-07-08
+    added_by: fix-silk
+  - gate: check:fabdfm
+    board: preamplifier
+    rule: via-in-pad
+    rationale: Same-net via in pad by design, since the 4-layer stitching puts each power and ground pad's bonding via inside the pad. A cross-net via in a pad takes rule via-in-pad-wicking, which is hard and not waived.
+    citation: scripts/check-fabdfm.ts, drilledInPaste (same-net vias take via-in-pad, cross-net vias via-in-pad-wicking)
+    added: 2026-07-08
+    added_by: fix-silk
+  - gate: check:fabdfm
+    board: power-supply
+    rule: via-in-pad
+    rationale: Same-net via in pad by design, since the 4-layer stitching puts each power and ground pad's bonding via inside the pad. A cross-net via in a pad takes rule via-in-pad-wicking, which is hard and not waived.
+    citation: scripts/check-fabdfm.ts, drilledInPaste (same-net vias take via-in-pad, cross-net vias via-in-pad-wicking)
+    added: 2026-07-08
+    added_by: fix-silk
+  - gate: check:fabdfm
+    board: tape-adapter
+    rule: via-in-pad
+    rationale: Same-net via in pad by design, since the 4-layer stitching puts each power and ground pad's bonding via inside the pad. A cross-net via in a pad takes rule via-in-pad-wicking, which is hard and not waived.
+    citation: scripts/check-fabdfm.ts, drilledInPaste (same-net vias take via-in-pad, cross-net vias via-in-pad-wicking)
+    added: 2026-07-08
+    added_by: fix-silk
+  - gate: check:fabdfm
+    board: disc-adapter
+    rule: via-in-pad
+    rationale: Same-net via in pad by design, since the 4-layer stitching puts each power and ground pad's bonding via inside the pad. A cross-net via in a pad takes rule via-in-pad-wicking, which is hard and not waived.
+    citation: scripts/check-fabdfm.ts, drilledInPaste (same-net vias take via-in-pad, cross-net vias via-in-pad-wicking)
+    added: 2026-07-08
+    added_by: fix-silk
+  # Plated hole in pad, same net (check:fabdfm). No board raises this today. The
+  # entry covers a plated hole of a pad's own net inside that pad's solder paste on
+  # the tape card, such as an edge-connector stitch hole or a USB-C receptacle post.
+  # A plated hole in the paste of a pad on another net takes rule
+  # tht-in-pad-wicking, which is hard and not waived.
+  - gate: check:fabdfm
+    board: tape-adapter
+    rule: tht-in-pad
+    rationale: Same-net THT (J1 stitch / USB-internal post) inside its own SMD paste is a designed tht-in-pad pattern; tent/fill to prevent wicking.
+    citation: scripts/check-fabdfm.ts, drilledInPaste (same-net plated holes take tht-in-pad, cross-net plated holes tht-in-pad-wicking)
+    added: 2026-07-08
+    added_by: fix-silk
+  # Routed slots (check:fabdfm). The tape card's drill file holds four G85 slot
+  # cycles, the four shell-leg holes of the USB-C receptacle J2. Each is a 0.91 by
+  # 0.61 mm slot, 1.49 times as long as it is wide, where JLCPCB defines a slot as
+  # at least twice. The size is the maker's land pattern, which the part's import
+  # keeps as slots. The entry carries no floor, so any G85 cycle on the tape card
+  # matches it.
+  - gate: check:fabdfm
+    board: tape-adapter
+    rule: g85-slot
+    rationale: The USB-C receptacle J2's four shell-leg holes are 0.91 x 0.61 mm slots in the maker's land pattern, drilled as G85 routed slots.
+    citation: JLCPCB slot definition (len ≥ 2×width); imports/TYPE_C_16P_LTH6_8/TYPE_C_16P_LTH6_8.tsx, the maker's land pattern
+    added: 2026-07-08
+    added_by: fix-silk
+  # USB pair spacing (check:fabdfm). No gate emits rule trace-coupling yet; the
+  # entry records the tape card's USB D+ and D- pair as reviewed for when a
+  # pair-spacing check exists. The design has no controlled-impedance nets, so the
+  # pair has no impedance target. Its 0.15 mm tracks come no closer than 0.350 mm,
+  # over JLCPCB's 0.09 mm floor and over this entry's 0.15 mm floor.
+  - gate: check:fabdfm
+    board: tape-adapter
+    rule: trace-coupling
+    gapFloor: 0.15
+    rationale: >-
+      The USB D+ and D- tracks are 0.15 mm wide with no impedance target, since the design
+      has no controlled-impedance nets. They come no closer than 0.350 mm, over JLCPCB's
+      0.09 mm floor.
+    citation: scripts/lib/fab-notes.ts (Impedance control none); boards/tscircuit/streamer.tsx, the USB_DP and USB_DM tracks
+    added: 2026-07-08
+    added_by: fix-silk
+  # Mains clearances on the power supply board (check:copper, mains phase). The
+  # gate sorts mains copper into three domains, line (before and after the fuse),
+  # neutral, and the 115 V tap between T1's two primary halves. Every pair of
+  # copper elements in different domains closer than 2.5 mm, or 1.3 mm where the
+  # tap is one side, is a hard finding of its own. 2.5 mm is the creepage IEC
+  # 62368-1:2014 sets at 250 V on material group III (Table 18), for functional
+  # and basic insulation alike. Under the 4.0 mm target each pair of domains is reported once more,
+  # as a soft finding at its smallest gap, when that gap clears the hard floor. A
+  # hole or the board edge beside mains copper takes the 2.5 mm floor whatever the
+  # domain, because whatever is there may be earthed or within reach.
+  #
+  # T1's primary pins. Adjacent primary pins of the Talema 70013K are 5.08 mm
+  # apart with ⌀2.2 mm pads, so their copper is 2.880 mm apart. Both pads belong
+  # to T1, so no layout can widen the gap. Each pair has the tap on one side, so
+  # its floor is 1.3 mm, met more than twice over, and it is reported only because
+  # it is under the 4.0 mm target. One pair is on the line half of the primary and
+  # one on the neutral half. A gap under 2.80 mm voids either entry.
+  - gate: check:copper
+    board: power-supply
+    rule: mains-clearance
+    netA: FUSED_L
+    netB: PRI_JMP
+    location: { x: -24.420, y: 15.240, layer: top }
+    gapFloor: 2.80
+    rationale: >-
+      Adjacent T1 primary pins at the Talema 70013K 5.08 mm pin pitch, T1.pin6 (PRI_L)
+      against T1.pin5 (PRI_J1), pad edges 2.880 mm apart. Both pads belong to T1, so no
+      layout change can widen the gap. The pair runs fused line against the 115 V
+      series-primary tap, so the IEC creepage floor is 1.3 mm, met more than twice over.
+    citation: Talema 70013K land pattern (5.08 mm primary pitch); IEC 60664-1 creepage at 115 V PD2
+    added: 2026-07-18
+    added_by: mains-spacing-gate
+  - gate: check:copper
+    board: power-supply
+    rule: mains-clearance
+    netA: PRI_JMP
+    netB: N
+    location: { x: -24.420, y: -15.240, layer: top }
+    gapFloor: 2.80
+    rationale: >-
+      The same Talema 70013K 5.08 mm pin pitch on the neutral half of the primary,
+      T1.pin4 (PRI_J2) against T1.pin3 (PRI_N), pad edges 2.880 mm apart. The 115 V tap
+      is on one side, so the IEC creepage floor is 1.3 mm, met more than twice over.
+    citation: Talema 70013K land pattern (5.08 mm primary pitch); IEC 60664-1 creepage at 115 V PD2
+    added: 2026-08-25
+    added_by: psu-relayout-closing
+  # The west hole (−42.325, −5.75), ⌀4.0, takes a 4BA nylon screw into the cage
+  # floor's brass bush. The neutral track from J1 to CX1 passes 3.4050 mm from the
+  # hole's wall: over the 2.5 mm hard floor, under the 4.0 mm soft target. The
+  # gate measures to the wall of every hole alike, because it cannot know what is
+  # fitted in one, and this hole would be earth-referenced the moment a metal screw
+  # went in, so the finding stands and is waived here. The one constraint that
+  # follows: the screw here must never be metal, because a metal ⌀6.3 cheese head
+  # would come within 2.030 mm of the neutral track, under the 2.5 mm floor:
+  # 3.405 to the wall + 2.000 hole radius − 3.150 head radius − 0.225 play = 2.030 mm.
+  - gate: check:copper
+    board: power-supply
+    rule: mains-npth-clearance
+    netA: N
+    location: { x: -42.325, y: -5.750, layer: top }
+    gapFloor: 3.40
+    rationale: The neutral track passes 3.4050 mm from the wall of the ⌀4.0 west hole, which clears the 2.5 mm IEC 60664-1 hard floor for 250 V PD2 by 0.905 mm; the 4.0 mm soft target is out of reach because the track cannot move east without leaving J1.pin2's column. The hole takes a 4BA nylon screw, which must never be replaced with metal, for the reason in the block comment above.
+    citation: power-supply.circuit.tsx, the J1.pin2--CX1.pin1 neutral track and the west hole; IEC 60664-1 creepage at 250 V PD2
+    added: 2026-08-25
+    added_by: psu-relayout-closing
+  # J1, the mains inlet. The board carries the land pattern of TE's 1-770166-0
+  # Mini-Universal MATE-N-LOK header (TE drawing C-770166 rev M), which fixes the
+  # pin pitch at 4.1402 mm, the drills at ⌀1.40 and a ⌀3.18 hole for the header's
+  # locating peg 4.4498 mm from the neutral pin. Two mains gaps follow from that
+  # drawing alone, and both are under the 2.5 mm hard floor.
+  #
+  # Line to neutral, 1.9402 mm, the pitch less one pad diameter. With pitch and
+  # drill fixed only the pad can change, and the smallest buildable pad, ⌀1.700
+  # with a 0.150 mm ring, still leaves 2.4402 mm; 2.5 mm needs a 0.120 mm ring.
+  # IEC 62368-1:2014 makes the insulation between line and neutral functional
+  # insulation. The gap meets its 1.5 mm clearance (Table 15, pollution degree 2,
+  # 2.5 kV mains transient, up to 2000 m) and falls 0.5598 mm short of its creepage,
+  # 2.5 mm at 250 V on material group III (Table 18; 2.3 mm at 230 V). The same
+  # tables are Tables 14 and 17 in the 2018 and 2023 editions. Clause B.4.4.2
+  # accepts a creepage shorter than the table where the insulation passes the
+  # electric strength test for basic insulation (5.4.9.1), or where it is
+  # short-circuited with the results B.4.8 allows, provided the protective device
+  # relied on is part of the equipment. In this unit a short at J1 is upstream of
+  # the board fuse F1 and is cleared by the unit's own 2 A time-lag fuse between the
+  # mains inlet and the switch, and the gap is accepted on that route: functional
+  # insulation backed by the inlet fuse. No short-circuit or electric strength test
+  # has been run on this unit. IEC 60664-1:2007 asks 1.5 mm of clearance (Table
+  # F.2) and 1.0 mm of creepage at 250 V on printed wiring material (Table F.4,
+  # pollution degree 2), and the gap meets both. Keep the solder inside the pads,
+  # and space these pads 2.5 mm or more apart in any future issue of the board.
+  #
+  # Neutral pad to the peg hole, 1.759839 mm: 4.4498260 between centres, less the
+  # 1.0999978 pad radius and the 1.5899892 hole radius, with no track involved.
+  # The nearest neutral track is 2.56 mm from the hole.
+  #
+  # With the header fitted, TE rates it for 600 V AC and proof-tests it at 1.5 kV
+  # AC (product specification 108-1543 rev D, sections 3.3 and 3.5), and the peg
+  # hole holds the header's own moulded nylon peg. In this unit the header is not
+  # fitted: the line and neutral wires are soldered straight into J1's two holes,
+  # and TE's rating, which belongs to the header, does not cover them. Anything put
+  # through the peg hole, such as a clamp for the wires, must be nylon. A gap under
+  # 1.94 mm voids the first entry and one under 1.75 mm the second; metal in the
+  # peg hole is outside what the second accepts. Each entry names J1's own pads by the ids the build
+  # gives them, which stay the same while the source is unchanged, so any other
+  # copper at these places is reported on its own. An edit that renumbers the
+  # power supply's plated holes voids both entries until they are re-pinned.
+  - gate: check:copper
+    board: power-supply
+    rule: mains-clearance
+    netA: L
+    netB: N
+    location: { x: -34.550, y: -19.306, layer: top }
+    gapFloor: 1.94
+    elementIds: [pcb_plated_hole_0, pcb_plated_hole_1]
+    rationale: >-
+      TE 1-770166-0 land pattern. TE drawing C-770166 rev M fixes the pitch at 4.1402 mm
+      and the drill at Ø1.40, so the line-to-neutral gap is the pitch less one pad
+      diameter, and the smallest buildable pad (a 0.150 mm ring) still leaves 2.4402 mm;
+      2.5 mm needs a 0.120 mm ring. With the header fitted, TE rates it 600 VAC/VDC and
+      proof-tests it at 1.5 kVAC (product spec 108-1543 rev D §3.3, §3.5); that rating
+      does not cover wires soldered straight into the holes, as in this unit. Under
+      IEC 62368-1:2014 line to neutral is functional insulation: the gap meets its 1.5 mm
+      clearance (Table 15) and is 0.5598 mm short of its 2.5 mm creepage at 250 V on
+      material group III (Table 18). Clause B.4.4.2 accepts a shorter creepage where the
+      insulation passes the electric strength test for basic insulation (5.4.9.1) or is
+      short-circuited with the results B.4.8 allows, the protective device relied on
+      being part of the equipment. A short at J1 is upstream of the board fuse F1 and is
+      cleared by the unit's own 2 A time-lag fuse between the mains inlet and the switch,
+      so the gap is accepted as functional insulation backed by that fuse. No
+      short-circuit or electric strength test has been run on this unit. The gap meets
+      IEC 60664-1:2007's 1.5 mm clearance (Table F.2) and 1.0 mm creepage at 250 V on
+      printed wiring material (Table F.4). Keep the solder inside the pads, and space
+      these pads 2.5 mm or more apart in any future issue of the board.
+    citation: TE drawing C-770166 rev M (recommended layout); TE product spec 108-1543 rev D §3.3/§3.5; resources/build/psu-bench-test-2026-09-10.md (J1 direct-solder); IEC 60664-1 (the floor being waived)
+    added: 2026-08-24
+    added_by: psu-j1-cx1-swap
+  - gate: check:copper
+    board: power-supply
+    rule: mains-npth-clearance
+    netA: N
+    location: { x: -41.070, y: -19.306, layer: top }
+    gapFloor: 1.75
+    elementIds: [pcb_plated_hole_1]
+    rationale: >-
+      J1's neutral pad to the Ø3.18 hole for the header's locating peg. 4.4498 mm between
+      centres (TE-fixed) less the 1.0999978 pad radius and the 1.5899892 hole radius
+      leaves 1.759839 mm, with no track involved; the nearest neutral track is 2.56 mm from
+      the hole. The rule's 2.5 mm floor assumes a screw or standoff in the hole, earthed or
+      within reach. This hole holds the header's moulded nylon peg when the header is
+      fitted, and where the wires are soldered straight in, as in this unit, only nylon
+      may go through it.
+    citation: TE drawing C-770166 rev M (Ø3.18 boss hole at 4.45 from the adjacent pin); check-copper.ts CIT_MAINS_BOUNDARY premise; resources/build/psu-bench-test-2026-09-10.md (J1 direct-solder)
+    added: 2026-08-24
+    added_by: psu-j1-cx1-swap
+  # Package against land (check:bom). Two rules check that each part's package fits
+  # its land. package-mismatch compares the copper bounding box of the part's pads
+  # with the package named in JLCPCB's catalogue; it has no measured margin to set a
+  # floor on, and no entry waives it. footprint-iou reads tscircuit's
+  # supplier-footprint warning, the copper overlap (IoU) between our land and the
+  # supplier's land for the same part, raised under 0.8. The gap the gate carries is
+  # the IoU, so an entry's floor voids it if the IoU falls below it. The entries
+  # below are parts whose land differs from the supplier's in land style only, in the
+  # same package.
+  #
+  # A package-size error falls below these floors. On tscircuit's generic lands
+  # (0402 1.56 x 0.64, 0603 2.45 x 0.95, 0805 2.85 x 1.40 mm) with the supplier's
+  # land 1.1366 times larger, a 0402 part on an 0603 land scores 0.554 and a 0402
+  # land with an 0603 part 0.33. An 0805 land carrying an 0603 part can score above
+  # these floors, so package-mismatch is the guard for that pair, as it is for C30,
+  # whose floor is 0.
+  #
+  # The amplifier entries and C67 are one per part, netA the reference designator
+  # and netB the JLC part, each land the maker's recommended pattern, cited in its
+  # import's header.
+  - gate: check:bom
+    board: amplifier
+    rule: footprint-iou
+    netA: C6
+    netB: C401766
+    gapFloor: 0.78
+    rationale: Panasonic EEEFT1E102UP (catalogue package "SMD,D10xL10.2mm", the same size G V-chip) on Panasonic's own land G, two 4.1 x 2.0 mm lands 4.6 mm apart; EasyEDA's land differs in land size only. IoU 0.7894.
+    citation: Panasonic FT series data sheet p.2, Land / Pad pattern, size G (imports/EEEFT1E102UP.tsx header)
+    added: 2026-10-06
+    added_by: amp-v2lite-routing
+  - gate: check:bom
+    board: tape-adapter
+    rule: footprint-iou
+    netA: C67
+    netB: C401766
+    gapFloor: 0.78
+    rationale: The tape card's supply-filter reservoir, the same Panasonic EEEFT1E102UP on the same land G as the amplifier's C6 above. IoU 0.7894.
+    citation: Panasonic FT series data sheet p.2, Land / Pad pattern, size G (imports/EEEFT1E102UP.tsx header)
+    added: 2026-12-01
+    added_by: sources-as-runs
+  - gate: check:bom
+    board: amplifier
+    rule: footprint-iou
+    netA: D1
+    netB: C37704
+    gapFloor: 0.75
+    rationale: Nexperia BAT54C,215 (catalogue package SOT-23) on Nexperia's reflow footprint sot023_fr, three 0.6 x 0.7 mm lands; EasyEDA's C37704 land is 1.07 x 0.6 mm on a 2.47 mm row span. Same package, land style only. IoU 0.7627.
+    citation: Nexperia BAT54C product data sheet (1 July 2022) Fig. 6 p.6 (imports/BAT54C.tsx header)
+    added: 2026-10-06
+    added_by: amp-v2lite-routing
+  - gate: check:bom
+    board: amplifier
+    rule: footprint-iou
+    netA: FB1
+    netB: C88977
+    gapFloor: 0.73
+    rationale: Murata BLM18GG471SN1D (catalogue package 0603) on Murata's recommended reflow land, 0.65 x 0.7 mm lands at +-0.675 mm; EasyEDA's land is 0.80 x 0.864 mm at +-0.70 mm. Same package, land style only. IoU 0.7366.
+    citation: Murata JENF243A_0022P-01 p.7 section 12.1 (imports/BLM18GG471SN1D.tsx header)
+    added: 2026-10-06
+    added_by: amp-v2lite-routing
+  - gate: check:bom
+    board: amplifier
+    rule: footprint-iou
+    netA: C30
+    netB: C1671
+    gapFloor: 0
+    rationale: Samsung CL10C470JB8NNNC 47 pF (catalogue package 0603) on tscircuit's standard 0603 land, the same land as C4, C34 and C54, which raise no warning. EasyEDA's land for C1671 is byte-identical to C14663's (C0603, two 0.8 x 0.9 mm pads, 1.4 mm pitch; easyeda.com/api/products/C1671/components, 2026-10-06), so the score is an artefact of the supplier-footprint fetch, not the land. The score is of whichever other part EasyEDA's search for C1671 returns first, never of C1671, and has read from 0.2375 to 0.8507 on identical copper, so the floor is 0; package-mismatch still guards the size.
+    citation: JLC catalogue C1671 = 0603 (live API 2026-10-06); EasyEDA component records for C1671 and C14663
+    added: 2026-10-06
+    added_by: amp-v2lite-routing
+  # The preamplifier and tape card entries are board-wide: every part they cover
+  # sits on tscircuit's generic 0402 land and is an 0402 in the catalogue. The IoU
+  # takes two values, 0.7741 for resistors and 0.7249 for capacitors, two land
+  # styles of one package, and the floor is the lower.
+  - gate: check:bom
+    board: preamplifier
+    rule: footprint-iou
+    gapFloor: 0.7249
+    rationale: Parts on tscircuit's generic 0402 land, every catalogue package 0402 (checked part by part against the JLC cache). The IoU takes two values, 0.7741 for resistors and 0.7249 for capacitors, two land styles of one package; the floor is the lower.
+    citation: JLC catalogue package column (all 0402); the 0402-part-on-0603-land error described above is the one this band excludes
+    added: 2026-07-27
+    added_by: c6-property-gates
+  - gate: check:bom
+    board: tape-adapter
+    rule: footprint-iou
+    gapFloor: 0.7249
+    rationale: 20 components on tscircuit's generic 0402 land; every catalogue package is 0402. Same two land-style tiers as the preamplifier (0.7741 R / 0.7249 C).
+    citation: JLC catalogue package column (all 0402)
+    added: 2026-07-27
+    added_by: c6-property-gates
+  # The power supply's one entry is C9, a radial can whose catalogue package names
+  # no size, so package-mismatch cannot speak and this entry is the only guard. Its
+  # land is the datasheet's, and the IoU falls short on pad diameter alone.
+  - gate: check:bom
+    board: power-supply
+    rule: footprint-iou
+    gapFloor: 0.6939
+    rationale: >-
+      C9 only. C407955 (EEUFR1V101) is a THT radial can whose catalogue package,
+      "插件,D8xL11.5mm", carries no size token, so package-mismatch cannot speak and this
+      entry is the only guard. The land is the datasheet's two-pin radial pattern, Ø1.0 mm
+      drills for the part's 0.6 mm leads at the 3.5 mm lead pitch. The IoU falls short only
+      because our Ø2.1 mm pads are smaller than the supplier's (bounding boxes 11.76 mm²
+      against an implied 16.95 mm²); pitch and drill, which decide whether the part fits,
+      both match.
+    citation: Panasonic EEUFR1V101 (FR series D8 x 11.5, 3.5 mm lead pitch); JLC catalogue package column
+    added: 2026-07-27
+    added_by: c6-property-gates
+  # Hole to pour copper (check:copper, npth-to-copper). The pour is drawn 0.200 mm
+  # clear of every unplated hole, but tscircuit's pour solver draws that clearance
+  # as a 32-sided polygon inside the circle (circleToPolygon, 32 segments, with no
+  # property to change it), so the middle of each side falls short. The gap is
+  # (r + 0.200) cos(π/32) − r:
+  #   ⌀4.3 0.18868   ⌀3.2 0.19133   ⌀1.1 0.19639   ⌀0.8 0.19711   ⌀0.6 0.19759
+  # 2.4 to 11.3 µm under the 0.200 mm floor. The solder mask opening stops 0.148 mm
+  # from each wall, so mask covers the copper edge at every one of these holes and
+  # no copper is bare there. Each entry's floor is its board's worst faceted gap,
+  # so copper any closer than the faceting alone voids it. Drawing each clearance
+  # circumscribed, at radius (r + 0.200)/cos(π/32), would clear the finding and the
+  # entry with it.
+  - gate: check:copper
+    board: power-supply
+    rule: npth-to-copper
+    netA: GND
+    gapFloor: 0.1886
+    rationale: >-
+      32-sided faceting of the designed 0.200 mm hole clearance. The worst case is T1's
+      Ø4.3 hole at 2.35*cos(π/32)-2.15 = 0.18868 mm. The mask covers the copper edge by
+      41 µm at every hole, so no copper is bare at a wall. The two Ø3.2 holes take nylon
+      supports and T1's hole its M4 bolt, whose head sits on a nylon washer.
+    citation: JLCPCB NPTH help-centre article (0.2-0.3 mm copper clearance); the closed form in the comment above
+    added: 2026-08-05
+    added_by: npth-rule-wave
+  - gate: check:copper
+    board: tape-adapter
+    rule: npth-to-copper
+    netA: GND
+    gapFloor: 0.1963
+    rationale: >-
+      The same faceting. The worst case is the Ø1.1 holes at 0.75*cos(π/32)-0.55 =
+      0.19639 mm, 3.6 µm short. The holes take the locating pegs of the switch SW1 and
+      the USB-C receptacle J2, and the mask covers the copper edge by 48 µm at every hole.
+    citation: JLCPCB NPTH help-centre article (0.2-0.3 mm copper clearance); the closed form in the comment above
+    added: 2026-08-05
+    added_by: npth-rule-wave
+  - gate: check:copper
+    board: panel
+    rule: npth-to-copper
+    netA: GND
+    gapFloor: 0.1886
+    rationale: >-
+      The same seven holes, three from the power supply and four from the tape card, placed
+      in panel coordinates by the merge build, with the same faceting and the same mask
+      cover. The panel is built from those boards, so it inherits the class and cannot
+      widen it.
+    citation: JLCPCB NPTH help-centre article (0.2-0.3 mm copper clearance); the closed form in the comment above
+    added: 2026-08-05
+    added_by: npth-rule-wave
+# Copper identity marks: the drawing-number letters and the counter islands of the
+# QUAD 33 knockout float by design, as on the 1967 cards. pin-requirements.ts binds
+# them netless (rule ["LTR*", "ISL*"] must-float), so check:copper's open rule, which
+# reads the netlist, does not see them. An open finding on a mark is a defect until
+# it is reviewed.

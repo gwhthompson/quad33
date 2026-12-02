@@ -1,0 +1,18 @@
+M48
+; check:gerber-erc fixture drill
+; FORMAT={-:-/ absolute / metric / decimal}
+; #@! TF.FileFunction,Plated,1,4,PTH
+FMAT,2
+METRIC
+; #@! TA.AperFunction,Plated,PTH,ComponentDrill
+T10C0.400000
+; #@! TA.AperFunction,Plated,PTH,ComponentDrill
+T11C0.200000
+%
+G90
+G05
+T10
+X0.0000Y0.0000
+T11
+X1.5000Y0.0000
+M30

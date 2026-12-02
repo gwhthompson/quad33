@@ -1,0 +1,13 @@
+{
+  "class": "coincident-drills-nullnet",
+  "consumer": "normalizeDrills",
+  "pending": false,
+  "description": "a null-net via coincident with a resolvable-net via — cannot prove same-net, so merging would hide a possible short (fail-closed)",
+  "defect": {
+    "minConflicts": 1
+  },
+  "clean": {
+    "maxConflicts": 0,
+    "minNotes": 1
+  }
+}

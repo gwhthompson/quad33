@@ -1,0 +1,14 @@
+# Fixture map — DEFECT: the exempt row is a bare string (reason only, no source citation).
+version: 1
+mpn_values: {}
+blocks: {}
+decks:
+  - file: mini.cir
+    elements:
+      R_FB: { board: fixtureboard, design: R1, groups: [[R5]] }
+    exempt:
+      R_LOAD: downstream load model, not a board part
+census:
+  decks: 1
+  blocks: 0
+  mpn_values: 0

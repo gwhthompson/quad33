@@ -1,0 +1,45 @@
+* Power supply M12032, the TPS7A4700 regulator in TI's model, with 5 V of ripple on a 24 V input
+* from 200 ms to 400 ms and the strap pins set for 15 V as on the board. TI's model represents
+* ripple rejection only up to its first pole and zero, so the deck is read at 100 Hz and 1 kHz,
+* where it matches the data sheet: PSRR ~80 dB at 100 Hz and 78 dB at 1 kHz in the data sheet's
+* table (79.9 dB and 76.9 dB on the last run). Above 1 kHz the data sheet's curves are used
+* instead. The deck is a template: @FREQ@ and @TSTEP@ are filled in per frequency, so the gate
+* skips it.
+*
+* Run: simulation/spice/power-supply-regulator-ripple.sh
+
+.include models/TPS7A4700_pspice.lib
+
+* Single B-source: PWL ramp 0->24V over 5ms, hold at 24V until 200ms,
+* then 24V + 5V * sin(2pi * @FREQ@ * (t-200m)) for the measurement window
+B_VIN vin 0 V =
++ ternary_fcn( time < 5m,
++              time/5m * 24,
++              ternary_fcn( time < 200m,
++                           24,
++                           24 + 5.0 * sin(2*pi*@FREQ@*(time - 200m)) ))
+
+X_LDO  fl_0p1 fl_0p2 fl_0p4 gnd_0p8 fl_1p6 fl_3p2 gnd_6p4a gnd_6p4b
++      vin 0 ldo_nr ldo_sense vin vin ht ht TPS7A4700_TRANS
+
+R_FA fl_0p1 0 1G
+R_FB fl_0p2 0 1G
+R_FC fl_0p4 0 1G
+R_FD fl_1p6 0 1G
+R_FE fl_3p2 0 1G
+R_GA gnd_0p8  0 1m
+R_GB gnd_6p4a 0 1m
+R_GC gnd_6p4b 0 1m
+
+C_NR  ldo_nr 0 1u
+V_SENSE ht ldo_sense 0
+C_byp_ht  ht 0 100n
+C_bulk_ht ht 0 47u
+R_LOAD ht 0 30                    ; ~500 mA load (worst-case)
+
+.control
+option reltol=1e-4 abstol=1e-12 vntol=1e-8
+tran @TSTEP@ 400m
+wrdata /tmp/_psrr_@FREQ@.dat v(vin) v(ht)
+.endc
+.end

@@ -1,0 +1,7 @@
+{
+  "class": "split-line-g85",
+  "consumer": "normalizeExcellon",
+  "pending": false,
+  "reuseTest": "scripts/lib/normalize-excellon.test.ts",
+  "description": "split G85 slot pairs merged onto one canonical line — authoritative coverage is normalize-excellon.test.ts; the selftest exercises the transform inline to prove the consumer is wired"
+}

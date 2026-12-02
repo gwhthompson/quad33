@@ -1,0 +1,200 @@
+{
+ "about": "Written by work/derive.py; every number the survey's rules use, fixed before the first capture (PROTOCOL.md).",
+ "validity": {
+  "clip_fs": 0.9,
+  "harmonic_snr_db": 15,
+  "tone_snr_db": 10,
+  "broadband_tol_db": 1.5,
+  "broadband_ref_dbfs_hz": {
+   "R": -101.04,
+   "L": -101.43
+  },
+  "coil_max_dbfs_hz": -110.0,
+  "comb_absent_max_db": 13.9,
+  "basis": "27 Oct, 20 s slices: lid off, SW1 off broadband R -101.04, L -101.43 dBFS/Hz at 1 to 2 kHz; a coil on IN2 reads -115.7 to -115.8, so -110 separates a coil from an output; comb SNR SW1 off at most 7.2 dB, SW1 on at least 20.6 dB; threshold midway"
+ },
+ "drive": {
+  "tone_hz": 1020.5078,
+  "dbfs": -18.0,
+  "out1_volts_at_0dbfs_tip_sleeve": 1.988,
+  "monitor_knob": "fully clockwise",
+  "source_ohm": 50.0,
+  "coil_and_lead_ohm": 0.4,
+  "current_ma": 4.966,
+  "disc_gain_1k_db": {
+   "R": 35.33,
+   "L": 35.1
+  },
+  "basis": "OUT1 1.988 V rms tip to sleeve at 0 dBFS with MONITOR fully clockwise and the cold leg unloaded (20 Sep); 50 ohm a leg is phono-bench.toml's setting, not a measurement; Disc gain at 1 kHz from the 25 Oct walk. The current only scales every point alike; the ranking does not use it"
+ },
+ "coils": {
+  "ring": {
+   "turns": 19,
+   "mean_radius_mm": 13.7,
+   "turns_area_cm2": 112.0
+  },
+  "probe": {
+   "turns": 10,
+   "mean_radius_mm": 5.22,
+   "turns_area_cm2": 8.56,
+   "footprint_mm": 11
+  },
+  "basis": "ring: 19 turns of bell wire about 1.2 mm over insulation, 2 layers on a 25 mm bore, about 17 mm long; probe: 10 turns of 0.2 mm enamelled wire (0.22 mm over enamel), 2 layers of 5 on a 10 mm former"
+ },
+ "selftest": {
+  "expected_uv": 20.2,
+  "low_db": -10.0,
+  "high_db": 12.0,
+  "basis": "probe centred in the ring: ring centre field per amp mu0 N / sqrt(l^2 + 4R^2), times the probe's turns-area, times omega and the drive current; -10 dB is the plan's 'ten times low' fault line; +12 dB allows a TS plug doubling a cross-coupled output's tip voltage (+6 dB), since no fault reads high"
+ },
+ "field": {
+  "lid_coil_over_R_db": {
+   "1": -34.32,
+   "3": -28.86,
+   "5": -24.51,
+   "7": -21.69
+  },
+  "basis": "27 Oct `coil` (ring on the lid at the point nearest T1, SW1 off, lid on), 60 s; per harmonic"
+ },
+ "null_db": 20.0,
+ "bands": {
+  "move_db": 2.5,
+  "move_deg": 10.0,
+  "still_db": 1.6,
+  "still_deg": 8.0,
+  "bracket_db": 3.0
+ },
+ "localisation": {
+  "control_under_db": 10.0,
+  "air_under_db": 20.0
+ },
+ "dominance": {
+  "margin_db": 6.0,
+  "margin_db_bracket_failed": 10.0
+ },
+ "bracket_point": "T3",
+ "line_spacing_mm": 20,
+ "disc_path_elements": [
+  "trio",
+  "hop",
+  "disc",
+  "preamp"
+ ],
+ "points": {
+  "air": {
+   "element": "air",
+   "weight": 1.0,
+   "where": "on the bench, 30 cm or more from the Quad, leads in their usual run (each coil)"
+  },
+  "C-top": {
+   "element": "field",
+   "weight": 1.0,
+   "nearest_t1": true,
+   "where": "ring flat on the PSU cage's top, at its centre over T1"
+  },
+  "X": {
+   "element": "control",
+   "weight": 1.0,
+   "where": "probe flat on the card-cage wall at least 5 cm from every Disc wire, no nearer the cage than T3"
+  },
+  "SK1-tags": {
+   "element": "trio",
+   "weight": 1.0,
+   "where": "probe beside SK1's tags, face towards them"
+  },
+  "disc-1": {
+   "element": "disc",
+   "weight": 1.0,
+   "where": "probe flat over the disc card at its socket, over the finger group on George's left looking in from the rear"
+  },
+  "disc-2": {
+   "element": "disc",
+   "weight": 1.0,
+   "where": "the same, over the right-hand group"
+  },
+  "preamp": {
+   "element": "preamp",
+   "weight": 1.0,
+   "where": "probe flat on the preamp card's face over its input fingers (the lower quarter, A4 to A6)"
+  },
+  "T1": {
+   "element": "trio",
+   "weight": 1.82,
+   "where": "probe flat on the trio, 0 mm along it from where it comes out from under the cage"
+  },
+  "T2": {
+   "element": "trio",
+   "weight": 1.82,
+   "where": "probe flat on the trio, 20 mm along it from where it comes out from under the cage"
+  },
+  "T3": {
+   "element": "trio",
+   "weight": 1.82,
+   "where": "probe flat on the trio, 40 mm along it from where it comes out from under the cage"
+  },
+  "T4": {
+   "element": "trio",
+   "weight": 1.82,
+   "where": "probe flat on the trio, 60 mm along it from where it comes out from under the cage"
+  },
+  "T5": {
+   "element": "trio",
+   "weight": 1.82,
+   "where": "probe flat on the trio, 80 mm along it from where it comes out from under the cage"
+  },
+  "T6": {
+   "element": "trio",
+   "weight": 1.82,
+   "where": "probe flat on the trio, 100 mm along it from where it comes out from under the cage"
+  },
+  "T7": {
+   "element": "trio",
+   "weight": 1.82,
+   "where": "probe flat on the trio, 120 mm along it from where it comes out from under the cage"
+  },
+  "T8": {
+   "element": "trio",
+   "weight": 1.82,
+   "where": "probe flat on the trio, 140 mm along it from where it comes out from under the cage"
+  },
+  "T9": {
+   "element": "trio",
+   "weight": 1.82,
+   "where": "probe flat on the trio, 160 mm along it from where it comes out from under the cage"
+  },
+  "T10": {
+   "element": "trio",
+   "weight": 1.82,
+   "where": "probe flat on the trio, 180 mm along it from where it comes out from under the cage"
+  },
+  "B1": {
+   "element": "hop",
+   "weight": 1.82,
+   "where": "probe flat on the horizontal bundle, 0 mm along it from where the trio joins it"
+  },
+  "B2": {
+   "element": "hop",
+   "weight": 1.82,
+   "where": "probe flat on the horizontal bundle, 20 mm along it from where the trio joins it"
+  },
+  "B3": {
+   "element": "hop",
+   "weight": 1.82,
+   "where": "probe flat on the horizontal bundle, 40 mm along it from where the trio joins it"
+  },
+  "B4": {
+   "element": "hop",
+   "weight": 1.82,
+   "where": "probe flat on the horizontal bundle, 60 mm along it from where the trio joins it"
+  }
+ },
+ "levers": {
+  "trio": "Re-make the SK1 to disc socket trio as a twisted trio from SK1's tags, green in the twist (a chassis change, George's call). Parts: none; about 7/0.2 stranded hook-up wire in three colours only if the old wire is too short to twist",
+  "hop": "Re-dress the disc socket to preamp hop as twisted pairs, each hot with its return (George's call)",
+  "disc_plate": "A steel plate between the cage and the disc card, sized from the A/B: mild steel, GOSS or mumetal sheet, insulating film and one bonding tag, bought only if it beats the bench sheet",
+  "disc_no_plate": "The disc socket dominates but a plate there does not help: no hum lever on this order (a socket-wiring rework, outside it)",
+  "preamp": "The preamp's own input tails: nothing on this order (a card-level item)",
+  "plate": "A fitted plate outside the cage, sized from the A/B: mild steel, GOSS or mumetal sheet, insulating film and one bonding tag, bought only if it beats the bench sheet",
+  "neither": "No single lever from the wiring or a plate: nothing on this order (a flying-lead T1 test or a PSU respin, both outside it)"
+ }
+}

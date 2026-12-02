@@ -1,0 +1,8 @@
+%FSLAX46Y46*%
+%MOMM*%
+G04 clean: legend stroke 5mm clear of the pad*
+%ADD10C,0.150000*%
+D10*
+X5000000Y0D02*
+X5300000Y0D01*
+M02*

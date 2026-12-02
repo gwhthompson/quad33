@@ -1,0 +1,60 @@
+[
+  {
+    "type": "source_net",
+    "source_net_id": "N",
+    "name": "CH_OUT"
+  },
+  {
+    "type": "source_port",
+    "source_port_id": "SP1"
+  },
+  {
+    "type": "source_port",
+    "source_port_id": "SP2"
+  },
+  {
+    "type": "source_trace",
+    "source_trace_id": "ST",
+    "connected_source_net_ids": [
+      "N"
+    ],
+    "connected_source_port_ids": [
+      "SP1",
+      "SP2"
+    ]
+  },
+  {
+    "type": "pcb_port",
+    "pcb_port_id": "PP1",
+    "source_port_id": "SP1"
+  },
+  {
+    "type": "pcb_port",
+    "pcb_port_id": "PP2",
+    "source_port_id": "SP2"
+  },
+  {
+    "type": "pcb_smtpad",
+    "pcb_smtpad_id": "PAD1",
+    "pcb_port_id": "PP1",
+    "pcb_component_id": "CMP1",
+    "shape": "rect",
+    "x": 0,
+    "y": 0,
+    "width": 0.5,
+    "height": 0.5,
+    "layer": "top"
+  },
+  {
+    "type": "pcb_smtpad",
+    "pcb_smtpad_id": "PAD2",
+    "pcb_port_id": "PP2",
+    "pcb_component_id": "CMP2",
+    "shape": "rect",
+    "x": 1,
+    "y": 0,
+    "width": 0.5,
+    "height": 0.5,
+    "layer": "top"
+  }
+]

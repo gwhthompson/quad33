@@ -1,0 +1,12 @@
+{
+  "class": "paste-orphan-or-displaced",
+  "consumer": "normalizePaste",
+  "pending": false,
+  "description": "Round-1 class 1, rule 4 (the paste\u2194pad coincidence guard in scripts/lib/normalize-paste.ts). The CAM pass runs on every export but has never had a fixture, so a regression that stopped it snapping would ship a stencil with apertures over bare soldermask and be invisible to every gate. DEFECT: reproduces the authentic anchor from the header comment \u2014 @tscircuit/core emits pcb_solder_paste at the pad's PRE-layout position, so after edge-anchor placement the pad sits at y=-22.97 while its paste is still at y=0. The 22.97 mm displacement far exceeds SNAP_TOL 0.05 mm, so the pass must snap the paste onto the pad and count it (`stats.snapped` 1, plus a note naming the pad). Sharpest observable is the corrected geometry: paste.y must equal the pad's -22.97 after the pass. CLEAN: the identical component with paste already coincident with its pad \u2014 the pass must be a no-op (`stats.snapped` 0, paste untouched), proving the guard does not fire on correct input and is idempotent.",
+  "defect": {
+    "minSnapped": 1
+  },
+  "clean": {
+    "maxSnapped": 0
+  }
+}

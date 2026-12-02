@@ -1,0 +1,14 @@
+{
+  "class": "subfloor-copper-clearance",
+  "consumer": "checkCopper",
+  "pending": false,
+  "includeOpen": false,
+  "description": "Different-net copper below the JLC process floor \u2014 specifically the pad\u00d7trace pair JLC's own engine never checks (their pad-spacing metric covers pad/via pairs only). This gate is the SOLE structural coverage for that hole. DEFECT: a GND pad (0.5\u00d70.5 rect at origin) and a SIG trace (0.15 mm wide) edge-to-edge at 0.060 mm \u2014 below CLEAR_HARD 0.09 mm, must hard-fail. Deliberately NOT placed 'just under 0.127': the selftest's copperClass harness asserts on HARD findings only, so a 0.09\u20130.127 gap is a SOFT finding and would score hard=0, proving nothing. CLEAN: the same pair opened to 0.130 mm \u2014 at/above CLEAR_SOFT_MAX 0.127, must be silent (zero findings) \u2014 PLUS a second pad\u00d7trace pair 10 mm away at 0.110 mm, which must produce a SOFT finding and NOT a hard one. That second pair is the tier-discrimination case (same intent as mains-spacing's 115 V TAP pair): a naive gate that hard-failed everything under 0.127 would wrongly break it. Clean therefore carries exactly ONE soft finding by design; maxHard 0 is the assertion, not maxFindings.",
+  "defect": {
+    "minHard": 1,
+    "rule": "clearance"
+  },
+  "clean": {
+    "maxHard": 0
+  }
+}

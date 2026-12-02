@@ -1,0 +1,124 @@
+name: Canary
+
+on:
+  schedule:
+    - cron: "23 5 2 * *"
+  workflow_dispatch:
+    inputs:
+      tscircuit-version:
+        description: The tscircuit release to test, or empty for the newest
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  GATES_NOT_RUN: check:defect-registry,check:citations,check:spice-acceptance,check:amplifier-netlist
+  FINGERPRINT_SET: sources-as-runs-2026-12-01
+
+jobs:
+  newest-tscircuit:
+    name: Newest tscircuit
+    if: github.repository == 'gwhthompson/quad33'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+
+      - name: Install at the pinned versions
+        run: bun install --frozen-lockfile
+
+      - name: Fabrication files at the pinned versions
+        run: |
+          bun run build
+          bun run export:gerbers
+          cp -R dist/fab "$RUNNER_TEMP/fab-pinned"
+
+      - name: Move the pins to the newest tscircuit
+        env:
+          REQUESTED_VERSION: ${{ inputs.tscircuit-version }}
+        run: |
+          pinned=$(bun -p 'require("./package.json").dependencies.tscircuit')
+          bun scripts/sync-tscircuit-pins.ts ${REQUESTED_VERSION:+"$REQUESTED_VERSION"} | tee "$RUNNER_TEMP/pin-moves.txt"
+          tested=$(bun -p 'require("./package.json").dependencies.tscircuit')
+          {
+            echo "## tscircuit $tested tested against the pinned $pinned"
+            echo '```text'
+            cat "$RUNNER_TEMP/pin-moves.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Install at the newest versions
+        run: bun install
+
+      - name: Build the boards
+        run: |
+          bun run build
+          rewritten=$(git status --porcelain -- boards)
+          if [ -n "$rewritten" ]; then
+            {
+              echo "## Board files the build rewrote"
+              echo '```text'
+              echo "$rewritten"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Type check
+        run: bun run typecheck
+
+      - name: Fabrication gates
+        run: bun run check:fab --no-bom --skip "$GATES_NOT_RUN"
+
+      - name: Unit tests
+        run: bun run test
+
+      - name: Snapshot compare, reported only
+        continue-on-error: true
+        run: bun run snapshot
+
+      - name: Fingerprint compare, reported only
+        continue-on-error: true
+        run: |
+          set +e
+          bun run scripts/fab-fingerprint.ts --compare resources/dfm/fab-fingerprints.json --set "$FINGERPRINT_SET" > "$RUNNER_TEMP/fingerprint.txt" 2>&1
+          status=$?
+          cat "$RUNNER_TEMP/fingerprint.txt"
+          {
+            echo "## Fingerprints against the recorded set $FINGERPRINT_SET"
+            echo '```text'
+            cat "$RUNNER_TEMP/fingerprint.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit $status
+
+      - name: Geometry compare, reported only
+        continue-on-error: true
+        run: |
+          set +e
+          uv run scripts/fabgeomdiff.py "$RUNNER_TEMP/fab-pinned" dist/fab > "$RUNNER_TEMP/geometry.txt"
+          status=$?
+          cat "$RUNNER_TEMP/geometry.txt"
+          {
+            echo "## Geometry of the fabrication files, pinned versions against the newest"
+            echo '```text'
+            cat "$RUNNER_TEMP/geometry.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit $status

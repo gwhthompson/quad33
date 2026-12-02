@@ -1,0 +1,15 @@
+{
+  "class": "via-in-smt-pad-wicking",
+  "consumer": "drilledInPaste",
+  "pending": false,
+  "board": "via-in-pad-crossnet",
+  "description": "F7 via-in-SMT-pad solder wicking, HARD (cross-net) tier \u2014 the tier that has never fired. On the real fleet only the 148 same-net instances exercise this rule, and those are all waived, so the dangerous branch has had zero coverage. Note the rule string is DYNAMIC (check-fabdfm.ts:346): same-net emits `via-in-pad` (soft), cross-net emits `via-in-pad-wicking` (hard). DEFECT: a GND via (\u00d80.3 mm barrel) sitting at the centre of a SIG pad's paste aperture \u2014 barrel inside a cross-net paste opening, solder wicks down the barrel and shorts or starves the joint; must hard-fail as `via-in-pad-wicking`. CLEAN: the identical geometry with the via moved onto the pad's OWN net (SIG) \u2014 the designed via-in-pad/EP-strap pattern, which must stay SOFT (`via-in-pad`) and never hard-fail, because hard-failing it would break the 148 legitimate waived instances fleet-wide. Clean therefore carries exactly one SOFT finding by design; both `maxHard` and `maxFindings` are supplied so the assertion holds whichever style the selftest case uses.",
+  "defect": {
+    "minHard": 1,
+    "rule": "via-in-pad-wicking"
+  },
+  "clean": {
+    "maxHard": 0,
+    "maxFindings": 1
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "class": "mains-spacing",
+  "consumer": "checkCopper",
+  "board": "power-supply",
+  "pending": false,
+  "includeOpen": false,
+  "description": "Mains-voltage domain creepage (check:copper mains phase, scripts/lib/mains-domains.ts). DEFECT: a 230 V LIVE (J1.pin1) vs NEUTRAL (J1.pin2) pad pair at 0.38 mm edge-to-edge — the exact class that shipped as the 0.382 mm N-rail×CX1.pin2 pinch before the 2026-07-18 fix — must hard-fail the 2.5 mm creepage floor. A second LIVE pad, F1.pin1, sits 2.2 mm from J1.pin2: each gap under the floor is its own finding, so the defect carries two hard findings, and a waiver on the nearer gap cannot hide the other. CLEAN: LIVE↔NEUTRAL at 4.5 mm (clear) plus a NEUTRAL↔TAP (115 V series-primary tap) pair at 1.8 mm which must PASS — it clears the 1.3 mm 115 V floor, so a naive 2.5-mm-everywhere gate would wrongly hard-fail it. Board is 'power-supply' so the per-board mains-domain config applies.",
+  "defect": {
+    "minHard": 2,
+    "rule": "mains-clearance"
+  },
+  "clean": {
+    "maxHard": 0
+  }
+}

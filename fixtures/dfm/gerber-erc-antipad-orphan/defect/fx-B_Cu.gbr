@@ -1,0 +1,12 @@
+%TF.FileFunction,Copper,L4,Bot*%
+%TF.FilePolarity,Positive*%
+%FSLAX46Y46*%
+%MOMM*%
+G04 check:gerber-erc fixture — minimal 2-net 4-layer board*
+G01*
+%LPD*%
+%ADD11C,0.800000*%
+D11*
+X0Y0D03*
+X-3000000Y-3000000D03*
+M02*

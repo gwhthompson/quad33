@@ -1,0 +1,64 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bun run \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/tscircuit-drc-session-start.ts",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bun run \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/tscircuit-placement-nudge.ts",
+            "timeout": 3
+          },
+          {
+            "type": "command",
+            "command": "bun run \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/tscircuit-downplay-nudge.ts",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bun run \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/tscircuit-drc-stop.ts",
+            "timeout": 60
+          },
+          {
+            "type": "command",
+            "command": "bun run \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/tscircuit-drc-routing.ts",
+            "timeout": 120,
+            "async": true,
+            "asyncRewake": true
+          }
+        ]
+      }
+    ]
+  },
+  "enabledMcpjsonServers": ["tscircuit"],
+  "permissions": {
+    "ask": [
+      "Bash(git push *)",
+      "Bash(gh pr create *)",
+      "Bash(gh pr comment *)",
+      "Bash(gh pr merge *)",
+      "Bash(gh issue create *)",
+      "Bash(gh release create *)",
+      "Bash(gh api *)",
+      "Bash(npm publish *)"
+    ]
+  },
+  "claudeMdExcludes": ["**/dist/**/CLAUDE.md"]
+}

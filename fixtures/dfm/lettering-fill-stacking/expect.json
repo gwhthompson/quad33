@@ -1,0 +1,14 @@
+{
+  "consumer": "letteringFill",
+  "rule": "lettering-fill-stacking",
+  "defect": {
+    "minFailures": 1,
+    "match": "had no matching silkscreenpath"
+  },
+  "clean": {
+    "maxFailures": 0,
+    "minStrokesDropped": 18,
+    "minRegions": 18
+  },
+  "note": "defect.circuit.json drifts ONE outline contour 0.05 mm off the manifest, the drift class that would ship the preview stroke stacked on the G36 fill; clean.circuit.json is the same text emitted exactly."
+}

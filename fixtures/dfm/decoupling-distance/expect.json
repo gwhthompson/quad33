@@ -1,0 +1,21 @@
+{
+  "class": "decoupling-distance",
+  "consumer": "measureDecouplingDistance",
+  "pending": false,
+  "description": "A decoupling capacitor placed too far from the supply pin it serves. CLEAN is the tape adapter's U2 VIN pad (a polygon) and C52, its 2.2 nF bypass, cut from the 30 Nov 2026 build with their ports, nets and pads unchanged: 1.069 mm pad edge to pad edge, inside the 2 mm limit. DEFECT moves C52's pads and ports 2 mm further from the pin along the line between them, which must measure over the limit. The rule is a copy of TPSM82913-CIN-DISTANCE.",
+  "mpn": "TPSM82912RDUR",
+  "rule": {
+    "kind": "decoupling-distance",
+    "id": "TPSM82913-CIN-DISTANCE",
+    "severity": "must-do",
+    "cap_pattern": "^C52$",
+    "ic_component": "U2",
+    "ic_pin": "VIN",
+    "max_mm": 2.0,
+    "citation": {
+      "handbook_section": "§18 Per-component layout summary, TPSM82913RDUR",
+      "handbook_quote": "VIN HF bypass: 2.2 nF X7R 0402 (Murata GRM155R71E222KA01D) within 2 mm of pin 18."
+    },
+    "description": "C52 within 2 mm of U2 pin 18 (VIN), pad edge to pad edge."
+  }
+}

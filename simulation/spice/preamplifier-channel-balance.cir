@@ -1,0 +1,31 @@
+* Preamplifier M12019, the RIAA stage's nominal gain with an ideal op-amp. The balance between
+* channels is a property of the part tolerances, so scripts/post_balance.py works it out
+* analytically from the E96 and C0G tolerances, and this deck is its check: the post-processor's
+* nominal model must agree with this solve. From 100 Hz to 20 kHz the worst case must be at most
+* 0.5 dB and the Monte Carlo 95th percentile at most 0.35 dB (0.247 dB and 0.122 dB on the last
+* run). Below 100 Hz the figures are reported, not gated.
+*
+* Run: bun run check:spice-acceptance --only preamplifier-channel-balance.cir
+*      or, from simulation/spice, ngspice -b preamplifier-channel-balance.cir
+
+V_CART cart 0 AC 1
+E_OPA riaa_raw 0 cart inv1 1e7
+
+* Stage-1 V5.8-THT feedback network (nominal). post_balance.py owns the ±1%
+* E96 (R0/R1/R2) + ±1% C0G (C1/C2) tolerance sensitivities; C0 (470 µF
+* bipolar pure-AC-ground, ±20 %) is held nominal — its interchannel mismatch
+* is a sub-100 Hz effect out of the precision-gain-set scope, same class of
+* exclusion as the chassis volume-pot tracking (documented in post_balance.py).
+R1_fb riaa_raw mid 64.9k
+C1_fb riaa_raw mid 49.2n
+R2_fb mid inv1 5.36k
+C2_fb mid inv1 14.0n
+R0_fb inv1 r0c0 196
+C0_fb r0c0 0 470u
+
+.control
+ac dec 100 20 20k
+wrdata /tmp/v5_channel_balance.dat v(riaa_raw) v(cart)
+echo "** PASS: nominal Stage-1 AC written (gate via scripts/post_balance.py)"
+.endc
+.end

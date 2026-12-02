@@ -1,0 +1,10 @@
+* id: metered-L
+* title: George's metered values, left channel (power-on-procedure.md:88-121; R15 metered 25 Sep)
+* respin: no
+C4 riaa_out n4 473.4n
+CS1 n4 ska 474.2n
+CS2 ska skb 472.7n
+C_T1 ch_in ch_out 477.5n
+C_A1 amp_in ac_in 2.244u
+C_A2 apost x4 2.2071u
+R15 sk6 0 4.62k

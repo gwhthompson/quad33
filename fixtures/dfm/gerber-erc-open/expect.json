@@ -1,0 +1,16 @@
+{
+  "class": "gerber-erc-open",
+  "consumer": "checkGerberErc",
+  "board": "gerber-erc-open",
+  "pending": false,
+  "gerberPrefix": "fx",
+  "variants": "clean/ and defect/ hold a full 4-layer copper set + PTH drill; circuit.json is shared and IDENTICAL for both, so the only difference is gerber bytes.",
+  "description": "Round-trip gerber ERC, OPEN arm. Same minimal board as gerber-erc-short. DEFECT: the single F_Cu D01 draw from R1.pin1 (-3,0) to the C1.pin1 barrel (0,0) is deleted from the gerber, leaving VCC's two pads on separate copper islands. The netlist still declares them one net, so this is invisible to every gate that reasons over circuit-json \u2014 including check:copper's checkOpens, which delegates to circuit-json-to-connectivity-map. The two pads belong to DIFFERENT components (R1, C1), so no package metal can bridge them and the finding is the hard 'open' rule rather than 'open-intra-component'. CLEAN: the identical file with the draw present.",
+  "defect": {
+    "minHard": 1,
+    "rule": "open"
+  },
+  "clean": {
+    "maxHard": 0
+  }
+}

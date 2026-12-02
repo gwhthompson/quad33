@@ -1,0 +1,13 @@
+{
+  "class": "blind-buried-via-span",
+  "consumer": "artifactTextScans",
+  "pending": false,
+  "description": "A drill file appears for a layer span other than the whitelisted {L1-L4, npth} — i.e. the router emitted blind or buried vias, which the JLC standard 4-layer process does not build. This SHIPPED once: the stale 2026-06 tape-adapter artefacts carried drill-L1-L2.drl and drill-L1-L3.drl, caught only by a human eyeballing the file list. DEFECT: a fab dir containing fx-drill-L1-L2.drl alongside the legal fx-drill-L1-L4.drl -> 1 hard drill-span finding naming the offending span. CLEAN: only fx-drill-L1-L4.drl + fx-drill_npth.drl, the exact file set the five shipping boards emit -> silent. Both arms use the real emitted-filename grammar (-drill-<span>.drl and -drill_<span>.drl), so the fixture also pins the parser's two filename forms.",
+  "defect": {
+    "minHard": 1,
+    "rule": "drill-span"
+  },
+  "clean": {
+    "maxHard": 0
+  }
+}

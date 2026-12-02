@@ -1,0 +1,115 @@
+* Preamplifier M12019, one channel, with the OPA2210's offset voltage and bias currents injected
+* at their worst-case directions: 100 uV of offset, beyond the 35 uV maximum at 25 C, and 1.5 nA
+* of bias current. The operating point must leave riaa_raw within 50 mV of VGND and sk_out within
+* 100 mV (1.1 mV and 0.03 mV on the last run).
+*
+* Run: bun run check:spice-acceptance --only preamplifier-dc-offset.cir
+*      or, from simulation/spice, ngspice -b preamplifier-dc-offset.cir
+
+.include models/OPA2210_pspice_ngspice.lib
+
+V_HT   ht   0  DC 15
+V_VGND vgnd 0  DC 7.5
+C_byp_ht  ht 0 100n
+C_bulk_ht ht 0 47u
+
+* Cartridge
+V_CART cart_src 0 DC 0
+R_CART cart_src cart_coil 485
+L_CART cart_coil cart_sig 550m
+
+R_DRAIN cart_sig 0 150k
+R_IN    cart_sig 0 68k
+C_CABLE cart_sig 0 150p
+
+C_IN cart_sig cart 470n
+R_bias cart vgnd 1MEG
+
+* === Worst-case offset injection ===
+* Vos worst-case 100 µV applied at non-inverting input via offset source.
+* Ib worst-case 1.5 nA applied at both inputs (sink current away).
+* Stage 1: insert V_OS1 in series with non-inv input
+V_OS1 cart cart_with_os 100u
+* Sink Ib_+ from cart_with_os (current INTO node sinks it away)
+I_IB1_POS 0 cart_with_os 1.5n
+I_IB1_NEG 0 inv1 1.5n
+* Stage 1 op-amp now sees cart_with_os as non-inv input
+X_OPA1 cart_with_os inv1 ht 0 riaa_raw OPAx210
+R1_fb riaa_raw mid 64.9k
+C1_fb riaa_raw mid 49.2n
+R2_fb mid inv1 5.36k
+C2_fb mid inv1 14.0n
+R0_fb inv1 r0c0 196
+C0_fb r0c0 vgnd 470u
+R3_hf riaa_raw riaa_out 768
+C3_hf riaa_out 0 1.8n
+
+* === STAGE 2 with worst-case offset (single-stage 3rd-order SK) ===
+* sk_b (the follower's +input) biases through RC = 61.9 kΩ to VGND;
+* the SK films block DC upstream, so the +input DC path is RC alone.
+V_OS2 sk_b sk_b_with_os 100u
+I_IB2_POS 0 sk_b_with_os 1.5n
+* I_IB2_NEG is a deliberate NO-OP: sk_out is the SK follower's OUTPUT (0 Ω
+* driven node), so an injected Ib here is absorbed by the op-amp output with
+* zero offset contribution. Kept only for symmetry with Stage 1's inv-node
+* injection; the binding Stage-2 term is V_OS2 + I_IB2_POS at the +input.
+I_IB2_NEG 0 sk_out 1.5n
+C4_sk riaa_out n4 470n
+RA_sk n4 vgnd 16.5k
+C_SK1 n4 sk_a 470n
+RB_sk sk_a sk_out 7.5k
+C_SK2 sk_a sk_b 470n
+RC_sk sk_b vgnd 61.9k
+X_OPA2 sk_b_with_os sk_out ht 0 sk_out OPAx210
+
+R_load sk_out vgnd 100k
+
+.control
+set klu
+option chgtol=1e-16
+option trtol=1.0
+option rshunt=1e12
+
+op
+echo "=== DC offset injected (Vos=100µV worst, Ib=1.5nA worst) ==="
+print v(cart) v(cart_with_os) v(inv1) v(riaa_raw) v(riaa_out) v(sk_out)
+echo ""
+
+let off_riaa_raw = v(riaa_raw) - 7.5
+let off_riaa_out = v(riaa_out) - 7.5
+let off_sk_out = v(sk_out) - 7.5
+echo "Offset from VGND (should be small):"
+echo "  riaa_raw:  $&off_riaa_raw V  (target |·| < 0.05 V)"
+echo "  riaa_out:  $&off_riaa_out V"
+echo "  sk_out:    $&off_sk_out V    (target |·| < 0.10 V)"
+
+* Now flip Ios sign (Ib_+ = 1.5n, Ib_- = -1.5n) — worst-case opposed
+alter @i_ib1_pos[dc] = 1.5n
+alter @i_ib1_neg[dc] = -1.5n
+alter @i_ib2_pos[dc] = 1.5n
+alter @i_ib2_neg[dc] = -1.5n
+
+op
+echo ""
+echo "=== Worst-case Ios opposed (Ib+ = +1.5n, Ib- = -1.5n) ==="
+print v(riaa_raw) v(riaa_out) v(sk_out)
+let off_riaa_raw_2 = v(riaa_raw) - 7.5
+let off_sk_out_2 = v(sk_out) - 7.5
+echo "  riaa_raw:  $&off_riaa_raw_2 V"
+echo "  sk_out:    $&off_sk_out_2 V"
+
+* === Acceptance gate (mirrors acceptance.yaml dc-offset) ===
+* |riaa_raw - VGND| < 50 mV (using worst-case opposed-Ios second OP)
+* |sk_out  - VGND| < 100 mV
+* Note: first-OP let vars are wiped by alter+op. Worst-case opposed-Ios is
+* the binding scenario per acceptance.yaml description.
+let pass_riaa = (off_riaa_raw_2 lt 0.05) & (off_riaa_raw_2 gt -0.05)
+let pass_sk = (off_sk_out_2 lt 0.10) & (off_sk_out_2 gt -0.10)
+if pass_riaa eq 1 & pass_sk eq 1
+  echo "** PASS: riaa_raw=$&off_riaa_raw_2 V (<0.05), sk_out=$&off_sk_out_2 V (<0.10) — worst-case opposed Ios"
+else
+  echo "!! FAIL: riaa_raw=$&off_riaa_raw_2 V (need |·|<0.05), sk_out=$&off_sk_out_2 V (need |·|<0.10) — worst-case opposed Ios"
+end
+
+.endc
+.end

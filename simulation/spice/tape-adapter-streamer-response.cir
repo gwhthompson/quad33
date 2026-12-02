@@ -1,0 +1,78 @@
+* Tape adaptor M12027, the streamer's path: the DAC through its 22 uF coupling capacitor and the
+* R_S 1.2 kOhm and R_SH 2.2 kOhm attenuator, into the card's 0.47 uF coupling and 1 MOhm bias,
+* then the unit's source selector and volume control. The response at CH1_OUT must stay within
+* 0.1 dB of 1 kHz at 50 Hz and at 20 kHz (-0.095 dB and +0.0002 dB on the last run). 1 V RMS from
+* the DAC gives 626 mV RMS at CH1_OUT at 1 kHz.
+*
+* Run: bun run check:spice-acceptance --only tape-adapter-streamer-response.cir
+*      or, from simulation/spice, ngspice -b tape-adapter-streamer-response.cir
+
+V_DAC     dac_src     0           AC 1
+R_DAC     dac_src     dac_out     50          ; TAD5242 output impedance (§5.5)
+
+* === STREAMER COUPLING + ATTENUATOR (per-channel) ===
+* OUT1P -> C_CPL -> [R_L to GND] -> R_S -> CH1_IN -> [R_SH to GND]
+C_CPL     dac_out     cpl_out     22u
+R_L       cpl_out     0           47k         ; DAC line-out load (≥600Ω per §5.5); 10k until 2026-09-15
+R_S       cpl_out     ch1_in      1.2k        ; 4.7k until 2026-09-15
+R_SH      ch1_in      0           2.2k        ; 1k until 2026-09-15
+
+* === EXISTING PASSIVE TAPE-ADAPTER STAGE ===
+* CH1_IN -> C200 (0.47µF PP) -> CH1_OUT, with 1MΩ bias each side
+R_BIAS_IN  ch1_in     0           1meg
+C_200      ch1_in     ch1_out     0.47u
+R_BIAS_OUT ch1_out    0           1meg
+
+* === QUAD 33 SELECTOR + VOLUME POT APPROXIMATION ===
+* CH1_OUT -> selector (hard-open for other sources) -> 100k volume pot
+* (wiper at top for worst-case loading). Load the CH1_OUT with a
+* representative 100k — this captures the rotary+volume path.
+R_SEL_LOAD ch1_out    0           50k   ; 2026-08-09: real chassis load = RV1-2 50K+50K (supplement p.294 — no 100k dual-gang exists in the Quad pot list). System LF corner ~6.8 Hz (13.9 Hz worst into a 25k position).
+
+.control
+op
+echo ""
+echo "=== Streamer injection: AC sweep 1 Hz – 200 kHz ==="
+ac dec 200 1 200k
+
+let gain_cpl  = vdb(cpl_out) - vdb(dac_src)
+let gain_in   = vdb(ch1_in)  - vdb(dac_src)
+let gain_out  = vdb(ch1_out) - vdb(dac_src)
+
+echo ""
+echo "Gain (dB) at key frequencies — V_DAC = 1 Vrms:"
+meas ac g_out_5hz   find gain_out at=5
+meas ac g_out_10hz  find gain_out at=10
+meas ac g_out_20hz  find gain_out at=20
+meas ac g_out_50hz  find gain_out at=50
+meas ac g_out_1khz  find gain_out at=1000
+meas ac g_out_10khz find gain_out at=10000
+meas ac g_out_20khz find gain_out at=20000
+
+echo ""
+echo "Absolute level (Vrms) at CH1_OUT for 1 Vrms DAC:"
+meas ac lvl_20hz  find vm(ch1_out) at=20
+meas ac lvl_1khz  find vm(ch1_out) at=1000
+meas ac lvl_20khz find vm(ch1_out) at=20000
+
+echo ""
+echo "In-band flatness (20 Hz vs 1 kHz; target < 1 dB):"
+let dev_20_1k   = g_out_20hz  - g_out_1khz
+let dev_20k_1k  = g_out_20khz - g_out_1khz
+print dev_20_1k dev_20k_1k
+
+* === Acceptance gate (mirrors acceptance.yaml freq-response-flatness ±0.1 dB 50 Hz–20 kHz) ===
+* Use 50 Hz as low-end anchor (passive 1.5 µF coupling has known drop at 20 Hz).
+meas ac g_out_50hz_chk find gain_out at=50
+let dev_50_1k = g_out_50hz_chk - g_out_1khz
+let pass_lo = (dev_50_1k gt -0.1) & (dev_50_1k lt 0.1)
+let pass_hi = (dev_20k_1k gt -0.1) & (dev_20k_1k lt 0.1)
+if pass_lo eq 1 & pass_hi eq 1
+  echo "** PASS: flatness 50Hz Δ=$&dev_50_1k dB, 20kHz Δ=$&dev_20k_1k dB (both |·|<0.1)"
+else
+  echo "!! FAIL: flatness 50Hz Δ=$&dev_50_1k dB, 20kHz Δ=$&dev_20k_1k dB (need both |·|<0.1)"
+end
+
+wrdata /tmp/tape_adapter_streamer.dat vm(ch1_out) vdb(ch1_out) vdb(ch1_in) vdb(cpl_out)
+.endc
+.end

@@ -1,0 +1,29 @@
+# Machine-checkable layout requirements for the OPA210, from its datasheet.
+# Loaded by scripts/check-layout.ts via scripts/schemas/layout-requirement.ts
+# Hand-written; not auto-generated.
+
+# The datasheet asks for the bypass "as close to the device as possible" and gives no
+# figure; the 1.5 mm limit is the project's general rule for every supply pin, from the
+# grounding and EMI handbook. The card runs single supply, so V- is ground and only V+ is
+# decoupled (§10.1).
+mpn: OPA210IDR
+lcsc: C2859316
+applies_to_boards:
+  - amplifier
+source_doc: "TI SBOS924H, September 2018, revised August 2021"
+
+constraints:
+  - kind: decoupling-distance
+    id: OPA210-AMP-U2-VPOS-BYPASS
+    severity: must-do
+    cap_pattern: "^C34$"
+    ic_component: U2
+    ic_pin: V_POS
+    max_mm: 1.5
+    citation:
+      datasheet_section: "§10.1"
+      datasheet_page: 23
+      quote: "Connect low-ESR, 0.1-µF ceramic bypass capacitors between each supply pin and ground, placed as close to the device as possible. A single bypass capacitor from V+ to ground is applicable for single-supply applications."
+      handbook_section: "§5 Decoupling, canonical pattern"
+      handbook_quote: "One 100 nF MLCC per supply pin (V+ AND V−), within ~1.5 mm of pin."
+    description: "C34, the tone stage's 100 nF bypass, within 1.5 mm of U2 pin 7 (V+), pad edge to pad edge."

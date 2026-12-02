@@ -1,0 +1,49 @@
+[
+  {
+    "type": "pcb_board",
+    "pcb_board_id": "pcb_board_0",
+    "center": { "x": 0, "y": 0 },
+    "width": 20,
+    "height": 20,
+    "num_layers": 4
+  },
+  {
+    "type": "pcb_via",
+    "pcb_via_id": "pcb_via_0",
+    "x": 2,
+    "y": 2,
+    "hole_diameter": 0.2,
+    "outer_diameter": 0.55,
+    "from_layer": "top",
+    "to_layer": "bottom",
+    "layers": ["top", "inner1", "inner2", "bottom"]
+  },
+  {
+    "type": "pcb_plated_hole",
+    "pcb_plated_hole_id": "pcb_plated_hole_0",
+    "shape": "circle",
+    "x": -2,
+    "y": 2,
+    "hole_diameter": 0.6,
+    "outer_diameter": 1.1,
+    "layers": ["top", "bottom"],
+    "port_hints": ["1"]
+  },
+  {
+    "type": "pcb_trace",
+    "pcb_trace_id": "pcb_trace_0",
+    "route": [
+      { "route_type": "wire", "x": -2, "y": -2, "width": 0.15, "layer": "top" },
+      {
+        "route_type": "via",
+        "x": 0,
+        "y": -2,
+        "hole_diameter": 0.6,
+        "outer_diameter": 1.1,
+        "from_layer": "top",
+        "to_layer": "bottom"
+      },
+      { "route_type": "wire", "x": 2, "y": -2, "width": 0.15, "layer": "bottom" }
+    ]
+  }
+]

@@ -1,0 +1,948 @@
+# SPICE acceptance manifest, validated by scripts/schemas/spice-acceptance.ts and run by
+# scripts/check-spice-acceptance.ts (bun run check:spice-acceptance).
+
+version: 1
+
+# ─── Interface constants ─────────────────────────────────────────────────
+# Cross-deck constants that otherwise live only in prose (deck headers / ADRs).
+# Each pins its declared value to literal text a named deck must contain, so a
+# drift in the shared hum-path assumption is caught by the runner (it greps each
+# assertion's file for its literal pattern and fails if absent). Patterns are
+# chosen to already exist in the decks today — the point is drift detection, not
+# rewriting decks. Seed = the HT→sk_out hum-path interface set
+# (preamplifier-supply-rejection header + ADR-031).
+interface_constants:
+  - name: ht_100hz_ripple
+    value: 28
+    unit: µV
+    source: >-
+      preamplifier-supply-rejection.cir header, REVISED 2026-07-28 (a coupling audit):
+      V5 basis 1000 µF @
+      84.5 mA → ≈240 mV RMS at the LDO input; TPS7A4700 ≥ 80 dB → ≈24 µV,
+      rss'd with the geometry-measured PSU 0 V star-split term (12.2-15.5 µV,
+      bypasses the LDO) → ≈28 µV total on HT at 100 Hz. Supersedes the
+      V3-era 13 µV (640 µF @ 30 mA).
+    assertions:
+      - file: preamplifier-supply-rejection.cir
+        pattern: "1000 µF"
+      - file: preamplifier-supply-rejection.cir
+        pattern: "≈24 µV on HT"
+      - file: preamplifier-supply-rejection.cir
+        pattern: "TPS7A4700 ≥ 80 dB"
+      - file: preamplifier-supply-rejection.cir
+        pattern: "star-split term"
+
+  - name: output_noise_floor
+    value: 19
+    unit: µV(A)
+    source: >-
+      preamplifier-noise.cir A-weighted output-noise gate (onoise 18.86 µV(A) per
+      post_noise.py at R0 196 ohm, 2026-11-30; 22.20 at R0 165). The HT-ripple
+      consequence is scaled against this floor.
+    assertions:
+      - file: preamplifier-supply-rejection.cir
+        pattern: "19 µV(A) that preamplifier-noise.cir gates"
+      - file: preamplifier-supply-rejection.cir
+        pattern: "19 µV(A)"
+
+  - name: ldo_psrr_floor
+    value: "80/75/65/55"
+    unit: dB @ 100Hz/1kHz/10kHz/100kHz
+    source: >-
+      ADR-031 + power-supply-regulator-ripple.cir Part 2: TPS7A4700 conservative PSRR lower
+      bound — SBVS204F Fig 17 baseline (80/75/65/55 dB) with the Rev G ≥55 dB
+      floor. Deck anchors the two macromodel-validity points (100 Hz ~80 dB and
+      the 78 dB @ 1 kHz datasheet electrical-characteristics row).
+    assertions:
+      - file: power-supply-regulator-ripple.cir
+        pattern: "PSRR ~80 dB"
+      - file: power-supply-regulator-ripple.cir
+        pattern: "78 dB at 1 kHz"
+
+tests:
+  # ─── V5 MUST — locked acceptance gates per ADR-019 / V5.5 ────────────────
+  - file: preamplifier-riaa-response.cir
+    description: V5.8-THT end-to-end RIAA + single-stage 3rd-order SK subsonic, real OPA2210 macromodel
+    category: V5_MUST
+    notes: |
+      Now BLOCKING (no bench measurement). Deck carries the V5.8-THT network
+      (ADR-034, adopted 2026-07-09/10; the board surgery of 2026-07-10
+      netlist-diffs exactly against it). Two Python post-processors gate this
+      deck (dispatched by check-spice-acceptance.ts after the ngspice run
+      produces /tmp/v5_endtoend_real.dat via wrdata):
+        - scripts/post_gain.py: gates end-to-end gain at 1 kHz against
+          ADR-019 spec (+30.59 dB ± 0.3 dB, Amendment 2026-11-30 for
+          R0 = 196 ohm; the deck measures +30.587 dB). Reports per-stage
+          gain so any delta is pinpointed.
+        - scripts/post_riaa_deviation.py: subtracts the EXACT ideal-op-amp
+          linear model of the V5.8-THT chain (H_in × A1 × 4-node R3/C3+SK
+          nodal solve, rewritten 2026-07-10)
+          across 20 Hz – 20 kHz; gates max |dev|. WARN at 0.087 dB, hard
+          FAIL at 0.5 dB. Against the exact-chain reference the gate
+          measures deck-vs-linear-intent drift only (macromodel residual;
+          first run 0.028 dB) — the old 4-factor product ideal measured its
+          own model error (permanent 0.389 dB WARN) and is gone. The
+          design-vs-RIAA×butter3 nominal deviation (0.089 dB exact-model /
+          0.099 dB macromodel) is adjudicated once in ADR-034 and reported
+          informationally in the sidecar, not re-gated per run.
+      Subsonic corner is implicit in the RIAA-deviation gate (any corner
+      shift diverges deck from the exact-chain model constants).
+    metrics:
+      - kind: riaa-deviation
+        max_db: 0.5
+        band_hz: [20, 20000]
+        description: Hard fail when |dev vs exact-chain ideal| > 0.5 dB across audio band; WARN at 0.087 dB (drift detector) per post_riaa_deviation.py
+      - kind: gain
+        expected_db: 30.59
+        tolerance_db: 0.3
+        freq_hz: 1000
+        description: End-to-end +30.59 dB at 1 kHz, ADR-019 spec (Amendment 2026-11-30, R0 = 196 ohm); gated by post_gain.py
+      - kind: subsonic-corner
+        expected_hz: 20
+        tolerance_hz: 2
+        description: 3rd-order Butterworth at 20 Hz per ADR-019/034; checked implicitly via riaa-deviation gate (deviation captures any corner shift)
+
+  - file: preamplifier-op-amp-supply-rejection.cir
+    description: OPA2210 chain PSRR, IDEAL VGND (macromodel V+ path envelope, NOT silicon V5 spec)
+    category: V5_MUST
+    notes: |
+      Measures macromodel V+ supply rejection through the RIAA + SK chain
+      with VGND held IDEAL. Network = V5.8-THT (re-valued 2026-07-10);
+      2026-07-10 run: 49.3 dB at 1 kHz / 37.3 dB at 100 kHz.
+      Macromodel underestimates silicon PSRR by ~15 dB (TI E2E 480548 —
+      same limitation as TPS7A4700, see power-supply-regulator-ripple.cir notes).
+
+      SCOPE: this deck does NOT see the dominant board-level
+      supply-coupling path (HT → R80/R81 divider → C82 → U3 follower →
+      VGND → Stage-1 R0·C0-leg noise-gain re-amplification). That path is
+      gated by preamplifier-supply-rejection.cir below — do not cite this entry alone
+      as "chain PSRR".
+
+      Gate values (45/35 dB) are calibrated to the macromodel's actual
+      capability, NOT the V5 silicon spec. Silicon spec (≥ 60 dB @ 1 kHz)
+      is enforced by the datasheet-anchored analytical bound in
+      power-supply-regulator-ripple.cir Part 2 and ADR-031 (analytical worst-case
+      derivation). No bench cross-check.
+    metrics:
+      # measure.var is the raw vdb(sk_out) HT→out transfer (negative = rejection);
+      # PSRR ≥ min_db ⇔ transfer ≤ −min_db, hence compare: le, limit: −min_db.
+      - kind: psrr-min
+        min_db: 45
+        freq_hz: 1000
+        measure: { var: out_at_1k, compare: le, limit: -45, unit: dB }
+        description: Macromodel chain PSRR ≥ 45 dB at 1 kHz (silicon spec is ≥ 60 dB)
+      - kind: psrr-min
+        min_db: 35
+        freq_hz: 100000
+        measure: { var: out_at_100k, compare: le, limit: -35, unit: dB }
+        description: Macromodel chain PSRR ≥ 35 dB at 100 kHz (silicon spec is ≥ 40 dB)
+
+  - file: preamplifier-supply-rejection.cir
+    description: Chain supply rejection with the REAL as-built VGND generator (R80/R81 22k+22k, C82 100µ, U3 follower)
+    category: V5_MUST
+    notes: |
+      Closes the real-VGND question (2026-07-09): the ideal-VGND PSRR deck misses the
+      dominant supply path — the board derives VGND from HT (22k+22k divider
+      + C82 + OPA2210 follower) and Stage 1's R0·C0 leg re-amplifies VGND
+      ripple at the stage noise gain (×~180 at 100 Hz). Pre-surgery
+      (C82 = 1 µF) the board AMPLIFIED mains harmonics: +31.7 dB at 50 Hz /
+      +22.2 dB at 100 Hz HT→sk_out. The 2026-07-10 surgery upsized C82 to 100 µF and
+      deleted C81 (follower-output cap, PM −53.9° unstable).
+      C82 is the as-built Panasonic EEEFT1E101AP aluminium (C178590), NOT
+      tantalum — RESTORED to 100 µF on 2026-07-18 after a 2026-07-11 drop to
+      47 µF (C178589) collapsed this gate's margin to ~1 dB and FAILED its
+      −20% corner. This deck models the as-built generator + the V5.8-THT
+      network and gates the fix.
+
+      Measured 2026-07-18 (C82 = 100 µF as-built; HT→sk_out, negative = rejection):
+        50 Hz −7.65 dB / 100 Hz −17.57 dB / 200 Hz −28.50 dB /
+        1 kHz −50.44 dB / 10 kHz −53.89 dB / 100 kHz −35.23 dB (V+ path
+        takes over at HF — coherent with preamplifier-op-amp-supply-rejection).
+      −20% tolerance corner (C82 = 80 µF): −5.72 / −15.64 / −48.58 dB — PASS
+        with ≥5.6 dB margin at 100 Hz. (47 µF gave only ~1 dB margin and FAILED
+        its −20% corner at +0.84 dB @ 50 Hz — the reason for the restore.)
+      Consequence check: worst-case 100 Hz HT residual
+      ≈28 µV gives ≈3.1 µV at sk_out (−19.07 dB, measured 2026-11-30 at
+      R0 196 Ω), 15.7 dB below the 19 µV(A) noise floor.
+      Gate margins vs the guarded failure (1 µF-class C82): >30 dB at every
+      gated frequency. In-deck PASS/FAIL echo; thresholds derived in the
+      deck header, NOT fitted to the run.
+    corners:
+      - name: C82-minus20pct
+        # Panasonic EEEFT1E101AP aluminium electrolytic, ±20% → 80 µF worst case.
+        # The 47 µF part (37.6 µF at its −20% point) FAILED this corner at
+        # +0.84 dB @ 50 Hz — the reason C82 was restored to 100 µF.
+        substitutions:
+          - match: "C82 divmid 0 100u"
+            replace: "C82 divmid 0 80u"
+        expect: pass
+    metrics:
+      - kind: psrr-min
+        min_db: 0
+        freq_hz: 50
+        measure: { var: ht2out_50, compare: le, limit: 0, unit: dB }
+        description: HT→sk_out ≤ 0 dB at 50 Hz (no mains-fundamental amplification; HT 50 Hz content is bridge-imbalance-only)
+      - kind: psrr-min
+        min_db: 10
+        freq_hz: 100
+        measure: { var: ht2out_100, compare: le, limit: -10, unit: dB }
+        description: HT to sk_out ≤ −10 dB at 100 Hz (worst-case 28 µV HT ripple lands ≥6.6 dB below the 19 µV(A) noise floor)
+      - kind: psrr-min
+        min_db: 40
+        freq_hz: 1000
+        measure: { var: ht2out_1k, compare: le, limit: -40, unit: dB }
+        description: HT→sk_out ≤ −40 dB at 1 kHz (divider path must not dominate the gated V+ path mid-band)
+
+  # ── THD at 1 kHz — SPLIT into two single-pass decks (2026-07-27) ────────────
+  # One deck per cartridge amplitude. The split is a WALL-TIME change only: each
+  # half is a byte-identical slice of the monolithic deck's corresponding pass
+  # (netlist, options, save set, op, tstep/tstart/tstop, linearize/fourier), and
+  # both halves reproduced the 2026-07-26 floors to every printed digit. They
+  # share a parallelGroup so the runner starts them concurrently, and each is
+  # capped by its own per-process timeout. The superseded monolithic deck is not
+  # published; do NOT re-add it.
+  - file: preamplifier-distortion-4mv.cir
+    description: V5 THD at 1 kHz, 4 mV nominal cartridge input — macromodel sanity + analytical silicon claim
+    category: V5_MUST
+    parallelGroup: thd-1k
+    notes: |
+      TWO-PART validation, like the PSRR deck. Part 1 (this deck + its 40 mV
+      sibling) is a MACROMODEL SANITY check; Part 2 is the ANALYTICAL silicon
+      claim that we ship on.
+
+      ────── PART 1: macromodel sanity check ──────
+      Each half runs ONE .fourier and prints the harmonic table.
+      scripts/post_thd.py captures ngspice stdout (via
+      /tmp/preamplifier-distortion-4mv.stdout written by check-spice-acceptance.ts),
+      parses the Fourier block's `THD: X %` header line, and gates the
+      sk_out block against the macromodel-RESOLVABLE threshold below.
+      It ALSO gates the sk_out fundamental magnitude (0.191396 V pk here,
+      1.91396 V pk in the 40 mV half, ±20 %; these were 0.160251 and
+      1.60251 until 2026-09-21, when the decks were re-cut to a true RMS
+      drive per ADR-032 Amendment 1, and 0.226629 and 2.26629 until
+      R0 went to 196 ohm, ADR-034 Amendment 2026-11-30), so a half cannot pass while
+      running at the wrong input amplitude — the exact failure the
+      monolithic deck hid for its whole life (see below).
+
+      Why a relaxed gate: TI's OPA2210 macromodel (SBOMAT3 Final 1.2)
+      is NOT validated for THD — the model header (lines 67-93 of
+      OPA2210_pspice_ngspice.lib) lists every modeled property (Aol,
+      GBW, CMRR, PSRR, en, in, slew, etc.) and conspicuously omits
+      THD. Same pattern as the documented PSRR macromodel limitation
+      (TI E2E 480548). Empirical confirmation (2026-07-09,
+      corrected run at tran 100n/200m + linearize): sk_out THD is
+      2.633e-6 % at 4 mV and 2.203e-6 % at 40 mV — statistically the
+      same numerical floor, no amplitude dependence, telltale of the
+      FFT/interpolation floor rather than silicon distortion. (Those two
+      are the 2026-07-09 record at the old peak-amplitude drive; the
+      current pair at the corrected RMS amplitudes is 1.93644e-06 % and
+      1.85751e-06 %, same conclusion.) (The
+      earlier "identical 0.0011 % at 4 and 40 mV at tran=1u/100ms" claim
+      was invalidated: the deck's `alter v_cart sin ...` was invalid
+      ngspice syntax, so Pass 2 silently re-ran at 4 mV and was being
+      compared with a copy of itself — fixed in the deck + the runner
+      now surfaces the ngspice stderr Error, and since 2026-07-27
+      post_thd.py gates the fundamental magnitude directly.) The macromodel
+      cannot resolve below ~2.6e-6 %, so gating at the V5 silicon spec
+      (0.001 %) would be a false-fail.
+
+      Gates are set at 5× the observed numerical floor — they catch a
+      model regression (e.g. converging to a wildly different operating
+      point) without overreaching beyond what the macromodel can deliver.
+
+      ────── PART 2: analytical silicon claim (ADR-032) ──────
+      CORRECTED 2026-09-21 by ADR-032 Amendment 1. Fig 6-7 at our
+      operating level is NOISE, not distortion (sboa580 §3.4): its
+      G=+1 trace is a 1/Vout line implying a fixed 0.55 µV floor that
+      belongs to a 600 Ω unity-gain analyser jig and says nothing about
+      this circuit. It is not a distortion bound and is no longer used
+      as one.
+      Distortion anchor = the SBOS924H electrical-characteristics row:
+      THD+N 0.000025 % at G=+1, 1 kHz, 20 V_PP (7.071 V_RMS), 600 Ω.
+      Removing the 0.55 µV noise floor leaves 1.68 µV of harmonic
+      residual = 0.0000238 % (-132.5 dB) at a loop gain of 85.1 dB
+      (A_OL at 1 kHz = GBW/f = 18000).
+
+      V5 sk_out chain at 4 mV RMS cart input:
+        - V_OUT = 135 mV_RMS at 1 kHz (0.191396 V pk, this deck;
+          4 mV is the AT-VM95E RMS spec; chain +30.59 dB, post_gain.py)
+        - Stage 2 SK is a unity follower: same loop gain as the G=+1
+          jig, lighter load, so harmonic THD ≤ 0.0000238 %
+        - Stage 1 RIAA is NON-inverting series feedback (cartridge on
+          IN+, see the deck line and the board connections block), with
+          distortion gain 1 + Zf/Zg = 36.20 at 1 kHz (+31.18 dB,
+          v(riaa_raw)/v(cart) in preamplifier-riaa-response.cir at R0 196 ohm).
+          Per sboa580 §3, raising noise gain cuts the feedback available
+          for error correction by the same factor, so Stage 1 runs at
+          31.2 dB less loop gain than the jig: harmonic THD ≤ 0.00086 %
+        - Chain HARMONIC THD ≤ 0.001 % (-100 dB). The bound is set by
+          loop gain, not by level, so it does not fall with signal.
+        - Chain THD+N at the reference level is 0.0192 % unweighted and
+          is NOISE, gated separately by preamplifier-noise.cir
+          (25.9 µV unweighted / 18.9 µV(A) at sk_out, R0 196 ohm)
+        - Audibility (Self SSAD ch 2 / Geddes & Lee 2003 / Toole 2008):
+          trained listener ≥ 0.01 %; most listeners ≥ 0.05–0.1 %
+        - Margin ≥ 20 dB below audibility for trained listener,
+          ≥ 40 dB below most listeners
+
+      40 mV warp peak (V_OUT = 1.35 V_RMS): harmonic THD ≤ 0.001 %,
+      the same loop-gain-set bound; THD+N 0.0020 %, noise-dominated.
+
+      Stage 1 risk note: RIAA feedback impedance varies with frequency.
+      At 1 kHz the dominant Z_fb ≈ R2 = 5.36 kΩ — well above Fig 6-7's
+      600 Ω test → A_OL is HIGHER (132 dB at R_L=10 kΩ vs 120 dB at
+      600 Ω) → distortion is LOWER, not higher. Bound is conservative.
+      2026-09-21: true, and it still helps, but it answers the wrong
+      question. The dominant correction is loop gain, not load, and the
+      132 dB figure is a DC number that does not apply at 1 kHz where
+      A_OL is GBW/f whatever the load. Real loads, for the record:
+      sk_out drives 1057 Ω at 152 µA with Disc selected (not the deck's
+      100 kΩ R_load), riaa_raw drives 3301 Ω.
+
+      Full per-stage analysis + datasheet citations: ADR-032.
+    metrics:
+      - kind: thd-max
+        max_ratio: 0.00005
+        input_mv: 4
+        freq_hz: 1000
+        description: Macromodel regression detector ≤ 0.005% at 4 mV (silicon HARMONIC THD ≤ 0.001% per ADR-032 Amendment 1, loop-gain-scaled from the SBOS924H distortion anchor; THD+N at the reference level is 0.02%, noise-dominated)
+
+  - file: preamplifier-distortion-40mv.cir
+    description: V5 THD at 1 kHz, 40 mV warp-peak cartridge input — macromodel sanity + analytical silicon claim
+    category: V5_MUST
+    parallelGroup: thd-1k
+    notes: |
+      WARP-PEAK half of the pass-split pair. The full PART 1 / PART 2
+      framing, the macromodel-THD limitation, and the ADR-032 datasheet
+      scaling live on the `preamplifier-distortion-4mv.cir` entry above — read that
+      first; only what is specific to this amplitude is repeated here.
+
+      40 mV = the 10× worst-case warp peak, driving 1.60 V_RMS at
+      sk_out (corrected from 1.13 V_RMS, ADR-032 Amendment 1: the deck
+      now drives a true RMS amplitude). Its job is the amplitude-DEPENDENCE half of the argument:
+      if the macromodel modelled harmonic distortion, THD here would
+      rise well above the 4 mV reading. It does not: at the corrected
+      RMS amplitudes, 1.85751e-06 % here against 1.93644e-06 % at 4 mV,
+      the same numerical floor and if anything lower at the higher
+      level. (At the old peak-amplitude drive the pair read 2.25206e-06 %
+      and 3.04844e-06 %, the same conclusion 3.01 dB lower down.) That
+      is what licenses the ADR-032 analytical claim to carry the
+      silicon-level spec.
+
+      This deck declares the source at 4 mV RMS and raises it with
+      `alter @v_cart[sin] = [ 0 56.56854m 1000 ]` (40 mV RMS expressed
+      as the peak amplitude ngspice's SIN argument actually takes), so
+      post_thd.py hard-gates this deck's sk_out fundamental at
+      1.91396 V pk ±20 %. A regression to the nominal amplitude lands
+      90 % low and FAILs. Before 2026-09-21 the two decks used 4m and
+      40m, which ngspice reads as PEAK, so both under-drove the card by
+      3.01 dB (ADR-032 Amendment 1); the `alter` line itself is the one
+      whose earlier invalid form made the old monolithic deck's pass 2
+      silently re-run at the nominal amplitude.
+
+      Gate = 50× the observed floor (vs 5× at 4 mV): the wider band
+      accommodates any amplitude-dependent macromodel artifact at warp
+      peak without weakening the 4 mV gate, which is the one the V5 THD
+      spec is written at.
+    metrics:
+      - kind: thd-max
+        max_ratio: 0.0005
+        input_mv: 40
+        freq_hz: 1000
+        description: Macromodel regression detector ≤ 0.05% at 40 mV warp peak (silicon HARMONIC THD ≤ 0.001% per ADR-032 Amendment 1; the bound is loop-gain set and does not fall with level)
+
+  - file: preamplifier-phase-margin.cir
+    description: Cascade stability — exact PM via single-injection loop break + Python post-processor
+    category: V5_MUST
+    notes: |
+      Closes the V5 integration audit's phase-margin gap. ngspice writes complex
+      loop-gain T(jω) = -V(opamp_out)/V(fb_loop_in) per frequency to
+      /tmp/v5_phase_margin_endtoend.dat. scripts/post_phase_margin.py
+      reads the data, runs numpy.unwrap on arg(T), finds the unity-gain
+      crossover, and reports PM = 180° - |arg(T(j·fc))|. Result lands
+      in dist/v5_phase_margin_result.json.
+
+      First-pass run 2026-05-08: PM = 88.24° at fc = 15.28 MHz. Matches
+      OPA2210's textbook single-pole rolloff at 18 MHz GBW (PM = 90°
+      ideal); the 1.76° deviation is from the SK Q=1 + RIAA feedback
+      network adding minor phase shift. Acceptance: PM > 60° (ADI BLD
+      Ch13 §13.27 audio recommendation). Sergio Franco "Op-Amp Circuits"
+      §6.5 notes single-injection error < 0.1 dB when source/load
+      impedances at the break differ by >> 1 (here few-Ω vs kΩ).
+
+  - file: power-supply-regulator-ripple.cir
+    description: TPS7A4700 line-ripple transient response — LF macromodel sanity + analytical PSRR bound
+    category: V5_MUST
+    externalRunner:
+      reason: >-
+        Per-frequency template deck (@FREQ@/@TSTEP@), run at 100 Hz and 1 kHz
+        by simulation/spice/power-supply-regulator-ripple.sh and scripts/post_psrr_tran.py,
+        and not runnable raw here. check-spice-acceptance.ts skips it so the
+        stderr Error gate is not tripped by the template tokens. Part 1 (LF
+        macromodel sanity, 100 Hz 79.88 dB and 1 kHz 76.91 dB, both within
+        ±3 dB of the 78 dB datasheet point) is read from that runner's output;
+        Part 2 (the shipping claim) is the analytical PSRR bound in the notes
+        below (ADR-031).
+    notes: |
+      Closes the V5 integration audit's LDO PSRR gap. Two-part validation:
+      (1) simulation sanity check, (2) analytical PSRR bound.
+      Why split: TI's PSpice macromodel (Final 1.00, SBVM939) is
+      explicitly NOT validated for PSRR. Header line 41 reads:
+      "PSRR is modeled only till 1st pole and 1st Zero (Model limitation)".
+      Confirmed by TI on E2E forum thread 480548 (2015): "None of the
+      spice models available have been validated for simulation of PSRR.
+      They were not intended for this." The macromodel rolls off at
+      -20 dB/dec from 1 kHz with no representation of the real device's
+      loop-gain regenerative bump at ~10 kHz.
+
+      ────── PART 1: SIMULATION (LF model-validity sanity check) ──────
+
+      What the macromodel IS validated for (per its own header):
+        - Start-up behaviour (24V VIN ramp through soft-start)
+        - Line transient response (5V superimposed sinusoid)
+        - Load transient, current limit, ANY-OUT pin function
+
+      Method: Transient injection — ramp VIN 0→24V over 5ms, settle to
+      15V through 200ms, superimpose 5V·sin(2π·f·t), measure RMS of HT
+      from 200-400ms via scripts/post_psrr_tran.py (sum-of-squares AC
+      RMS, avoids catastrophic cancellation when AC≪DC).
+
+      Run 2026-05-08 (TI Final 1.00 macromodel, unmodified):
+        100 Hz: 79.88 dB  ✓ within model validity (≤1 kHz pole)
+          1 kHz: 76.91 dB  ✓ at model pole; matches datasheet electrical-
+                              char 78 dB ±2 dB at VIN=16V/IOUT=500mA/CNR=1µF
+        ≥10 kHz: NOT TRUSTWORTHY — macromodel underestimates real device
+                  by 25+ dB. Use the analytical bound (Part 2) instead.
+
+      Sim acceptance gate: 100 Hz and 1 kHz must each be within ±3 dB
+      of the datasheet electrical-characteristics 78 dB at 1 kHz.
+        100 Hz: 79.88 dB → +1.88 dB error → ✓ PASS
+          1 kHz: 76.91 dB → -1.09 dB error → ✓ PASS
+
+      Run via:
+        for f in 100 1000; do
+          if [ "$f" -le 1000 ]; then TSTEP=10u; else TSTEP=1u; fi
+          sed -e "s|@FREQ@|$f|g" -e "s|@TSTEP@|$TSTEP|g" power-supply-regulator-ripple.cir > /tmp/_p.cir
+          ngspice -b /tmp/_p.cir
+        done
+        uv run python scripts/post_psrr_tran.py 100 1000
+
+      ────── PART 2: ANALYTICAL PSRR BOUND (V5 operating point) ──────
+
+      Authoritative V5 LDO PSRR validation. Cites manufacturer's
+      silicon-measured curves directly (SBVS204F Figs 13-18) plus the
+      operating-point correction for V5's 9V dropout / 30 mA load vs
+      the datasheet test conditions. This is standard audio engineering
+      practice (Walt Jung "Regulators for High-Performance Audio"
+      Audio Electronics 1995-96; AudioXpress "Searching for a Unicorn"
+      Lowe 2019 confirms TPS7A4700 measured PSRR is "significantly
+      better than its datasheet" at low-load operating points; Self
+      EFV/SSAD do not use SPICE for LDO PSRR validation).
+
+      Anchors (read directly from SBVS204F PDF, p.7 + Figs 13-18):
+        - Spec table (p.7): 78 dB TYP at VIN=16V, VOUT=15V, IOUT=500mA,
+          CNR=1µF, COUT=50µF, f=1 kHz
+        - Fig 17 (CNR=1µF, IOUT=500mA, VOUT=15V family): 80/75/65/55 dB
+          at 100 Hz / 1 kHz / 10 kHz / 100 kHz
+        - Fig 13 (PSRR vs IOUT, CNR=1µF): IOUT=0mA gives +5 to +8 dB
+          across audio band vs IOUT=500mA
+        - Fig 14 (PSRR vs Dropout, CNR=1µF, COUT=50µF): VDO=1V gives
+          +5 dB vs VDO=200mV; curve nearly flat above ~1V dropout
+        - Rev G features bullet (datasheet header): "82 dB @ 100 Hz,
+          ≥55 dB from 10 Hz to 10 MHz" (guaranteed floor, not typical)
+
+      V5 operating point: VIN=24V, VOUT=15V, VDO=9V, IOUT≈30mA, CNR=1µF,
+      COUT=47µF. Both axes (high dropout, light load) are FAVOURABLE vs
+      the datasheet test conditions. Per ADI Analog Dialogue 48-12
+      and Rincon-Mora Georgia Tech TCAS-II 2021, high-dropout light-load
+      operation puts the PMOS pass element in deep saturation with
+      maximum gm and maximum loop gain — strictly improves PSRR.
+
+      V5 PSRR estimate (Fig 17 baseline + Fig 13/14 corrections):
+        100 Hz:  85-90 dB (Fig 17 80 dB + 5-8 dB light-load + 2-3 dB headroom)
+        1 kHz:   80-85 dB (Fig 17 75 dB + same corrections)
+        10 kHz:  68-75 dB (Fig 17 65 dB + 3-8 dB; bump shape uncertain)
+        100 kHz: 55-65 dB (Fig 17 55 dB + 0-5 dB; cap-dominated regime)
+
+      Analytical acceptance gate (CONSERVATIVE lower bound — no credit
+      taken for V5's favourable operating point; uses Fig 17 baseline
+      and Rev G floor):
+        100 Hz: ≥80 dB  (Rev G floor 82, light-load credit ignored)
+        1 kHz:  ≥75 dB  (Fig 17 baseline)
+        10 kHz: ≥65 dB  (Fig 17 baseline)
+        100 kHz: ≥55 dB (Rev G guaranteed floor)
+
+      Sufficient for V5? YES, by wide margin. Noise budget for +60 dB
+      MM phono: a 1 mV ripple on 15 V rail at 75 dB PSRR yields 0.18 µV
+      at HT; through OPA2210's own ~95 dB VS+ PSRR (datasheet Fig 19)
+      this becomes ~6 nV at preamp output. Cartridge AT-VM95E source
+      Johnson noise (485 Ω) is ~127 nV RMS over 20 kHz — PSU
+      contribution is 26 dB BELOW the cartridge thermal noise floor.
+
+      Reference comparators: Quad 33 original (zener+RC) ~35-45 dB;
+      Audio Note M3 ~40-60 dB; AudioResearch Ref Phono 3 ~60-80 dB.
+      TPS7A4700 at V5 conditions exceeds all by 5-30 dB.
+
+      No bench verification. The
+      analytical bound above + cascaded `power-supply-rectifier.cir` PSRR is the
+      authoritative answer. ADR-031 captures the worst-case derivation
+      end-to-end (LDO + decoupling + OPA2210 PSRR) so we know what we're
+      betting on at fab.
+
+      Sources of truth (in priority order):
+        1. TI's TPS7A4700 datasheet, SBVS204F
+           pp.7 (spec table), 9-10 (Figs 11-18 PSRR curves)
+        2. Walt Jung, "Regulators for High-Performance Audio Pt 4"
+           https://refsnregs.waltjung.org/Regs_for_High_Perf_Audio_4.pdf
+        3. AudioXpress, Lowe "Searching for a Unicorn Pt 1+2" (2019)
+        4. TI E2E thread 480548 (model not validated for PSRR)
+        5. ADI Analog Dialogue 48-12 + Rincon-Mora TCAS-II 2021
+           (LDO operating-point physics)
+
+  - file: preamplifier-dc-offset.cir
+    description: Worst-case DC offset (Vos=100µV, Ib=1.5nA) end-to-end
+    category: V5_MUST
+    metrics:
+      - kind: dc-offset
+        max_v: 0.05
+        node: riaa_raw
+        ref_node: VGND
+        description: "|riaa_raw - VGND| < 50 mV"
+      - kind: dc-offset
+        max_v: 0.1
+        node: sk_out
+        ref_node: VGND
+        description: "|sk_out - VGND| < 100 mV (worst case after subsonic SK Q=1)"
+
+  - file: preamplifier-vgnd-layout-comparison.cir
+    description: VGND topology A/B, routed-star against poured-plane, a comparison of the two and not a channel-separation gate (ADR-006 amendment)
+    category: V5_REF
+    notes: |
+      A/B comparator for the ADR-006 topology question. Models both
+      topologies with realistic trace + pour impedances driven by an
+      OPA2210 follower buffer (conservative R_o = 50 mΩ).
+
+      2026-07-10 update (V5.8-THT propagation): injection
+      corrected 3 µA → 25 µA — the original figure rested on a wrong
+      "R0·C0 leg is currentless" claim (only true for inverting stages;
+      the non-inverting Config-A leg carries ≈24 µA at 1 kHz). Re-run
+      result: worst-variant channel-sep impact −166.9 dB below signal
+      under the deck's own coupling model; Δ between variants unchanged
+      (~0.2 dB) — the TOPOLOGY conclusion stands (buffer Zo dominates,
+      either topology fine; V5 keeps routed-star per ADR-006).
+
+      CAVEAT (recorded in the deck header): the deck's
+      CMRR-based victim-coupling model is optimistic by ≈132 dB — the
+      victim's own R0·C0 leg re-amplifies VGND ripple at +32 dB (the
+      preamplifier-supply-rejection mechanism), not −100 dB CMRR. With BOTH errors
+      corrected under the conservative 50 mΩ Zo the answer is ≈ −67 dB
+      (would fail); with the measured macromodel follower Zcl (0.62 mΩ)
+      + realistic star metal it is ≈ −90 to −105 dB — spec met, but the
+      former "−185 dB / 95 dB margin" headline is unsupported as
+      written. Controlling variable = shared-segment impedance of the
+      actual board VGND star (an extraction of the board would re-close it). Do not
+      cite this deck's headline number as the channel-separation claim.
+
+      Category V5_REF since 2026-12-02: the coupling is a fixed -100 dB
+      CMRR figure, so the -90 dB threshold cannot fail under this deck's
+      model. The deck compares the two topologies and is not evidence for
+      channel separation.
+
+  - file: amplifier-supply-rejection.cir
+    description: Amplifier-board HT→output supply rejection (as-built C5=100µF VGND generator, unity buffer)
+    category: V5_MUST
+    notes: |
+      Added 2026-07-10. Closes the coverage gap the two preamp
+      PSRR decks leave: preamplifier-op-amp-supply-rejection (op-amp V+ path) and preamplifier-supply-rejection
+      (preamp VGND divider path) model the PREAMP only. The amplifier board
+      (M12017) regenerates its OWN VGND from HT with a 22k+22k divider + C5 (now
+      100 µF) + an OPA2210 follower, and its hum appears POST-volume-pot (does
+      NOT scale down with the volume control). No prior deck gated HT→amp_out.
+
+      Two things keep it small and this deck confirms them at the WORST pot
+      position (mid-rotation, source Z = R/4 = 12.5k, which maximizes VGND-ripple
+      coupling into AC_IN): amp ch A is a UNITY buffer (noise gain ×1, not the
+      preamp Stage-1's ×180), and the AC_IN R5 47k + C1 2.2µF form a further
+      divider. Gates consequence-scaled like preamplifier-supply-rejection (worst-case HT
+      100 Hz ripple ≈ 28 µV; amp-output-referred A-floor ≈ 90 µV) and KEPT at the
+      C5 = 1 µF derivation.
+
+      C5 ADJUDICATION (2026-07-10): C5 = 1 µF ALREADY passed at −30.7 / −36.5 /
+      −57.0 dB (50/100 Hz/1k; 28 µV gives 0.42 µV, ~47 dB below the floor, inaudible),
+      but C5 was upsized 1 µF → 100 µF (the Panasonic EEEFT1E101AP
+      aluminium, C178590, since 2026-07-11, first the T521D polymer; the same
+      part as the preamp C82) because it costs one part
+      and both (i) grows this margin to −70 / −77 / −81 dB AND (ii) softens the
+      turn-ON thump (power-supply-switch-on 2.33 → 1.36 V). As-built run: −70.5 /
+      −77.0 / −81.3 dB → PASS with ~40 dB of headroom. Deck reports the 1 µF
+      pre-upsize figures as an INFO run for the record.
+    metrics:
+      - kind: psrr-min
+        min_db: 12
+        freq_hz: 100
+        description: HT→amp_out ≤ −12 dB at 100 Hz (gate kept at the C5=1µF derivation; as-built C5=100µF measures −77 dB)
+      - kind: psrr-min
+        min_db: 20
+        freq_hz: 1000
+        description: HT→amp_out ≤ −20 dB at 1 kHz (mid-band housekeeping; as-built measures −81 dB)
+
+  - file: power-supply-switch-off.cir
+    description: Power-cycle DC-pop, FOSI-ALWAYS-ON daily case — V5 vs ORIGINAL (2.2µF as-built, dual excursion/ratio gate — PASS)
+    category: V5_MUST
+    notes: |
+      FINAL (2026-07-10) — the PRIMARY daily-use gate. The Fosi V3
+      stays ON at a fixed volume and the level is set from the Quad, so the
+      amp-board turn-off transient is POST-pot and the "Fosi-off during
+      transitions" procedure does not cover daily switching. Deck models the
+      RECONCILED Fosi front-end (two independent schematics + the V3-Mono
+      spec + measurement agree = input Z ≈ 25 kΩ, POT-POSITION-DEPENDENT 23.8/
+      17.3/7.1 kΩ at 50/75/100 % knob; 1k pad-free, 47k shunt, 50k log pot with
+      R8-10k wiper loading, 1.6 + 0.8 Hz internal HPFs = ASR-measured −0.068 dB
+      @20 Hz ≈ 2.5 Hz composite; TPA3255 ×11.9, ±3.5 V clip, no mute — the ~2 mVrms
+      measured own-pop confirms the event is 100 % SOURCE-side). Anchored to the
+      ORIGINAL Quad's own thump into the SAME Fosi (the accepted lived baseline).
+      NOTE two earlier absolute sets are VOID: the 50 kΩ model and the 2 kΩ
+      TNT-misread; a fixed ngspice node collision (nA_*/na_*) had
+      shorted the coupling cap in the first 25 kΩ run.
+
+      AS-BUILT: output coupling = 1× 2.2 µF ECWF2W225JA (adopted 2026-07-10;
+      was 2× 4.7 µF = 9.4 µF; same part as C1, no new BOM line).
+
+      RE-DERIVED GATE (the ≥1.2× loudness-parity bar is SUPERSEDED — the event is
+      a ~150–330 ms SUB-3 Hz pulse, i.e. mechanically significant EXCURSION, not
+      audible loudness; a loudness ratio is the wrong yardstick). DUAL gate at the
+      habitual 75 % knob:
+        (A) V5 turn-OFF excursion ≤ 5 mm  (Xmax boundary, ported 4.5" Diamond IV
+            worst case, T/S ~1 mm/V) — the physical bottoming / audible-
+            clunk threshold;
+        (B) ratio-to-original ≤ 2.2×  (documented ACCEPTED residual).
+      RESULT — PASS: 2.2 µF @75 % → turn-OFF 4.54 V ≈ 4.5 mm (≤5) AND 1.94× (≤2.2×);
+      turn-ON 0.04× (V5 win, LDO soft-start gutted by the Fosi HPF). @100 % knob
+      (worst, hiss-limited extreme) 8.2 mm / 1.95× — outside the habitual-knob gate.
+
+      ACCEPT RATIONALE for the ~1.9× residual: with matched 2.2 µF caps the
+      V5/original floor is set by V5's 15 V rail (VGND 7.5 V) vs the original's
+      11.4 V (5.7 V) — a physically IRREDUCIBLE energy floor short of a mute relay
+      (the 15 V is the LDO headroom point; can't drop it without losing rail).
+      Accepted 2026-07-10. Generic-≥10 kΩ interface (Quad spec "0.5 V/1k/10 kΩ
+      or over"): 2.2 µF → −0.53 dB @20 Hz = the ORIGINAL's own shipped 2.2 µF-into-
+      ≥10 kΩ behavior (−0.44 dB w/ its 1.2k src) — the multi-amp contract is met
+      BY CONSTRUCTION (parity with the original). 4.7/9.4 µF are flatter (−0.12/
+      −0.03 dB) but larger pop (7.0/9.5 V) — recorded alternatives, not adopted.
+
+      ESCALATION PATH: if the graduated FIRST-POWER-OFF bench observation (woofer
+      watch with the Fosi live — the one real pre-listen check available) shows
+      VISIBLE cone bottoming or an audible clunk contradicting the ~4.5 mm model,
+      escalate to a Self-style amp-board output MUTE RELAY (the only load- and
+      knob-agnostic full fix; SSAD Ch19). The Fosi-off first-power-on
+      sequence (the power-on procedure, §2 item 4 — corrected 2026-08-09: the withdrawn
+      0.94× recomputes to ~4.07× for the as-DESIGNED 9.4 µF pair; as-BUILT 2.2 µF
+      residual is 1.94×, both now explicit in-doc) remains a belt-and-braces protocol.
+      Gated by in-deck ** PASS / !! FAIL echo (V5_MUST + echo, phase-margin
+      pattern; no metric kind for a transient dual gate).
+
+      WARM RESTART (short mains interruption) is OUT OF SCOPE for this deck's
+      5 mm bar — it is a cold-start model. The 2026-07-26 restart probe reuses
+      THIS deck's V5 branch and reports 1.6–12 mm depending on assumptions;
+      recorded (not gated) with the ≥5 s off-wait mitigation in
+      power-supply-switch-on.cir's header and acceptance notes.
+
+  - file: power-supply-switch-on.cir
+    description: Power-cycle DC-pop, FIRST-POWER-ON DC-coupled bound (companion to power-supply-switch-off)
+    category: V5_MUST
+    notes: |
+      Added 2026-07-10. COMPANION to power-supply-switch-off.cir
+      (the primary always-on daily gate). This deck is the DC-coupled-Fosi UPPER
+      bound + the first-power-on case: it gates TURN-ON against the ~1.8 V
+      original-parity figure and reports the DC-coupled turn-OFF for the Fosi-off
+      first-power-on protocol. Transient rail-up/down (HT PWL 0→15 V over the
+      1.39 s LDO soft-start; hold; 15→0 collapse over 100 ms) through both VGND
+      generators
+      (preamp C82 100 µF, amp C5 now 100 µF) and every coupling cap (preamp
+      C12 47 µF, amp C1 4.7 µF in, C2‖C3 9.4 µF out) into a DC-coupled Fosi V3
+      input. Op-amps = ideal RAIL-CLAMPED buffers (the pop is a large-signal
+      supply/charge event, not op-amp precision; a 4 s macromodel cascade would
+      not converge — see deck header).
+
+      GATE SCOPE (self-documenting): only TURN-ON is gated, ≤ 1.8 V
+      (original-parity). As-built (C5 = 100 µF) run: turn-ON +1.36 V → PASS (was
+      +2.33 V at the pre-upsize C5 = 1 µF; the amp-C5 upsize is what buys it).
+
+      TURN-OFF (−5.56 V as-built, info only) is closed by PROCEDURE, not by the
+      board, so it is NOT gated: (a) it is an UPPER bound — DC-coupled Fosi (a
+      real class-D input cap high-passes the <2 Hz thump) + op-amp output driven
+      to 0 (real outputs go high-Z near Vsupply=0); (b) it reaches the speaker
+      ONLY if the Fosi is live while the Quad rails collapse, which
+      the power-on procedure (§2) forbids — Fosi powered OFF during
+      Quad on/off transitions (ON: Quad first, wait ≥5 s, Fosi last; OFF: Fosi
+      first). Fosi off ⇒ class-D output disabled ⇒ no speaker exposure. The deck
+      echoes turn-OFF as REPORTED-INFO and the 10k-Fosi + 1µF-C5 variants for the
+      record. Gated by in-deck ** PASS / !! FAIL echo (no metric kind exists for
+      transient excursion; V5_MUST + echo is the phase-margin pattern).
+
+      SCOPE LIMIT RECORDED 2026-07-26 — COLD START ONLY; WARM RESTART UNMODELLED.
+      Both power-cycle decks start from a fully-discharged supply (HT PWL 0→15 V
+      over the 1.39 s soft-start). A SHORT MAINS INTERRUPTION (~0.3–1 s off:
+      brown-out, switch bounce, plug re-seat) is a different event — C_NR (10 µF)
+      may still hold charge so the rail re-rises faster than soft-start, while the
+      VGND caps (τ 1.1 s) are still part-charged. 2026-07-26 probe (power-supply-switch-off.cir's
+      V5 branch, restart PWL, same ~1 mm/V transfer):
+      12.1 mm at 0.3 s off with a 1 s C_NR τ + 50 ms re-rise, down through
+      8.8 / 5.9 / 4.7 / 1.3 mm as off-time or re-rise time grows, and 1.63 mm once
+      C_NR is fully discharged (= the modelled cold case). The 1.6–12 mm span is
+      ASSUMPTION-BOUND — SBVS204F is silent on the NR discharge path at shutdown —
+      so this is a RECORD, not a gate: gating an assumption-bound number would be
+      theatre and no measurement can close it.
+      CLOSURE IS PROCEDURAL: ≥5 s off-wait before re-applying mains
+      (the power-on procedure) puts every time constant at ~4.5–5 τ,
+      i.e. the cold-start case at 1.63 mm — inside the 5 mm bar
+      power-supply-switch-off gates. Full table in this deck's header.
+
+  - file: power-supply-pop-breakdown.cir
+    description: Power-cycle pop DECOMPOSITION — does the +32 dB gain amplify it? (answer NO)
+    category: V5_MUST
+    notes: |
+      Added 2026-07-10, to answer whether the boards amplify the pop.
+      Decomposes the Fosi-input transient per edge into (a) amp-board
+      output-cap yank (post-pot, passive, unity), (b) preamp sk_out settle through
+      the Quad pot (at vol-max and −20 dB), (c) the +32 dB RIAA gain stage. Models
+      the RIAA Stage-1 with a high-gain VCVS + its REAL feedback (rail-clamped) so
+      the actual power-on gain to the reference ramp is MEASURED, not assumed.
+      Fosi input 1 µF/50 kΩ (measured).
+
+      RESULT (turn-OFF, vol-max, Fosi input): (a) amp-cap yank 1.38 V DOMINANT;
+      (b) preamp-through-pot 1.32 V @ vol-max, ~0 @ −20 dB (pre-pot, Quad volume
+      attenuates it); (c) gain does NOT amplify — riaa_raw (the +32 dB Stage-1
+      output) is RAIL-BOUNDED to ~7.5 V = the VGND reference, NOT ×32 (= 240 V,
+      which the 15 V supply cannot make). During power-cycling the cartridge is
+      silent, so the +32 dB acts on no differential signal; every stage tracks
+      VGND at unity and the amp is a unity buffer. The pop is the passive
+      VGND-reference collapse propagating through the coupling caps. Informational
+      (in-deck ** PASS); the gated turn-off finding is in power-supply-switch-off.cir.
+
+  - file: preamplifier-transformer-hum.cir
+    description: 50 Hz mains-transformer magnetic hum → phono input loop, speaker-referred vs ISO 226
+    category: V5_MUST
+    notes: |
+      Added 2026-07-10, from the hum budget (§2, §3.2).
+      Re-parameterized from the old 2.2 MHz buck-inductor K-coupling study (an
+      ULTRASONIC path, covered by a conducted-emission deck + killed by SW1) to the
+      audibility-relevant 50 Hz case: magnetic pickup from the relocated Talema
+      70013K toroid (EI→toroid on a flat-mount board, ADR-033 — the only hum
+      mechanism whose transmit-end geometry CHANGED) into the preamp phono input
+      loop, RIAA-bass-boosted (+17.0 dB @ 50 Hz measured) through the V5.8-THT
+      chain to sk_out.
+
+      EMF = 2π·f·B·A in series with the cartridge coil; B = 0.5 µT central /
+      2 µT worst @ 10 cm, 1/r³ near-field scaling over r = 3/5/10 cm; A = 2 cm²
+      central / 10 cm² worst. hum-to-signal ratio at sk_out is chain-gain-
+      invariant, so hum SPL = 86 dB (5 cm/s = 4 mV/1 kHz reference @ 2.5 m) +
+      20·log10(V_hum(50 Hz)/V_sig(1 kHz)). ISO 226:2003 threshold @ 50 Hz =
+      44 dB SPL. GATE (hum budget row 2): CENTRAL @ nominal 10 cm clears 44 dB by
+      ≥ 20 dB.
+
+      First run 2026-07-10: central V_hum 8.93 µV, SPL +0.93 dB (10 cm) →
+      margin 43.1 dB → PASS. Distance/worst sweep (info): central 5 cm +19.0 /
+      3 cm +32.3 dB; worst 10 cm +26.9 / 5 cm +45.0 / 3 cm +58.3 dB. INSTALL
+      GUIDANCE: the install rule is toroid ≥ 8 cm
+      from the preamp card (no closer than the original EI), orientation fixed
+      favourable by the flat mount. This deck confirms that clears with wide
+      margin (central > 43 dB at 10 cm; even 5 cm holds ~25 dB) while a too-close
+      ~3 cm worst-orientation mount would hit +58 dB SPL (audible) — which is why
+      the ≥ 8 cm distance rule is the real protection. Deck value ~1.9 dB below the
+      hum budget's +2.7 dB hand chain (its 95 mV signal anchor carries the −1.9 dB chassis
+      loss the sk_out hum does not; this deck's gain-consistent ratio is cleaner)
+      — flagged, not tuned; both clear the gate by > 40 dB.
+
+  # ─── V5 MUST — as-built PSU rail (ADR-033) ───────────────────────────────
+  - file: power-supply-regulator-headroom.cir
+    description: As-built PSU LDO-input headroom — 70013K + Schottky bridge + snubbers, worst-case load × −6% mains
+    category: V5_MUST
+    notes: |
+      ADDED 2026-07-26 by the final pre-production review, which found the suite
+      had NO gated assertion on the AS-BUILT supply. The only PSU entry was
+      power-supply-rectifier.cir — a PRE-ADR-033 V3 topology whose HT2 assertion measures
+      an ideal `V_LDO ht2 0 DC 15` source (a tautology; see that entry's notes).
+      The real as-built coverage lived in two ungated decks: this one and
+      power-supply-transformer-sizing.cir (the 8-scenario study that closed ADR-033).
+
+      WHY THIS DECK AND NOT power-supply-transformer-sizing.cir: this one is the as-built
+      TOPOLOGY — Schottky bridge with the board's per-diode 150 Ω + 100 nF
+      snubbers (R1–R4 / C1–C4), 70013K paralleled secondaries (21.4 Vrms OC,
+      29.9 Ω Thevenin), C_RES 1000 µF + 30 mΩ ESR. power-supply-transformer-sizing.cir
+      still carries the DF06S silicon bridge and sweeps 8 sizing scenarios
+      (incl. the rejected 70003K and the mechanically-infeasible split); it stays
+      the ADR-033 decision record, not the shipping gate. Runtime 0.4 s.
+
+      GATE DERIVATION (from ADR-033, not fitted to the run): headroom =
+      Vmin(C_RES) − 15.1 V ≥ 1.0 V. The 15.1 V floor is the TPS7A4700 at 15 V
+      out plus ~100 mV dropout at this load; the ≥1 V adder is ADR-033's /
+      power-supply-transformer-sizing.cir's stated allowance for winding-R ±15 %,
+      C_RES −20 % and diode-VF spread. ADR-033's accepted row for this same
+      corner is +1.61 V with the OLD DF06S bridge.
+
+      Measured 2 December 2026, at the 96.7 mA load: the valley is 18.52 V, a
+      headroom of +3.42 V (2.42 V over the gate). The compound tolerance corner
+      below (winding-R +15 % and C_RES −20 % together) gives 17.54 V, a headroom
+      of +2.44 V, still 1.44 V over, so the ≥1 V component-spread allowance is
+      measured here rather than asserted. Secondary loading, 155 mA RMS or
+      72.4 % of the 214 mA paralleled rating (ADR-033's ≤78 % criterion), is
+      echoed as INFO, not gated.
+
+      SCOPE LIMITS (deliberate, both recorded elsewhere):
+        - The diode model is a fitted SS24-class Schottky, not the as-built
+          PMEG6030EVP-QX. QUANTIFIED 2026-08-03 by a companion deck with
+          datasheet-calibrated models, not published: at the deck's
+          measured 0.32 A conduction peak the SS24 fit is 265 mV vs the
+          PMEG6030EVP/-Q 310 mV typ / 351 mV max, costing 92–166 mV on the
+          compound-corner valley (the earlier "≤ ~0.1 V" estimate was optimistic).
+          Corner headroom stays +1.729 V with the datasheet-MAX EVP-QX model and
+          +1.682 V with the PMEG6030EP,115 fallback — both PASS the ≥1.0 V gate,
+          so the gate deck is NOT re-modelled. Documented in the deck header.
+        - BRIDGE SECOND SOURCE (2026-08-03): PMEG6030EVPX (C489223) → PMEG6030EVP-QX
+          (C7261816). Nexperia's PMEG6030EVP and PMEG6030EVP-Q data sheets (both
+          rev 20 Feb 2023) carry IDENTICAL Table 1 / Table 7 VF rows, the same
+          Fig. 4 artwork and the same marking code DB — the -Q is an AEC-Q101
+          qualification variant of the SAME die, not a VF bin. The LCSC attribute
+          delta (0.42 vs 0.475 V "Vf@3A") is TYP-vs-MAX data-entry noise off one
+          table. No modelled parameter changes; deck unchanged by design.
+        - The +10 % mains × worst-load VA corner (≈100.6 % of the 70013K's
+          3.2 VA rating) is a TRANSFORMER-VA question, not an LDO-headroom one;
+          it is ADR-033's 2026-07-18 observation and remains OPEN. Not gated
+          here — do not read this PASS as clearing it.
+    corners:
+      - name: wind+15pct-cres-20pct
+        # The compound worst case the ≥1 V allowance exists to cover: Talema
+        # winding resistance +15 % (29.9 → 34.4 Ω) AND the Panasonic EEUFR1V102
+        # reservoir at its −20 % point (1000 → 800 µF), simultaneously.
+        substitutions:
+          - match: "RWVAL=29.9"
+            replace: "RWVAL=34.4"
+          - match: "CRES htraw cesr 1000u"
+            replace: "CRES htraw cesr 800u"
+        expect: pass
+    metrics:
+      - kind: psu-headroom
+        min_v: 1.0
+        node: htraw
+        floor_v: 15.1
+        measure: { var: headroom, compare: ge, limit: 1.0, unit: V }
+        description: LDO-input valley ≥ 1.0 V above the 15.1 V dropout floor at worst-case sustained load (96.7 mA, rising to 147 mA in transmit bursts) × −6 % mains
+
+  # ─── V5 NOISE — end-to-end EIN / SNR ─────────────────────────────────────
+  - file: preamplifier-noise.cir
+    description: End-to-end noise — A-weighted SNR at sk_out vs AT-VM95E 4 mV/1 kHz
+    category: V5_NOISE
+    notes: |
+      .noise V_CART→v(sk_out); `option sparse` in-deck (KLU cannot run .noise).
+      scripts/post_noise.py integrates the output spectrum (IEC 61672 A-weight)
+      from /tmp/v5_noise.dat and references the chain gain from /tmp/v5_noise_ac.dat.
+      First run 2026-07-09 (V5.5 values): 77.1 dB(A) ref 4 mV
+      (79.1 dB(A) ref 5 mV; Self SSAD good-MM band 76-83 dB(A)). Analytical
+      RSS 4.76 nV/rtHz vs sim 4.70 at 1 kHz (−1.3 %). The inoise@1kHz
+      tripwire catches macromodel noise regressions (e.g. an unpatched
+      R_NOISELESS lib would inflate it immediately).
+      2026-07-10: deck re-valued to V5.8-THT (ADR-034) and re-run — SNR
+      77.2 dB(A) ref 4 mV, onoise 22.20 µV(A), inoise@1k 4.69 nV/√Hz. The
+      larger SK +input bias resistor (RC 61.9k vs old 34k) enters at unity
+      gain against the ×40 RIAA-amplified floor: no measurable cost.
+      2026-11-30: R0 196 ohm and C_IN 470 nF (ADR-034 Amendment 2026-11-30):
+      SNR 77.1 dB(A) ref 4 mV (unweighted 74.4), onoise 18.86 µV(A) /
+      25.92 µV unweighted, inoise@1k 4.76 nV/√Hz.
+    metrics:
+      - kind: snr-min
+        min_db_a: 75
+        ref_mv: 4
+        freq_hz: 1000
+        description: A-weighted SNR ≥ 75 dB(A) ref 4 mV/1 kHz (2 dB below first run); inoise(1 kHz) ≤ 6 nV/√Hz tripwire in post_noise.py
+
+  # ─── V5 MUST — interchannel balance ─────────────────────────────────────
+  - file: preamplifier-channel-balance.cir
+    description: Interchannel gain balance — FULL-CHAIN tolerance + TCR envelope, 20 Hz–20 kHz
+    category: V5_MUST
+    notes: |
+      Balance is a linear-network sensitivity property; scripts/post_balance.py
+      computes it analytically. REWRITTEN 2026-08-09 (gate scope and TCR, from
+      the 2026-08-07 review — supersedes the three-frequency Stage-1-only 0.35/0.20
+      gate): model = the whole per-channel chain (Stage-1 RIAA + HF shelf + 3rd-
+      order SK by exact nodal solve + amp output coupler into the Fosi ~25 k),
+      14 tolerance-bearing parts, per-resistor interchannel TCR terms (class
+      tempco × ΔT 20 °C). GATE (100 Hz–20 kHz): worst-case corner-sum ≤ 0.50 dB
+      (= the listening criterion) AND MC P95 of band-worst ≤ 0.35 dB. 20–100 Hz
+      reported UNGATED with recorded rationale (tolerance-corner pathology two
+      decades below balance audibility; system is pot-tracking-limited there).
+      HARDWARE CLOSURE 2026-08-09 (two stages): R1/R2 → YAGEO
+      RT0805 thin film ±0.1 % ±25 ppm (C865603 / C706247, PN-only on the 0805
+      lands; corner 0.514 → 0.464), then the 0805 BUNDLE: R0 → C706217
+      RT0805BRD07165RL (0402→0805 land change, R4/R54 re-placed to ∓14.457/2.197)
+      + C1-trim C5/C55 → C1517809 Murata 0805 (bus-column aligned, jogs deleted;
+      C82 moved 0.25 west for its courtyard). FINAL: Stage-1 all one RT0805 thin
+      series — corner 0.247 dB PASS (2×), MC P95 0.122, P(breach anywhere) 0.00 %.
+      R0 stock fallback: C861151 RT0603. New preamp+panel artifacts ⇒ JLCDFM r7.
+      R0 196 Ω since the 2026-10-30 fit (C865243 RT0805BRD07196RL, same series
+      and grade; ADR-034 Amendment 2026-11-30): corner 0.247 dB, P95 0.122 dB.
+      The .cir stays the SPICE anchor: ideal-op-amp AC solve of NOMINAL Stage-1,
+      cross-checked within 0.05 dB (xcheck 0.000). SCOPE exclusions unchanged and
+      documented in post_balance.py: chassis pot gang tracking (Quad 1967 spec
+      ±1 dB), C0 (sub-100 Hz low-Z), preamp C12 (corner 0.068 Hz). NOMINAL dict
+      + deck move together (values per ADR-034).
+    metrics:
+      - kind: channel-balance
+        worst_case_db: 0.50
+        p95_db: 0.35
+        band_hz: [100, 20000]
+        description: Full-chain interchannel mismatch — corner-sum ≤ 0.50 dB AND MC P95 ≤ 0.35 dB over 100 Hz–20 kHz (14 parts incl. per-R TCR; R1/R2 thin film since 2026-08-09); sub-100 Hz reported ungated
+
+  # ─── V5 reference (V5.6 retained for comparison) ─────────────────────────
+  - file: tape-adapter-streamer-response.cir
+    description: Tape-adapter / streamer end-to-end (DAC → CH1_OUT)
+    category: V5_REF
+    metrics:
+      - kind: freq-response-flatness
+        max_db: 0.1
+        band_hz: [50, 20000]
+        description: ±0.1 dB 50 Hz–20 kHz (passive coupling)
+
+  - file: power-supply-rectifier.cir
+    description: PSU rectifier + ideal-LDO DC sanity (V3-era topology; PSRR NOT computed here)
+    category: V5_REF
+    notes: |
+      V3-era topology, retained for the V5 PSU which uses the same LDO. Gates
+      the deck's own ** PASS echo only (HT_RAW > 18 V rectifier sanity + HT2 =
+      15 ± 0.1 V regulator sanity).
+
+      ⚠ THE HT2 LINE IS A MODELLING PLACEHOLDER, NOT A RESULT (labelled
+      2026-07-26). `V_LDO ht2 0 DC 15` is an IDEAL 15 V source, so "HT2 =
+      15 ± 0.1 V" asserts that ngspice can solve an ideal source — it is
+      TRUE BY CONSTRUCTION and carries no claim about the as-built regulator.
+      Read this entry's PASS as "the deck still runs", nothing more; it is
+      NON-LOAD-BEARING for fab readiness and its PASS should not be counted as
+      PSU coverage in the tally. The HT_RAW > 18 V half is a real (if weak)
+      rectifier-sanity check, but of the V3 topology, not the shipped one.
+      SUPERSEDED FOR COVERAGE PURPOSES by power-supply-regulator-headroom.cir (V5_MUST),
+      which gates the as-built 70013K + Schottky-bridge supply's LDO-input
+      headroom at the worst-case load × −6 % mains corner. Kept here as the
+      V3 regression baseline only — do NOT remodel it to as-built (that
+      coverage now exists; see the deck header's DIVERGENCE block).
+
+      PHANTOM METRIC REMOVED 2026-07-18: this entry previously declared a
+      psrr-min ≈78 dB @ 1 kHz metric that the deck NEVER computes — its V_LDO is
+      an ideal source decoupled from ldo_in (no current path), so ripple
+      attenuation / PSRR cannot be extracted here (see the deck header's
+      "DIVERGENCE FROM AS-BUILT" block, documented by fix-docs the same day).
+      PSU PSRR lives in power-supply-regulator-ripple.cir Part 2 (datasheet analytical bound)
+      + ADR-031 (cascaded analytical envelope). Removing it keeps every declared
+      metric backed by a computed value.
+    metrics: []
+
+  - file: preamplifier-input-filter-comparison.cir
+    description: RC roofing filter A/B sweep — ADR-027 reversal evidence
+    category: V5_REF
+    notes: |
+      Test ran 2026-05-08 with five paths (A=1n, B=no-filter, C=220p, D=100p,
+      E=47p) into AT-VM95E cartridge model. NO cap value satisfies audio band
+      + RFI criteria — cartridge inductance dominates and any shunt cap is
+      destructive. Path B (no filter) shows 114 dB natural rejection at
+      1.6 MHz. Result drove the 2026-05-08 ADR-027 reversal: no roofing
+      filter on phono input. Retained as regression test in case ADR-027 is
+      ever revisited.

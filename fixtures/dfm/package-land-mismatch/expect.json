@@ -1,0 +1,18 @@
+{
+  "class": "package-land-mismatch",
+  "consumer": "checkPackageVsLand",
+  "pending": false,
+  "board": "preamplifier",
+  "packages": {
+    "C25768": "0402",
+    "C31850": "0603"
+  },
+  "description": "Package-vs-land. Preamp R12/R62 were declared footprint=\"0603\" but sourced as C25768 = 0402WGF2202TCE, a 0402 chip: ~0.075 mm of termination-over-pad per end, i.e. tombstone / open / JLC engineering hold. Every gate was green \u2014 a human caught it. DEFECT reproduces it verbatim: R12 on a measured 2.45 x 0.95 mm copper bbox (the tscircuit generic 0603 land) carrying jlcpcb C25768, whose catalogue package is 0402 \u2014 the two independent truths disagree, must hard-fail rule `package-mismatch`. CLEAN is the shipped 2026-07-18 fix: the identical land carrying C31850 = 0603WAF2202T5E, catalogue package 0603 \u2014 must be silent. The rule compares OUR copper geometry against JLC's catalogue string; it never infers one from the other, and it uses no IoU threshold, so it is immune to the bounding-box IoU metric's weak spot (an 0805-land/0603-part pair scores ~0.58-0.73 and can sit inside the reviewed band).",
+  "defect": {
+    "minHard": 1,
+    "rule": "package-mismatch"
+  },
+  "clean": {
+    "maxHard": 0
+  }
+}

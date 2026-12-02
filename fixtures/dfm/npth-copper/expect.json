@@ -1,0 +1,14 @@
+{
+  "class": "npth-copper",
+  "consumer": "checkCopper",
+  "pending": false,
+  "includeOpen": false,
+  "description": "NPTH barrel → any copper, any layer (check:copper npth-to-copper phase). The gap between `npth-to-edge` (hole → board OUTLINE) and `mains-npth-clearance` (mains conductors only): nothing measured the general case, so the fleet shipped an 8.7 µm shortfall that was first seen on 2026-08-05 by a JLC documentation harvest and an independent KiCad DRC run, not by a gate. DEFECT: reproduces the shipped power-supply geometry exactly — the Ø4.3 mm T1 toroid bolt hole (the fleet's worst case) inside a GND plane whose circular void is an INSCRIBED 32-gon at radius hole+0.200, which is how @tscircuit/copper-pour-solver renders every circular void (circleToPolygon numSegments = 32, hard-coded, no prop). The chord midpoint sits r·(1−cos(π/32)) inside the true circle, so a DESIGNED 0.200 mm clearance measures 2.35·cos(π/32)−2.15 = 0.18868 mm — below JLC's published 0.20 mm NPTH-to-copper floor, and matching the shipped bytes to 4 dp. Must hard-fail. CLEAN: the identical hole and plane with the void radius opened to 2.47 mm, so the chord midpoint clears 0.3081 mm — above the 0.30 mm soft tier as well, hence fully silent. The pour sits 1.0 mm inside a 20×20 mm outline so no copper-to-edge or pour-neck finding can contaminate the clean half. Fleet hits are real and waived by the 32-gon-sagitta records in waivers.yaml; the sagitta fix at source is still open.",
+  "defect": {
+    "minHard": 1,
+    "rule": "npth-to-copper"
+  },
+  "clean": {
+    "maxHard": 0
+  }
+}

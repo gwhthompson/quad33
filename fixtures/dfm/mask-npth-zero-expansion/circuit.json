@@ -1,0 +1,4 @@
+[
+  { "type": "pcb_board", "num_layers": 4 },
+  { "type": "pcb_hole", "hole_shape": "circle", "hole_diameter": 3.2, "x": -42, "y": -32 }
+]

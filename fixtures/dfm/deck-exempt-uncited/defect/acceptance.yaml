@@ -1,0 +1,6 @@
+# Fixture acceptance manifest.
+version: 1
+tests:
+  - file: mini.cir
+    description: fixture deck
+    category: V5_MUST

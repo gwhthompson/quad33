@@ -1,0 +1,9 @@
+{
+  "class": "zero-annular",
+  "consumer": "viaAnnular",
+  "pending": false,
+  "board": "zeroannular",
+  "description": "VIA annular grading against JLC's via capability row (split from the PTH row 2026-08-09). Defect twin: a via whose pad equals its drill (0 ring) plus a Ø0.44/Ø0.2 via (ring 0.120) just under the Ø0.45 no-surcharge project floor — both HARD. Clean twin: Ø0.6/Ø0.2 (0.200) and Ø0.5/Ø0.2 (0.150, the preferred boundary) emit nothing, and Ø0.45/Ø0.2 (0.125, exactly the project floor) emits one SOFT row and is never hard. Consumer: check-fabdfm viaAnnular().",
+  "defect": { "minHard": 2 },
+  "clean": { "maxFindings": 1, "maxHard": 0 }
+}

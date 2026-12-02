@@ -1,0 +1,5 @@
+[
+  { "type": "pcb_via", "pcb_via_id": "VOK", "x": 0, "y": 0, "outer_diameter": 0.6, "hole_diameter": 0.2 },
+  { "type": "pcb_via", "pcb_via_id": "VBOUND150", "x": 2, "y": 0, "outer_diameter": 0.5, "hole_diameter": 0.2 },
+  { "type": "pcb_via", "pcb_via_id": "VFLOOR45", "x": 4, "y": 0, "outer_diameter": 0.45, "hole_diameter": 0.2 }
+]

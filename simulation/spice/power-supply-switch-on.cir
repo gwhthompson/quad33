@@ -1,0 +1,139 @@
+* Power supply M12032, preamplifier and amplifier card at switch-on and switch-off: HT rises from
+* 0 to 15 V over the regulator's 1.39 s soft-start, holds, then falls over 100 ms, and both
+* cards' VGND generators and coupling capacitors follow it to the power amplifier's input. The
+* op-amps are ideal buffers clamped to their rail, because the event is set by the supply ramp,
+* the time constants and the rail clamp. The coupling capacitors are the larger values of an
+* earlier amplifier card (4.7 uF in, 9.4 uF out), which makes the result an upper bound for the
+* fitted 2.2 uF parts. The peak at the power amplifier's input at switch-on must be at most 1.8 V,
+* about what the original unit gave (1.36 V on the last run). The switch-off peak is printed,
+* not gated; power-supply-switch-off.cir is the switch-off case.
+* The supply is assumed fully discharged. A restart within a few seconds is not modelled.
+*
+* Run: bun run check:spice-acceptance --only power-supply-switch-on.cir
+*      or, from simulation/spice, ngspice -b power-supply-switch-on.cir
+
+* ===================== NETLIST =====================
+V_HT ht 0 PWL(0 0  1.39 15  3.0 15  3.1 0  4.0 0)
+
+* --- preamp VGND generator (C82 = 100 uF EEEFT1E101AP aluminium, RESTORED
+*     2026-07-18 from the 47 uF EEEFT1C470AR consolidation — the 47 uF
+*     failed preamplifier-supply-rejection's tolerance corner; tau back to 1.1 s. Larger
+*     C82 nudges the gated turn-ON 1.30 -> 1.36 V, still <=1.8 V) ---
+R80 ht dmp 22k
+R81 dmp 0 22k
+C82 dmp 0 100u
+B_vgp vgnd_pre 0 V = max(0, min(v(dmp), v(ht)))
+
+* --- amp VGND generator (C5 = 100 uF as-built; EEEFT1E101AP alu since
+*     2026-07-11, was T521D polymer — dielectric swap only. MUST STAY 100 uF:
+*     the 2026-07-11 47 uF consolidation attempt FAILED this deck's turn-ON
+*     gate (1.87 V vs <=1.8 V; C5 tau is the dominant thump-softening element,
+*     isolation runs: C5=100/C82=47 -> 1.30 V PASS, C5=47 -> FAIL either way).
+*     Original 2026-07-10 upsize was from 1 uF. ---
+R6 ht dma 22k
+R7 dma 0 22k
+C5 dma 0 100u
+B_vga vgnd_amp 0 V = max(0, min(v(dma), v(ht)))
+
+* --- preamp signal output = VGND_pre (rail-clamped op-amp out) ---
+B_sk sk_out 0 V = max(0, min(v(vgnd_pre), v(ht)))
+C12 sk_out out_cap 47u
+R12 out_cap vgnd_pre 22k
+R11 out_cap j1 100
+
+* --- chassis: disc + wiring, vol pot at MAX (bottom 50k to gnd) ---
+R_disc j1 npot 200
+R_pot  npot 0 50k
+
+* --- amp input coupling + bias to amp VGND ---
+C1 npot ac_in 4.7u
+R5 ac_in vgnd_amp 47k
+
+* --- amp unity buffer (rail-clamped) + output coupling ---
+B_amp amp_buf 0 V = max(0, min(v(ac_in), v(ht)))
+R4 amp_buf out_post 47
+C2 out_post fosi47 4.7u
+C3 out_post fosi47 4.7u
+* Fosi V3 input, worst-case 47k DC-coupled
+R_F47 fosi47 0 47k
+
+.control
+set klu
+option chgtol=1e-16
+option trtol=1.0
+option rshunt=1e12
+option reltol=1e-3
+
+tran 0.5m 4
+
+echo ""
+echo "=== Turn-ON window (0 - 2.9 s): Fosi input excursion ==="
+meas tran von_max MAX v(fosi47) from=0    to=2.9
+meas tran von_min MIN v(fosi47) from=0    to=2.9
+echo "=== Turn-OFF window (2.95 - 4 s): Fosi input excursion ==="
+meas tran voff_max MAX v(fosi47) from=2.95 to=4
+meas tran voff_min MIN v(fosi47) from=2.95 to=4
+
+echo ""
+echo "  turn-ON  fosi_in max=$&von_max V  min=$&von_min V"
+echo "  turn-OFF fosi_in max=$&voff_max V min=$&voff_min V"
+
+* peak magnitude per event (avoid maximum(); explicit compare)
+let paon = abs(von_max)
+if abs(von_min) gt paon
+  let paon = abs(von_min)
+end
+let paoff = abs(voff_max)
+if abs(voff_min) gt paoff
+  let paoff = abs(voff_min)
+end
+let spk_on = paon * 8
+let spk_off = paoff * 8
+echo "  peak |fosi_in|: turn-ON $&paon V (GATED), turn-OFF $&paoff V (reported-info)"
+echo "  speaker-referred (x8): turn-ON $&spk_on V, turn-OFF $&spk_off V"
+
+* GATE (re-scoped 2026-07-10): only TURN-ON is
+* gated, at parity with the original ~1.8 V power-amp-input transient. With the
+* as-built C5 = 100 uF the amp VGND ramps gently (expect ~1.36 V PASS).
+let ok_on  = (von_max le 1.8) & (von_min ge -1.8)
+if ok_on eq 1
+  echo "** PASS: turn-ON fosi_in |peak| = $&paon V (<=1.8 V parity, C5=100uF)"
+else
+  echo "!! FAIL: turn-ON fosi_in |peak| = $&paon V (need <=1.8 V)"
+end
+* TURN-OFF is REPORTED-INFO (procedural closure, NOT gated): the -5-to-7 V
+* figure is an UPPER bound (DC-coupled-Fosi + driven-to-0 output). It reaches the
+* speaker only if the Fosi is live while the Quad's rails collapse — which the
+* mandated sequence forbids: the power-on procedure (§2) requires
+* the Fosi powered OFF during Quad on/off transitions (ON: Quad first, wait >=5 s,
+* Fosi last; OFF: Fosi first). With the Fosi off its class-D output is disabled,
+* so the speaker sees nothing during rail collapse. Hence turn-OFF is closed by
+* procedure, not by the board, and is not a gate.
+echo "  turn-OFF $&paoff V: REPORTED-INFO, covered by the power-on procedure"
+echo "  (Fosi OFF during Quad transitions => class-D output disabled => no speaker exposure)"
+
+* --- INFO 1: other Fosi input-Z bound (R_in = 10k, as-built C5 = 100 uF) ---
+alter r_f47 10k
+tran 0.5m 4
+meas tran z10_von_min  MIN v(fosi47) from=0    to=2.9
+meas tran z10_von_max  MAX v(fosi47) from=0    to=2.9
+meas tran z10_voff_min MIN v(fosi47) from=2.95 to=4
+meas tran z10_voff_max MAX v(fosi47) from=2.95 to=4
+echo ""
+echo "  INFO Fosi R_in=10k (C5=100uF): turn-ON [$&z10_von_min, $&z10_von_max] V  turn-OFF [$&z10_voff_min, $&z10_voff_max] V"
+
+* --- INFO 2: the pre-upsize amp C5 = 1 uF, for the record (R_in back to 47k) ---
+* Confirms the upsize's turn-ON win: C5=1uF gave turn-ON +2.33 V (would fail the
+* re-scoped gate); C5=100uF (primary above) brings it to ~1.36 V. Turn-OFF is
+* rail-clamp-dominated so C5 barely moves it (both procedural-closed).
+alter r_f47 47k
+alter c5 1u
+tran 0.5m 4
+meas tran c5b_von_min  MIN v(fosi47) from=0    to=2.9
+meas tran c5b_von_max  MAX v(fosi47) from=0    to=2.9
+meas tran c5b_voff_min MIN v(fosi47) from=2.95 to=4
+meas tran c5b_voff_max MAX v(fosi47) from=2.95 to=4
+echo "  INFO C5=1uF pre-upsize (R_in=47k): turn-ON [$&c5b_von_min, $&c5b_von_max] V  turn-OFF [$&c5b_voff_min, $&c5b_voff_max] V"
+
+.endc
+.end

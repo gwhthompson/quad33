@@ -1,0 +1,4 @@
+[
+  { "type": "pcb_via", "pcb_via_id": "VZA", "x": 0, "y": 0, "outer_diameter": 0.3, "hole_diameter": 0.3 },
+  { "type": "pcb_via", "pcb_via_id": "VSUB45", "x": 2, "y": 0, "outer_diameter": 0.44, "hole_diameter": 0.2 }
+]

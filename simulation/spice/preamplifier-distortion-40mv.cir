@@ -1,0 +1,123 @@
+* Preamplifier M12019, one channel with TI's OPA2210 model, driven at 1 kHz with 40 mV RMS, ten
+* times the cartridge's output, for a warped record's peaks. The netlist declares the 4 mV RMS
+* source of preamplifier-distortion-4mv.cir and the alter below raises it to a 56.56854 mV peak.
+* scripts/post_thd.py reads the .fourier output: THD at sk_out must be at most 0.05 % (1.6e-6 %
+* on the last run), and the fundamental must be within 20 % of 1.91396 V peak. TI's model does
+* not model distortion, so the limit catches a change in the deck or the model, not the part's
+* distortion.
+*
+* Run: bun run check:spice-acceptance --only preamplifier-distortion-40mv.cir
+*      or, from simulation/spice, ngspice -b preamplifier-distortion-40mv.cir
+
+.include models/OPA2210_pspice_ngspice.lib
+
+V_HT   ht   0  DC 15
+V_VGND vgnd 0  DC 7.5
+C_byp_ht  ht 0 100n
+C_bulk_ht ht 0 47u
+
+* === CARTRIDGE (AT-VM95E) ===
+* Use sin source for transient. AC value irrelevant.
+V_CART cart_src 0 sin(0 5.656854m 1000)  AC 0
+R_CART cart_src cart_coil 485
+L_CART cart_coil cart_sig 550m
+
+R_DRAIN cart_sig 0 150k
+R_IN    cart_sig 0 68k
+C_CABLE cart_sig 0 150p
+
+C_IN cart_sig cart 470n
+R_bias cart vgnd 1MEG
+
+* === STAGE 1: V5.8-THT RIAA (ADR-034; no R_DC — DC closes via R1+R2) ===
+X_OPA1 cart inv1 ht 0 riaa_raw OPAx210
+R1_fb riaa_raw mid 64.9k
+C1_fb riaa_raw mid 49.2n
+R2_fb mid inv1 5.36k
+C2_fb mid inv1 14.0n
+R0_fb inv1 r0c0 196
+C0_fb r0c0 vgnd 470u
+
+R3_hf riaa_raw riaa_out 768
+C3_hf riaa_out 0 1.8n
+
+* === STAGE 2: single-stage 3rd-order SK HP (Self EFV Fig 12.10 class) ===
+C4_sk riaa_out n4 470n
+RA_sk n4 vgnd 16.5k
+C_SK1 n4 sk_a 470n
+RB_sk sk_a sk_out 7.5k
+C_SK2 sk_a sk_b 470n
+RC_sk sk_b vgnd 61.9k
+X_OPA2 sk_b sk_out ht 0 sk_out OPAx210
+
+R_load sk_out vgnd 100k
+
+.control
+set klu
+option chgtol=1e-16
+option trtol=1.0
+option rshunt=1e12
+
+* Storage fix (2026-07-26 review): save ONLY the two measured vectors, and use
+* tran's tstart so just the final fourier period is stored. The solver
+* trajectory is computed identically from t=0 (tstart gates storage, not
+* solving — ngspice manual, .tran); fourier's window <tstop-1ms, tstop> and
+* linearize's grid (199m = exact multiple of tstep -> same absolute grid
+* points) are unchanged. What this removes: ~2M points x all ~200 vectors of
+* plot storage per pass (GB-scale allocation that dominated the old 21-40 min
+* wall time; the deck's own header estimated ~10 min of pure solve).
+save v(sk_out) v(riaa_out)
+
+op
+echo "=== DC OP (transient init) ==="
+print v(sk_out)
+
+* Method (identical in both split decks):
+*   tran 100n 200m 199m — solves the full 200 ms trajectory from t=0; tstart
+*                     gates STORAGE only, so just the final fourier period is
+*                     kept (ngspice manual, .tran)
+*   linearize       — uniform grid (removes interpolation noise; per
+*                     ngspice manual §13.5, "linearize" is the preferred
+*                     pre-step before fourier/fft for accuracy)
+*   fourier 1000 ... — extracts harmonics on a 200-point degree-1
+*                     interpolation grid over the analysis window
+*
+* Why 100 ns step: macromodel internal poles (compensation cap C1 ≈ 2.28 nF
+* × node R) are sub-µs; 1 µs sampled at 1 µs = aliasing risk. 100 ns
+* satisfies Nyquist for any internal node up to ~5 MHz.
+*
+* Why 200 ms: ngspice `fourier` analyzes only the LAST ONE period of the
+* record (No. Periods: 1; manual §13.5.35 interval ⟨TSTOP−period, TSTOP⟩),
+* NOT a multi-cycle averaged window — so the long record buys transient
+* SETTLING before that final-cycle window, not FFT noise-floor averaging.
+* (A multi-cycle Hann-windowed floor would be an `fft` property, not
+* `fourier`.)
+
+echo "=== Pass 2: 40 mV cart input (warp peak), tran 100n 200m ==="
+* ngspice 46 rejects the bare `alter v_cart sin 0 40m 1000` form ("Only a
+* single param - value pair supported") and prints it to STDERR, which the
+* runner used to discard — so for the deck's entire life Pass 2 silently
+* re-ran at 4 mV (bit-identical Fourier data). The bracketed function-param
+* form below is the documented syntax (manual §17.5.3). (Found 2026-07-09.)
+alter @v_cart[sin] = [ 0 56.56854m 1000 ]
+tran 100n 200m 199m
+linearize v(sk_out) v(riaa_out)
+fourier 1000 v(sk_out) v(riaa_out)
+
+* === Acceptance gate ===
+* scripts/post_thd.py parses this deck's `Fourier analysis for v(...)` blocks
+* (stdout captured by check-spice-acceptance.ts) and gates the sk_out THD
+* against the acceptance.yaml thd-max threshold for THIS amplitude. It also
+* ground-truth-checks the fundamental magnitude, so a source-amplitude bug
+* cannot pass as the wrong pass. riaa_out is reported informationally.
+*
+* Macromodel limitation: TI's OPA2210 model (SBOMAT3 Final 1.2) is NOT
+* validated for THD per its own header (lines 67-93 of the .lib —
+* every modeled property is listed; THD is conspicuously absent). Same
+* pattern as documented PSRR limitation (TI E2E 480548). Macromodel
+* readings are a regression-detector only; the silicon-level claim is
+* anchored in ADR-031 + datasheet SBOS924H Fig 17/18 + amplitude scaling.
+echo "** PASS: ran linearize+fourier 1k at 40 mV warp peak (gate via scripts/post_thd.py)"
+
+.endc
+.end

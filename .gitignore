@@ -1,0 +1,77 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# resources/build/ is hand-written documentation, not build output
+!resources/build/
+
+# Virtual environments
+.venv
+
+# macOS
+.DS_Store
+
+# Simulation results
+simulation/results/
+
+# SPICE run logs and binary waveform outputs
+simulation/spice/_run_logs/
+simulation/**/*.raw
+simulation/**/*.op.raw
+simulation/spice/*.log
+
+# Claude Code local state
+.claude/settings.local.json
+.claude/agent-memory/
+.claude/scheduled_tasks.lock
+
+# Tool runtime output
+node_modules/
+.playwright-mcp/
+
+# Ad-hoc screenshots at the repository root
+/pcb-*.png
+
+# Experimental scripts, not tracked
+scripts/experimental/
+
+# KiCad local and backup files
+*.kicad_prl
+*.kicad_pcb.bak
+*.kicad_pcb.kicad10_backup
+.history/
+*-backups/
+
+# tscircuit build cache
+.tscircuit/
+.tscircuit-debug/
+
+# JLC parts cache, built by tools/board-query/jlc/refresh.ts
+tools/board-query/cache/
+
+# Local upstream source checkouts
+scripts/forks/
+resources/reference/spice-tools/ngspice-source/
+/scripts/tscircuit-source/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Audio
+*.flac
+
+# Third-party references that may not be redistributed
+resources/originals/reference/measurement/
+resources/reference/measurement/
+
+# Measurement recordings: only their WavPack (.wv) copies are tracked
+resources/build/measurements/**/*.wav
+
+# Extra boards for the local board viewer
+scripts/board-viewer/extra-boards.local.json

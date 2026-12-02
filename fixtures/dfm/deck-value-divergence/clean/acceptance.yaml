@@ -1,0 +1,7 @@
+# Fixture acceptance manifest — the gate enumerates decks from here, never hardcoded.
+version: 1
+tests:
+  - file: mini.cir
+    description: fixture deck
+    category: V5_MUST
+

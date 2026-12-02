@@ -1,0 +1,6 @@
+* fixture deck — CLEAN variant
+R_FB   riaa_raw mid 64.9k
+C_CPL  out_post amp_out 2.2u
+C_SK   riaa_out n4 470n
+R_LOAD out 0 100k
+.end

@@ -1,0 +1,29 @@
+# Machine-checkable layout requirements for the TLV1822, from its datasheet.
+# Loaded by scripts/check-layout.ts via scripts/schemas/layout-requirement.ts
+# Hand-written; not auto-generated.
+
+# The datasheet asks for the bypass "as close to the supply pin as possible" and gives no
+# figure; the 1.5 mm limit is the project's general rule for every supply pin, from the
+# grounding and EMI handbook. The card runs single supply, so V- is ground and only V+ is
+# decoupled.
+mpn: TLV1822DGKR
+lcsc: C22450636
+applies_to_boards:
+  - amplifier
+source_doc: "TI SNOSDC8E, September 2022, revised July 2025"
+
+constraints:
+  - kind: decoupling-distance
+    id: TLV1822-AMP-U51-VPOS-BYPASS
+    severity: must-do
+    cap_pattern: "^C54$"
+    ic_component: U51
+    ic_pin: V_POS
+    max_mm: 1.5
+    citation:
+      datasheet_section: "§8.4.1"
+      datasheet_page: 27
+      quote: "The bypass capacitor must be as close to the supply pin as possible and connected to a solid ground plane, and preferably directly between the VCC and GND pins."
+      handbook_section: "§5 Decoupling, canonical pattern"
+      handbook_quote: "One 100 nF MLCC per supply pin (V+ AND V−), within ~1.5 mm of pin."
+    description: "C54, the mute detector's 100 nF bypass, within 1.5 mm of U51 pin 8 (V+), pad edge to pad edge."

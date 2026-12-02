@@ -1,0 +1,16 @@
+{
+  "class": "gerber-pad-no-copper",
+  "consumer": "checkGerberErc",
+  "board": "gerber-erc-pad-dropped",
+  "pending": false,
+  "gerberPrefix": "fx",
+  "variants": "clean/ and defect/ hold a full 4-layer copper set + PTH drill; circuit.json is shared and IDENTICAL for both, so the only difference is gerber bytes.",
+  "description": "A pad the emitter dropped entirely: the netlist declares TP1.pin1 (a VCC test pad at (-3,3)) but the shipped gerbers carry no copper at that location at all \u2014 there is nothing for the part to solder to, and no gate that reads circuit-json can see it. DEFECT removes both TP1.pin1's D03 flash and its stub trace, which is what 'dropped during emission' actually looks like; removing only the flash would leave the stroke's end cap covering the pad centre, and the gate would then be RIGHT to stay silent because copper is still present. The surviving VCC pads (R1.pin1, C1.pin1) remain connected, so the defect arm yields exactly one finding of rule pad-no-copper and no spurious open. CLEAN has both constructs present.",
+  "defect": {
+    "minHard": 1,
+    "rule": "pad-no-copper"
+  },
+  "clean": {
+    "maxHard": 0
+  }
+}

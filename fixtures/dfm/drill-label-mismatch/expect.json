@@ -1,0 +1,16 @@
+{
+  "class": "drill-label-mismatch",
+  "consumer": "checkDrillLabels",
+  "pending": false,
+  "gerberPrefix": "fx",
+  "description": "A drill tool's TA.AperFunction does not match what circuit-json says the holes of that diameter are. This SHIPPED on all six artifacts: circuit-json-to-gerber derived the attribute from is_plated alone and hardcoded ComponentDrill, so all 379 fleet vias were labelled component lead holes (since fixed at the emitter). DEFECT: T11 Ø0.2 mm labelled ComponentDrill when the only Ø0.2 mm holes are vias -> drill-label-mismatch; AND Ø0.6 mm carried by both a pcb_plated_hole and a pcb_trace route-synthesized via but emitted as ONE ComponentDrill tool -> drill-label-unsplit. CLEAN: three tools, Ø0.6 split into ComponentDrill + ViaDrill and Ø0.2 as ViaDrill -> silent. The Ø0.6 arm is what pins the route-via fold-in: drop it and the clean arm's ViaDrill tool becomes an unverifiable mismatch AND the defect arm's unsplit finding disappears, so the fixture fails in both directions.",
+  "defect": {
+    "rule": "drill-label-mismatch",
+    "minHard": 1,
+    "alsoRule": "drill-label-unsplit",
+    "minAlsoHard": 1
+  },
+  "clean": {
+    "maxHard": 0
+  }
+}

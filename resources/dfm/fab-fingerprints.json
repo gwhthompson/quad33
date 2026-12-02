@@ -1,0 +1,524 @@
+{
+  "as-ordered-2026-08-25": {
+    "amplifier.zip": {
+      "sha256": "90f5030c934a323a3dab5609c9e8bcc50205b000cc9e43edf57fa57f65bec5d2",
+      "bytes": 69976,
+      "content": "f45d75963033194a38513e995a4ec3ba56fc024c4b1803233e19399b3b0360d3",
+      "members": {
+        "amplifier-B_Cu.gbr": "1695b0feed2433a4afb602e16d8371de04f913dd1c6566a6e4e555fc0df8bfdb",
+        "amplifier-B_Mask.gbr": "b580dda1e312c7be02c0b10589a84ae147c9d856cc6ce4d43a8588ed4d55ff5c",
+        "amplifier-B_Paste.gbr": "33b40c3abb11b0774c10147238cecf347b3c9fbfdf39e550ccac056b163128b3",
+        "amplifier-B_SilkScreen.gbr": "9c269f95671123bdd94d2206b687f4e47291e5bfbca937e3013dd96f430068d9",
+        "amplifier-Edge_Cuts.gbr": "66a1700f7572faed986422d26d112b061b2dd948b397f101cc5c27640eae5ab3",
+        "amplifier-FAB-NOTES.txt": "152a9f72cd705bf3b573ab7867f4fb84d6647d4d6e1be9fcc169a7b8e09c843a",
+        "amplifier-F_Cu.gbr": "7969e043619039b02b623c9ae60d672ade185258a5c7f555ce2b95bd230d761e",
+        "amplifier-F_Mask.gbr": "8ef1986d1e713717d28ad693b42e430c122cb267946802f61701c7297b3aad72",
+        "amplifier-F_Paste.gbr": "b1d9877d71b65095d56a37668290bf5f2412547152a3c2fa4e8c39d1ab0da829",
+        "amplifier-F_SilkScreen.gbr": "691ec178de8cbbb60ee941e2943c394ff6bb1194d2225b19b5bb123c228b2fd0",
+        "amplifier-In1_Cu.gbr": "424c60eb2a4c646b549a0e503b304ded28c698128a47c339283f14b65a0a41cb",
+        "amplifier-In2_Cu.gbr": "12d6621a3527fb3ce73016ef3aa452e1f934e765614d0c5036f6b35adec2341e",
+        "amplifier-drill-L1-L4.drl": "26c197f7ce64404ca5d075ee529b40f8d18591f4226dbfa820c3ff44b06426c9"
+      }
+    },
+    "disc-adapter.zip": {
+      "sha256": "c4b1f511fca6f858bfff0da12c511f66e0162574c4eff948058ce63aee954ecc",
+      "bytes": 65814,
+      "content": "81a67e123922fe353d77c59605727877cddbcb213e20d76ec5e4feaf372554c0",
+      "members": {
+        "disc-adapter-B_Cu.gbr": "e14cd50a6f8e0ff700075493d8434b23aac385e932b3b1f9a1fa36198780d7cb",
+        "disc-adapter-B_Mask.gbr": "dc8b404fecb16c31524ec854a4460dce4cce5e4b35896022f3f85d29f35deb40",
+        "disc-adapter-B_Paste.gbr": "a360a438b1c1ceb1f2e40e6d096011b2b5f0397a1b8c51bdee235fda2ab4fc3c",
+        "disc-adapter-B_SilkScreen.gbr": "55fc506212efd0ec01520b2befff1c6c4ae1e18ee876d638d3ea028c8d392bd9",
+        "disc-adapter-Edge_Cuts.gbr": "ceb2818ee88636e225acb7af3240314df1f07d2b661ba45e8de4ac14664ff3e4",
+        "disc-adapter-FAB-NOTES.txt": "3bd991dfd6768aa1e234d0a661bdabf42c30bf5b66eca24e252ad747dbd9f0c2",
+        "disc-adapter-F_Cu.gbr": "e6e3c57947e6eefb9f74d1e2ce9181bfc1f6e7bf399e8a7a020fcbb8ee1a8d5c",
+        "disc-adapter-F_Mask.gbr": "c498d667d15ab96a9c62a89953b865989fba15b1da31066f64abd2a240a29ecd",
+        "disc-adapter-F_Paste.gbr": "1792e1d7f667d7d25dc97cdb5e55ae4dc2aa46c315bc665c9bbb6d01b4d4df30",
+        "disc-adapter-F_SilkScreen.gbr": "f5ea10cf289a2ba07a736850df9fac4384bd7b0b0bb8d1d8cc47dabf944e0900",
+        "disc-adapter-In1_Cu.gbr": "e5523c6d00eaa761318875dab5132de78a037d517a9d018123137dd82b2fabcc",
+        "disc-adapter-In2_Cu.gbr": "4157c4c269cd30fea4066e16f4e768d9f0a34b6d7e92a422d21f50032f8a3619",
+        "disc-adapter-drill-L1-L4.drl": "23d46e2184ec2e0bee49b2fe71fb6babcac80eef1617c0a1b5202aded4fdda98"
+      }
+    },
+    "panel.zip": {
+      "sha256": "83d15d725961196a8d7d898b02ec1d15af585b32f383c99286bad5176d4c20f6",
+      "bytes": 539715,
+      "content": "79b79789e03f2d6b4e6dd2a1e711be00e0f6dfaacab47172b598e2bea923baec",
+      "members": {
+        "panel-B_Cu.gbr": "2736a138aa2cd512217b8395a41df512d94971c53dd776dff07d3e442eeb179d",
+        "panel-B_Mask.gbr": "19534dd9dd2f369069ec8ff0eaefbb759bef1519931d3f3764a3ac93e01f1178",
+        "panel-B_Paste.gbr": "e3dd914dcda1b4b3225b0468d60a13319031e682abfdd919e981a216bf666c02",
+        "panel-B_SilkScreen.gbr": "80db5ef85ee8c912eff9e5b6dd60255de5489263158231ad2d9ce6e90aa97619",
+        "panel-Edge_Cuts.gbr": "34710c8f81be6fb86a33bf4694a1b74c847fd9851a1299159be8a5cd39432d14",
+        "panel-FAB-NOTES.txt": "388739d3d9be0100c02c91d47a7f56e152c0e9ba8048c7823ef1a34f35d1342c",
+        "panel-F_Cu.gbr": "3954eb86bb56afdb3981e64585d6dc864dd8e1f111af7601df709793b2a78a44",
+        "panel-F_Mask.gbr": "624ad09fed2f65b1812059129450531254c3a8c03cfb323df046a22d72ac09ec",
+        "panel-F_Paste.gbr": "6dd8321c03037fcba18cbf6ad8a9688e68666ef86eb68d8e1cf2f51fc4e47ae0",
+        "panel-F_SilkScreen.gbr": "e238bdac83957aafde06d4f44ff41bdeebd68a2e48e2f324596643e74b1010dc",
+        "panel-In1_Cu.gbr": "1e445e069defbf81ed1913f060e623782d117678a4b8316ce9812851315eb062",
+        "panel-In2_Cu.gbr": "e27925087c26701c8493ba9f1f6cf963e7defe54a88b092beafc303cc459c0ab",
+        "panel-drill-L1-L4.drl": "4587fd04d593d8343362b8d7989be69351654c27b0f50a33f0dcf4bfd0bb817a",
+        "panel-drill_npth.drl": "1649dce03c77a658d3718cb4f460fa4b13c7f84e44519ec92492c74b91a67b3d"
+      }
+    },
+    "power-supply.zip": {
+      "sha256": "551e0e5787cb463356c0c6f1c55ef914d0b02ba16d70db99cff28393efa53cba",
+      "bytes": 101931,
+      "content": "e99741d80372abb172ffefbfcdff1215cc95901443f052e3e4d3aa34b9868c0c",
+      "members": {
+        "power-supply-B_Cu.gbr": "4bfa9a948c27491c179267af84651c53814ea7d0943982defb1fe82b75ac6d8a",
+        "power-supply-B_Mask.gbr": "9ca79befec06bc692c474aef3176229111af11f5f3823a684bf44119458fca83",
+        "power-supply-B_Paste.gbr": "6e61ee8d57e83a8db4bf6db12574db5570edd5639552168868af77fe20822b7f",
+        "power-supply-B_SilkScreen.gbr": "6a560ed049cdfae8a2f58dfce42e6bcac884e6dee5cee9b611451c9f0f39fd7a",
+        "power-supply-Edge_Cuts.gbr": "f625e9665ea9bc9c2600b9fbf1caad6c1ce17f8139c896d4f081281a1c24bdca",
+        "power-supply-FAB-NOTES.txt": "960f0a84a933bdfa3063363772717a3af586194ce7e9075aa74d2b78dd988bb3",
+        "power-supply-F_Cu.gbr": "44b0145bbf5c22d6632469ff625b92093ce10b0a92962ef2d7246de97151ee88",
+        "power-supply-F_Mask.gbr": "c45da48a7b0d3328acd6fad716af9bc8d60cc6748ee9ecd9710c3a4379abb926",
+        "power-supply-F_Paste.gbr": "9e9d4896feb5f6b82e9def526bcb711536480851cdd3fe8406b60be7f87e5b59",
+        "power-supply-F_SilkScreen.gbr": "6264ce892c25494c44e803e2e00ac5ea06c934bced107d5f93b7b03a94e156fe",
+        "power-supply-In1_Cu.gbr": "1e2813fba87005be5be52ba0fb5fb610724699a4aecf6003d6489a1419e83ba9",
+        "power-supply-In2_Cu.gbr": "6747a11597f4aeef5141d10e03fd6f37ced6962ee8f372cbd778d6de410b2c8f",
+        "power-supply-drill-L1-L4.drl": "12415da902a4e265d18399d4af4eb8dc589d0a17f50cdae3f6fad2ed24e875d0",
+        "power-supply-drill_npth.drl": "e166d2b77c8928327ef071d328ea5e247950f2a4358c81518594eb0ce0a38bd5"
+      }
+    },
+    "preamplifier.zip": {
+      "sha256": "0205687dd1f943a842d01ec3bbdb58c831d5619a544ef3073e4b0d1904ad50a1",
+      "bytes": 145531,
+      "content": "19eabe853ba1db2c46d2dc0c131939ead6b3d20469ed678cd77863d8389fd1ec",
+      "members": {
+        "preamplifier-B_Cu.gbr": "1564713462f874589ae5a5cdbfb4c39bccaf42e8c70f0a7f4832c5f662b72882",
+        "preamplifier-B_Mask.gbr": "7bfc6471369b37d070020215147b8514f67453e2d1fbbd0bdaf6957e00e92d23",
+        "preamplifier-B_Paste.gbr": "ec0ad49d77d154814ec0417129f2bc8d8c7d25dfa31878f322f74b0a829e0d6f",
+        "preamplifier-B_SilkScreen.gbr": "392c30965063fe74f89e7552ac44523b37b8b3dd9fea476d14a4bd26d3b4ef11",
+        "preamplifier-Edge_Cuts.gbr": "353d5315b996ec47f4e241f570829376c841edeab5fdf9367bd9c5dea31883a9",
+        "preamplifier-FAB-NOTES.txt": "37393e62a28d287c75562b369dadface9420cc664f6cab3f6fadc0264cb0b21e",
+        "preamplifier-F_Cu.gbr": "ca3ecf12e5e99372e45487d471707a2ca409226c70a15d3d90194947aac161c4",
+        "preamplifier-F_Mask.gbr": "c178605131c3fe21389382656b45ca1f837645a702eae93b586dc302f5827586",
+        "preamplifier-F_Paste.gbr": "16006bcb7bed8c709309012650d1edd4e266c71d397531b67294962a5790665c",
+        "preamplifier-F_SilkScreen.gbr": "0fcf5b2268617d3806c83f222b3d6c0dfea974681404cadea57b9147b4dfa6f1",
+        "preamplifier-In1_Cu.gbr": "82d95fb6561aa37d6b0bd2824aa68f6f43b86401d285bbfd00d5d3eefc746780",
+        "preamplifier-In2_Cu.gbr": "07de9754b629d17abfa14268881f0f5eb74fb982794e54d803e3ccdddb3dac8e",
+        "preamplifier-drill-L1-L4.drl": "fec5d592307240175cbb370e1b893547bea7e08ce2b6d4062d87ae6d8d3aac18"
+      }
+    },
+    "tape-adapter.zip": {
+      "sha256": "74f9bb0fe05f5bb0e95b4bb6aa0f4b58db1fa02ab12b2cebb19178398551e81b",
+      "bytes": 148487,
+      "content": "7be7b76ce7bfa78eaaf52038dc6fb97d997ea39af02e2828c88375d0195b6570",
+      "members": {
+        "tape-adapter-B_Cu.gbr": "6016517205924b5394fe8ba27b537a70947262be0b8464042fdbb0b0fdfd59b5",
+        "tape-adapter-B_Mask.gbr": "9b5beca65be6b3a0fd313b183684c6cebf28bb33d312a08afa85c716dfa79053",
+        "tape-adapter-B_Paste.gbr": "1209a34c8cac671b7cde626b82142db52c055593a6b1dea24e9457ed3e9151df",
+        "tape-adapter-B_SilkScreen.gbr": "db1fad6f2d513a802d068273ffb04e83fb268d5397bad62f2be481a033be0cfc",
+        "tape-adapter-Edge_Cuts.gbr": "7c01b1b010e2902fed00f42ba9dfd664e6b79a64be4a55d58359a8df4d3a7fba",
+        "tape-adapter-FAB-NOTES.txt": "ea7c1fffa197d67ffdad2910ee0203a547b3e868638058a2700da05d918cd3f3",
+        "tape-adapter-F_Cu.gbr": "0dd93a904423aeaba20e46dbd67d4be551cb127035e24470137fd6a35e383d1b",
+        "tape-adapter-F_Mask.gbr": "d40e6ca1f5f59bb3ba1bc9de5b1b92a41c7f3636b1b6621978ebaa418014dd7d",
+        "tape-adapter-F_Paste.gbr": "2e24990afaf09bd097ecc1ea384ac6c6c359e3d9e6578b71a408e3cb6de5a693",
+        "tape-adapter-F_SilkScreen.gbr": "4690346ddfb3a5639a6765281d4c2325680b572ac65bce7aca2c1feaf83143a5",
+        "tape-adapter-In1_Cu.gbr": "8488da33de7cf93187b62f212f109a407e5d6a6e1ae26f25ad7bffca33452604",
+        "tape-adapter-In2_Cu.gbr": "4f2f68f5f7744dab3266187915f114e85262c313982fa2da7a5a72f7bda5792f",
+        "tape-adapter-drill-L1-L4.drl": "50876fc18ff88e7d4ed00bce6019c3e0f9d7ffdca7c9a45aedc7e5b5a5ec9eff",
+        "tape-adapter-drill_npth.drl": "b63184ea39d76d357e37ae14e69d1b545720f5e774e09b3bce33cc0980f1d39c"
+      }
+    }
+  },
+  "as-ordered-2026-10-08-amplifier": {
+    "amplifier.zip": {
+      "sha256": "53f7c11924170fe419a35bc9b94196a9163bd3718f4330ed4577493236ff0941",
+      "bytes": 124656,
+      "content": "647ea4d9ddf37183ecfbe79db4723f2e4574f8e5bfe32481dc466bbc6089b884",
+      "members": {
+        "amplifier-B_Cu.gbr": "b1bb8795348b4747859340eb17fdd4e73b21f57ed4d6ddc2683c1360b778b6f0",
+        "amplifier-B_Mask.gbr": "86620875279bee41190ccbf936827fe3a6a6bb9e06e5e6d20d3c1c7329e06182",
+        "amplifier-B_Paste.gbr": "4f4b06dc756dd0422e1028f5ab7d34f55989c57bab1daf2d5f77a866e1d3f24d",
+        "amplifier-B_SilkScreen.gbr": "c185fdcd53f77f5a1f84a0665249a65ba733eb198c5a163e2e7ffb29b4c6b9cb",
+        "amplifier-Edge_Cuts.gbr": "66a1700f7572faed986422d26d112b061b2dd948b397f101cc5c27640eae5ab3",
+        "amplifier-FAB-NOTES.txt": "d92962f6fc365029625e56a2db8f4d219daf20b66ea62b707e241db03ee9cbb2",
+        "amplifier-F_Cu.gbr": "bee555e42f7a345bb41f27a3dae228e4f5e77fa077031e362c9e745532ed7719",
+        "amplifier-F_Mask.gbr": "203b9d1717b54afe5d67843a8faa720d2478be42a67b7f5365fb898fcd956d72",
+        "amplifier-F_Paste.gbr": "f77ea775fbe92f3eeb8cf69d04b586eb6e079beba8f9682bba6f0b334448724d",
+        "amplifier-F_SilkScreen.gbr": "ce3cfbab6b29cf6f076e8185ad612b6527a4fa93f4d95c1e09ded0105a95509e",
+        "amplifier-In1_Cu.gbr": "c033237f1d4e4ec5f25e15db14b54df535b65ba64b7ed064ee609275fbd1efd1",
+        "amplifier-In2_Cu.gbr": "5b424350aa7a37548fbb875d338152a2d0bd27e728b1ff0c9ee9a51258476235",
+        "amplifier-drill-L1-L4.drl": "d968ea297fa7815efffd51f2003fc36aa89591dbde3856a0fd4d39b181e4357b"
+      }
+    }
+  },
+  "bench-gothic-2026-11-29": {
+    "amplifier.zip": {
+      "sha256": "30837f82be8ec6b3728d16bf7bb64f496837b060b1f1041efae0f9acfc25bc12",
+      "bytes": 122489,
+      "content": "ec9f55e74af651ee168478e5510103d9f48ef5ff9b154e2593bbcfc7d6cf3d9e",
+      "members": {
+        "amplifier-B_Cu.gbr": "7a39c3a0be70fe3c69a6c05ff522be12881520c85a53b84bebff69f73566d79d",
+        "amplifier-B_Mask.gbr": "86620875279bee41190ccbf936827fe3a6a6bb9e06e5e6d20d3c1c7329e06182",
+        "amplifier-B_Paste.gbr": "4f4b06dc756dd0422e1028f5ab7d34f55989c57bab1daf2d5f77a866e1d3f24d",
+        "amplifier-B_SilkScreen.gbr": "c185fdcd53f77f5a1f84a0665249a65ba733eb198c5a163e2e7ffb29b4c6b9cb",
+        "amplifier-Edge_Cuts.gbr": "66a1700f7572faed986422d26d112b061b2dd948b397f101cc5c27640eae5ab3",
+        "amplifier-FAB-NOTES.txt": "d92962f6fc365029625e56a2db8f4d219daf20b66ea62b707e241db03ee9cbb2",
+        "amplifier-F_Cu.gbr": "c36e48007f0aea508da521e0b829d3df5b5acb35e04ded0f621766d22a621742",
+        "amplifier-F_Mask.gbr": "e63e7c64c7a2abdabd53beccccdb4c24e8f589d47d49db1bd547d01e0ff7f058",
+        "amplifier-F_Paste.gbr": "f77ea775fbe92f3eeb8cf69d04b586eb6e079beba8f9682bba6f0b334448724d",
+        "amplifier-F_SilkScreen.gbr": "8064381d6ed848ac4f2d04a7a0b1551a0685a3a036ece48aa9da361a0d66e7fe",
+        "amplifier-In1_Cu.gbr": "cfc7d91b31ce2f73b5069057aa9edf200e13c1ebb40bbdda600180f5b8266026",
+        "amplifier-In2_Cu.gbr": "f1e1188936696dcfa4dbd37a811dc261cf0522298e8ac4a3bf643cc8251e93f6",
+        "amplifier-drill-L1-L4.drl": "27ec2ab08d9a5d7796791af09bb1a3e1d5ac04a58e18d21838736b3697f3ffd8"
+      }
+    },
+    "disc-adapter.zip": {
+      "sha256": "f5167e3e23fcc42691b1508427c01688756926ad82e7d6c94bae347a838119e5",
+      "bytes": 63817,
+      "content": "8e5fa0ae07bd1676e1501e529a9784c2a2693ed40c642988908faf7fc92e7026",
+      "members": {
+        "disc-adapter-B_Cu.gbr": "fed5c7a7a32fe6fa2ad4eaeaa09d32962e96e46a0dd286218440e91f461b77e9",
+        "disc-adapter-B_Mask.gbr": "dc8b404fecb16c31524ec854a4460dce4cce5e4b35896022f3f85d29f35deb40",
+        "disc-adapter-B_Paste.gbr": "a360a438b1c1ceb1f2e40e6d096011b2b5f0397a1b8c51bdee235fda2ab4fc3c",
+        "disc-adapter-B_SilkScreen.gbr": "55fc506212efd0ec01520b2befff1c6c4ae1e18ee876d638d3ea028c8d392bd9",
+        "disc-adapter-Edge_Cuts.gbr": "ceb2818ee88636e225acb7af3240314df1f07d2b661ba45e8de4ac14664ff3e4",
+        "disc-adapter-FAB-NOTES.txt": "3bd991dfd6768aa1e234d0a661bdabf42c30bf5b66eca24e252ad747dbd9f0c2",
+        "disc-adapter-F_Cu.gbr": "04052f141f73cb3c9e68714fcbfa3be26c2a8320ec496c77e7369138f5962581",
+        "disc-adapter-F_Mask.gbr": "33ae9063b37c955cbabd590835ad012ec1d8d193a6b71736667fb1a9b08f660c",
+        "disc-adapter-F_Paste.gbr": "1792e1d7f667d7d25dc97cdb5e55ae4dc2aa46c315bc665c9bbb6d01b4d4df30",
+        "disc-adapter-F_SilkScreen.gbr": "57e5e3ebd8d962e36b160e7ed07f6494f92d09d2e409e4d198e09341d9a835c6",
+        "disc-adapter-In1_Cu.gbr": "1960f2371443441d40de330610c527e3e35806973efd19e488d585db82043b9e",
+        "disc-adapter-In2_Cu.gbr": "9e6ab0b2fbfb9dfb2df6dc7cc6fc06cd56529b55eb73a5e81f6b78e6508c8b06",
+        "disc-adapter-drill-L1-L4.drl": "1c9ebcfb0771201a34e3b10367565250b199da8d703793bafd864d58ed618bf5"
+      }
+    },
+    "panel.zip": {
+      "sha256": "db0313230b5c6d84c0c26c807f7f5182aa89f504d58fee7c01af7428047ff3a3",
+      "bytes": 641471,
+      "content": "84b1d4362ce06cd6b0ab945e049460306bf12bca35d4ac1d330038830ee38d43",
+      "members": {
+        "panel-B_Cu.gbr": "b44ff1877488b4192d707365ff3400b8f18c1108ae90cf68c47524fbf6c66e0c",
+        "panel-B_Mask.gbr": "49487cb07e6b00ed3b8ec13a8fb7633b07796341bc6953a16a0c431384ed5177",
+        "panel-B_Paste.gbr": "60fab36ec153efdd5c68264f4fabf4622be01710e37195325419b7288a9e5aba",
+        "panel-B_SilkScreen.gbr": "776098247565639505059f853930ba6b1a688d81afc9775562f1afbc3f80a882",
+        "panel-Edge_Cuts.gbr": "34710c8f81be6fb86a33bf4694a1b74c847fd9851a1299159be8a5cd39432d14",
+        "panel-FAB-NOTES.txt": "e0262332ed644737d7a1bbb397278b67858a7f4a1d010d8e91cc4fc10d630e42",
+        "panel-F_Cu.gbr": "20d5aeef52ad9e525e2b679c3f1a18d9bb8c25501f180c927e38a13016531973",
+        "panel-F_Mask.gbr": "33be475263f283e0b61edf3ff38f406e207d2c74888ddb7e710dd234a409174b",
+        "panel-F_Paste.gbr": "e07a1f1df52ab2b36524c98ae1e5cd8811fa3f7e1c8cc41b16412c52cf0745dc",
+        "panel-F_SilkScreen.gbr": "27f0bbb1f4b78a7a5934fc86c661aa08d98c4c2eced9a010c5debe5b7754a459",
+        "panel-In1_Cu.gbr": "c80ce6cd47b7771cc422333136d4cb05968414249742c9f24a62cdf38bba9f55",
+        "panel-In2_Cu.gbr": "16c7d2a084053db5048beca6202430759d34fda07039afdfe58db4b8e9186325",
+        "panel-drill-L1-L4.drl": "99e626deb7356c062ede21617be9a0d1a48bfccc0689409c4739406e9b729dca",
+        "panel-drill_npth.drl": "1649dce03c77a658d3718cb4f460fa4b13c7f84e44519ec92492c74b91a67b3d"
+      }
+    },
+    "power-supply.zip": {
+      "sha256": "46b3d4621795e26ce98f23af349b03da5af1ce80ea310c070a8513ec95bc661f",
+      "bytes": 100497,
+      "content": "300bee7123723b8ff480fc706480de438470e226050032c8822012808b0e403c",
+      "members": {
+        "power-supply-B_Cu.gbr": "4bfa9a948c27491c179267af84651c53814ea7d0943982defb1fe82b75ac6d8a",
+        "power-supply-B_Mask.gbr": "9ca79befec06bc692c474aef3176229111af11f5f3823a684bf44119458fca83",
+        "power-supply-B_Paste.gbr": "6e61ee8d57e83a8db4bf6db12574db5570edd5639552168868af77fe20822b7f",
+        "power-supply-B_SilkScreen.gbr": "6a560ed049cdfae8a2f58dfce42e6bcac884e6dee5cee9b611451c9f0f39fd7a",
+        "power-supply-Edge_Cuts.gbr": "f625e9665ea9bc9c2600b9fbf1caad6c1ce17f8139c896d4f081281a1c24bdca",
+        "power-supply-FAB-NOTES.txt": "960f0a84a933bdfa3063363772717a3af586194ce7e9075aa74d2b78dd988bb3",
+        "power-supply-F_Cu.gbr": "f4ca3211202bc0ea1694593e6a8aae91253b5194d55f37d1381e09ac7f8ea3b9",
+        "power-supply-F_Mask.gbr": "847aa0e4305b311b799c24ae4391325be32d84c22612398a238d535e335a4a18",
+        "power-supply-F_Paste.gbr": "9e9d4896feb5f6b82e9def526bcb711536480851cdd3fe8406b60be7f87e5b59",
+        "power-supply-F_SilkScreen.gbr": "f3d29389eb48d681aa667036c9cba3e4e2cb7d970d447945dd8ccbbac2105cef",
+        "power-supply-In1_Cu.gbr": "1e2813fba87005be5be52ba0fb5fb610724699a4aecf6003d6489a1419e83ba9",
+        "power-supply-In2_Cu.gbr": "6747a11597f4aeef5141d10e03fd6f37ced6962ee8f372cbd778d6de410b2c8f",
+        "power-supply-drill-L1-L4.drl": "12415da902a4e265d18399d4af4eb8dc589d0a17f50cdae3f6fad2ed24e875d0",
+        "power-supply-drill_npth.drl": "e166d2b77c8928327ef071d328ea5e247950f2a4358c81518594eb0ce0a38bd5"
+      }
+    },
+    "preamplifier.zip": {
+      "sha256": "c9fa8d2cfcfb61bd151de5354e87cce37c282af3781e7b9438c63626d9cf7ddd",
+      "bytes": 145430,
+      "content": "31a3ec418e28dcb1d3fbf5998fcfba60acc92a5bf7bd382f15686b48399baf8d",
+      "members": {
+        "preamplifier-B_Cu.gbr": "0faf70127eae6f74fbf3e7d8727b6f0d01a33c729fd2a05c25e088ce47044b38",
+        "preamplifier-B_Mask.gbr": "7bfc6471369b37d070020215147b8514f67453e2d1fbbd0bdaf6957e00e92d23",
+        "preamplifier-B_Paste.gbr": "ec0ad49d77d154814ec0417129f2bc8d8c7d25dfa31878f322f74b0a829e0d6f",
+        "preamplifier-B_SilkScreen.gbr": "392c30965063fe74f89e7552ac44523b37b8b3dd9fea476d14a4bd26d3b4ef11",
+        "preamplifier-Edge_Cuts.gbr": "353d5315b996ec47f4e241f570829376c841edeab5fdf9367bd9c5dea31883a9",
+        "preamplifier-FAB-NOTES.txt": "37393e62a28d287c75562b369dadface9420cc664f6cab3f6fadc0264cb0b21e",
+        "preamplifier-F_Cu.gbr": "e59011aa7188d7600d5c4cce3cf93c94b28a1186e63484e39235073bc0c0b794",
+        "preamplifier-F_Mask.gbr": "9000d0551cf1d23e26435e563857a0eecde10745a8ee408fc47ac6f7d171daf9",
+        "preamplifier-F_Paste.gbr": "16006bcb7bed8c709309012650d1edd4e266c71d397531b67294962a5790665c",
+        "preamplifier-F_SilkScreen.gbr": "b98b24b6b23352e087970c0482224fbebadcec0950337c92897d3bb15b116a77",
+        "preamplifier-In1_Cu.gbr": "061d1214e97d6744a4ffae1050a6bfb973feef92d59a1f7345105fbd797056dd",
+        "preamplifier-In2_Cu.gbr": "a12db064f6ab43879112417b2fca57773c67ae25aabba41a491d62f0c674bc1a",
+        "preamplifier-drill-L1-L4.drl": "2b430fb6d9fd888e7a1cee64ee1e6b79e1891cc8001e800b48fc2cbd1c473eea"
+      }
+    },
+    "tape-adapter.zip": {
+      "sha256": "c7c9e4944bc325ec812459788864260d7668a6e1861ce3f46fd12872c85f0847",
+      "bytes": 149699,
+      "content": "a91e4b7054d1a65a6fb20a317d2433c78ac3e03779e70fe4b3ccaae9bfa2d6bf",
+      "members": {
+        "tape-adapter-B_Cu.gbr": "6016517205924b5394fe8ba27b537a70947262be0b8464042fdbb0b0fdfd59b5",
+        "tape-adapter-B_Mask.gbr": "9b5beca65be6b3a0fd313b183684c6cebf28bb33d312a08afa85c716dfa79053",
+        "tape-adapter-B_Paste.gbr": "1209a34c8cac671b7cde626b82142db52c055593a6b1dea24e9457ed3e9151df",
+        "tape-adapter-B_SilkScreen.gbr": "db1fad6f2d513a802d068273ffb04e83fb268d5397bad62f2be481a033be0cfc",
+        "tape-adapter-Edge_Cuts.gbr": "7c01b1b010e2902fed00f42ba9dfd664e6b79a64be4a55d58359a8df4d3a7fba",
+        "tape-adapter-FAB-NOTES.txt": "ea7c1fffa197d67ffdad2910ee0203a547b3e868638058a2700da05d918cd3f3",
+        "tape-adapter-F_Cu.gbr": "e793fb051bf29bd78d660c0a4b0e8d89e2395b497222ab447b9d7ebcceb6f0d3",
+        "tape-adapter-F_Mask.gbr": "85b10d09f7ba81e55c4d64511ef856415673e2f92961245c24ebee12cb7ae449",
+        "tape-adapter-F_Paste.gbr": "2e24990afaf09bd097ecc1ea384ac6c6c359e3d9e6578b71a408e3cb6de5a693",
+        "tape-adapter-F_SilkScreen.gbr": "eeadf18915a884b594e272fbb7d9efd2fdfb476da80d420549dec5be3fbc2fec",
+        "tape-adapter-In1_Cu.gbr": "8488da33de7cf93187b62f212f109a407e5d6a6e1ae26f25ad7bffca33452604",
+        "tape-adapter-In2_Cu.gbr": "4f2f68f5f7744dab3266187915f114e85262c313982fa2da7a5a72f7bda5792f",
+        "tape-adapter-drill-L1-L4.drl": "50876fc18ff88e7d4ed00bce6019c3e0f9d7ffdca7c9a45aedc7e5b5a5ec9eff",
+        "tape-adapter-drill_npth.drl": "b63184ea39d76d357e37ae14e69d1b545720f5e774e09b3bce33cc0980f1d39c"
+      }
+    }
+  },
+  "toolchain-refresh-2026-11-30": {
+    "amplifier.zip": {
+      "sha256": "30bf45cbe366c29bc1abef0451cf9f355525a9922c462eb8b7d18976e60a7704",
+      "bytes": 128050,
+      "content": "9828f878432e85c608ffabfaf37a01be537c863c40819945a3a0d083e0813f86",
+      "members": {
+        "amplifier-B_Cu.gbr": "cfcc9b67fa1f442c17c961214c3d9728e1a5a110c45b0ab028561c10ba2cdf3f",
+        "amplifier-B_Mask.gbr": "94de81c9c1c089c0bf6fad2c07344e6c5468b26868d36e7169bb50f0d700022a",
+        "amplifier-B_Paste.gbr": "9e01deae39469dc85637045a173dfca50c7d21abd961b3b0d7ab056518361d58",
+        "amplifier-B_SilkScreen.gbr": "88d2964e8b95ee1f9835c043b92c2237850386466a7a3b12dbc80661f706681c",
+        "amplifier-Edge_Cuts.gbr": "66a1700f7572faed986422d26d112b061b2dd948b397f101cc5c27640eae5ab3",
+        "amplifier-FAB-NOTES.txt": "d92962f6fc365029625e56a2db8f4d219daf20b66ea62b707e241db03ee9cbb2",
+        "amplifier-F_Cu.gbr": "f7a7c66ab6a4388dc4c96de33ce0021fe88a5d59817cfc44351f91993e4c193f",
+        "amplifier-F_Mask.gbr": "332f87eea300d58984eab9e4ff85780ae5cd5971b884aab7f9ab3c834218bdce",
+        "amplifier-F_Paste.gbr": "dbdc243c16631d3e27d952cb0f368e4dadfa1da2e1ccce9c46b01c55374be0ed",
+        "amplifier-F_SilkScreen.gbr": "e52c38e8fe31b7614b979c518ceb97e59bb09b380ba4acf6bec4ea8d0c5fa8b2",
+        "amplifier-In1_Cu.gbr": "f7f4ae0742aa31323f6dad9e821358019f2dc5146aed4c4cd3b046ea3ed3128b",
+        "amplifier-In2_Cu.gbr": "c1c7870175b7514deca9053ac6cfa7f7cb71527a62a4c9332ac0d585803b765d",
+        "amplifier-drill-L1-L4.drl": "27ec2ab08d9a5d7796791af09bb1a3e1d5ac04a58e18d21838736b3697f3ffd8"
+      }
+    },
+    "disc-adapter.zip": {
+      "sha256": "7c3400261521b4bf6b98ae6c85d5f517778d9a3f8d50bf8ee013f912141e956c",
+      "bytes": 70438,
+      "content": "1e33bc8d9260d304386cce4b372ff4d99526e5914985485197a91a53caeba2f5",
+      "members": {
+        "disc-adapter-B_Cu.gbr": "4d508d10006b843826dbb3ce88275bfa3faf985757b58bcf361a17089077af91",
+        "disc-adapter-B_Mask.gbr": "7d9e8160fbc152c8374ed06e4b7669308c545c16bc65566b380c9df0bde80442",
+        "disc-adapter-B_Paste.gbr": "7fa4ceb5b0c977900ea557f3e2f00593a408890c54a6ef11ea9935048e787934",
+        "disc-adapter-B_SilkScreen.gbr": "2987084301a72400a8db723c8e76f14a993eab4aa73a6ce786035d2695c1ed8d",
+        "disc-adapter-Edge_Cuts.gbr": "ceb2818ee88636e225acb7af3240314df1f07d2b661ba45e8de4ac14664ff3e4",
+        "disc-adapter-FAB-NOTES.txt": "3bd991dfd6768aa1e234d0a661bdabf42c30bf5b66eca24e252ad747dbd9f0c2",
+        "disc-adapter-F_Cu.gbr": "34dcd9a05b0f1d2255cb22e7d6ac5af63a620ff772c438df9d46ca03a2ead58a",
+        "disc-adapter-F_Mask.gbr": "b12b5db1a19c2530614caf8a2422396b40555b5868e250e19770818079067614",
+        "disc-adapter-F_Paste.gbr": "a1823fdbe1443a2e8765adb9bcbe81d62a8901e538506273eb42773742e1a568",
+        "disc-adapter-F_SilkScreen.gbr": "83bd9d85392e82c05a6e55efcb1e4f6c41f378ba6297ee159e25ba1660eb8f6a",
+        "disc-adapter-In1_Cu.gbr": "1a962cc5e7f3b8f8368d4ce3ad33e03d77a8414d594eb767be883014090b8938",
+        "disc-adapter-In2_Cu.gbr": "aec84c79caeaf392097cc2d2f3b76a80611f6f209cd0d27d6cfb1674b1735b06",
+        "disc-adapter-drill-L1-L4.drl": "1c9ebcfb0771201a34e3b10367565250b199da8d703793bafd864d58ed618bf5"
+      }
+    },
+    "panel.zip": {
+      "sha256": "fd028bf5ee00cce4f211af89a922ca24a9ed16a10598945b1d008ef4bb28b885",
+      "bytes": 670563,
+      "content": "826b57d19270cee72c1046ecb43235408b857b2a9636b4714751ab202ca0222e",
+      "members": {
+        "panel-B_Cu.gbr": "15be3e6183cbf4ed0d18c449de16bd049148fdfc7ca5f4e651bd75c0f598084d",
+        "panel-B_Mask.gbr": "256ead79cfd22cb5e9c5a2cc2dc130fb904bd1a8608767f354c10cb56b47d191",
+        "panel-B_Paste.gbr": "511720b711b85e8a00f282ab7fe7358cafafdc8ffa837c537f28e8d11970057d",
+        "panel-B_SilkScreen.gbr": "b407b8a84dddf21ccd45ace4b7bce74f12d2195a11f56b8bfb3a817e67a44ada",
+        "panel-Edge_Cuts.gbr": "34710c8f81be6fb86a33bf4694a1b74c847fd9851a1299159be8a5cd39432d14",
+        "panel-FAB-NOTES.txt": "e0262332ed644737d7a1bbb397278b67858a7f4a1d010d8e91cc4fc10d630e42",
+        "panel-F_Cu.gbr": "8fdf9b99533419e73d776a0b2dcb3ce559553aaa5c8d8315b10b86c2ddfacf26",
+        "panel-F_Mask.gbr": "fe64296b4ec2141e0ac320c02a4acde228ce9747592be3ae4b6b4aaae06034c0",
+        "panel-F_Paste.gbr": "31df4e0604957927cfd49f9f014609b00e687d14270e9180388020f2f0e98df1",
+        "panel-F_SilkScreen.gbr": "f6dfb5e260df19852f8d0bab2fceed093284e20cb52ab2b4ce8716a318caf78e",
+        "panel-In1_Cu.gbr": "34c15b64976018692b1c10c2d1c8b47c9a5de704ae04607fc43fad229c25bc61",
+        "panel-In2_Cu.gbr": "57a2a322912ec1fb65895454b312ba10900fc0597d70205122475887cecbbda9",
+        "panel-drill-L1-L4.drl": "99e626deb7356c062ede21617be9a0d1a48bfccc0689409c4739406e9b729dca",
+        "panel-drill_npth.drl": "1649dce03c77a658d3718cb4f460fa4b13c7f84e44519ec92492c74b91a67b3d"
+      }
+    },
+    "power-supply.zip": {
+      "sha256": "fbf463a339d26d32275ce6838abca527db1fa4d4fdc280c6bd23de8150b1f4ba",
+      "bytes": 106500,
+      "content": "bd046297fc805c6653c82f03a5f8b763fac9e1ff59201959eebd9c9910fccc58",
+      "members": {
+        "power-supply-B_Cu.gbr": "6df3e5a11dd454ca1d407247727527ea1ea0eee463db3471ae914d1a64c91d50",
+        "power-supply-B_Mask.gbr": "637bf16e389b370428128c262113a3c731c4058d6edc4caee17930b68e26f282",
+        "power-supply-B_Paste.gbr": "2b74d18f49bfc9a3b1e01878ff13d7d008842b4bc265f704fceb94aa91c83034",
+        "power-supply-B_SilkScreen.gbr": "8a6fa196b0544b94b71608ee4b0dd3e8e8631866236df22d9f21cef3bc410ca6",
+        "power-supply-Edge_Cuts.gbr": "f625e9665ea9bc9c2600b9fbf1caad6c1ce17f8139c896d4f081281a1c24bdca",
+        "power-supply-FAB-NOTES.txt": "960f0a84a933bdfa3063363772717a3af586194ce7e9075aa74d2b78dd988bb3",
+        "power-supply-F_Cu.gbr": "6472aab2244e0206661c4e4d4f28e9c4e0ba83a6f4adf7649f982e681f1630b8",
+        "power-supply-F_Mask.gbr": "5ad3749dd259550ed891a0a396af96beb4bfb655017d418c35428ca6152f3ca7",
+        "power-supply-F_Paste.gbr": "4d3f682bcac3368f6584a530e2908341827551afeb0010816f18b4083e5cac5d",
+        "power-supply-F_SilkScreen.gbr": "5c7ae2452a6a86c80ad5a190ae1550cd7d4c8f86b3f35f56b80d56f7bd9835b7",
+        "power-supply-In1_Cu.gbr": "c2ec2a5f1322b8dc8ad6bd0eae4d5740ddb531898f4b314296bf08011ed0be59",
+        "power-supply-In2_Cu.gbr": "1b9f5919bb6c1efdcd03c5b809e4e3216c983fc8eb8a85f517a5cfa525081ea6",
+        "power-supply-drill-L1-L4.drl": "12415da902a4e265d18399d4af4eb8dc589d0a17f50cdae3f6fad2ed24e875d0",
+        "power-supply-drill_npth.drl": "e166d2b77c8928327ef071d328ea5e247950f2a4358c81518594eb0ce0a38bd5"
+      }
+    },
+    "preamplifier.zip": {
+      "sha256": "3083fced62351292808a7566b82edd5c51224d29e145f4de6a483cea1027276b",
+      "bytes": 152474,
+      "content": "c428feeeaba99960696c6e24d3acef501232ff4afbb61e7a113a06e7ec2bec2d",
+      "members": {
+        "preamplifier-B_Cu.gbr": "063a77b51068b1a61a4391d2ca9c295f66a4c6432b81df4856f1b8106e4100d5",
+        "preamplifier-B_Mask.gbr": "bbb7efb7a5fd90b66dbdee4971cca5157dae9807ea970332975abbbb41e2fcc1",
+        "preamplifier-B_Paste.gbr": "03f7f0a0a2c41480479b7e8bfd550f9cbdcb0e5808b9328dbbfd01db8ddda7c2",
+        "preamplifier-B_SilkScreen.gbr": "66db623c0e7ecb047a59de78ff26be9c7c652f285ff04c5ee06d5ff32c476210",
+        "preamplifier-Edge_Cuts.gbr": "353d5315b996ec47f4e241f570829376c841edeab5fdf9367bd9c5dea31883a9",
+        "preamplifier-FAB-NOTES.txt": "37393e62a28d287c75562b369dadface9420cc664f6cab3f6fadc0264cb0b21e",
+        "preamplifier-F_Cu.gbr": "699bce391888988cf32d69c772b0a6c81a67e89f98c614992bab18ab74366b2c",
+        "preamplifier-F_Mask.gbr": "315ae334bf7559c14f7e93b95e933d3f6a6c228406d833e4d55a35f6f5bcbb8f",
+        "preamplifier-F_Paste.gbr": "e90eaa0584f2ee0cc37aed0e0730ed454eb8df3453307fb16c8f8c1dcfea496e",
+        "preamplifier-F_SilkScreen.gbr": "009896b36bcecb76abff9f1940de0ecdf184f179c9967addae5687198f076280",
+        "preamplifier-In1_Cu.gbr": "31f1d97fed220c838e1d3693235fe33993109fc7786c18c0e36b1cd9ae614b8d",
+        "preamplifier-In2_Cu.gbr": "23188d856b9f3e7e65ed3374e4b5177a3750613d5cb3575ee5f4b6d88411fec9",
+        "preamplifier-drill-L1-L4.drl": "2b430fb6d9fd888e7a1cee64ee1e6b79e1891cc8001e800b48fc2cbd1c473eea"
+      }
+    },
+    "tape-adapter.zip": {
+      "sha256": "c61e7f444c343848edba55ccc8ec158126c272abc8ccbf1307ef9f45029f47e3",
+      "bytes": 152742,
+      "content": "a77402cf76060f7550e7c6df1c2f7118b0011b4631e1704168e9bd4211a54990",
+      "members": {
+        "tape-adapter-B_Cu.gbr": "092127992b54440bef640d981759246c3df82edf7e984a518a1283618dbbd61d",
+        "tape-adapter-B_Mask.gbr": "f7a151a793c5ef119341328e29da227c83428f11b8c2e50a0462d6c844e72d8c",
+        "tape-adapter-B_Paste.gbr": "722182cf50818dd615c185982cb9ac733026de0773e385da43d6b3eb1e3258d2",
+        "tape-adapter-B_SilkScreen.gbr": "7891bbbc5630a0d54be9acf1e77baee509c07192317994e7f60bdc2d171d0fc4",
+        "tape-adapter-Edge_Cuts.gbr": "7c01b1b010e2902fed00f42ba9dfd664e6b79a64be4a55d58359a8df4d3a7fba",
+        "tape-adapter-FAB-NOTES.txt": "ea7c1fffa197d67ffdad2910ee0203a547b3e868638058a2700da05d918cd3f3",
+        "tape-adapter-F_Cu.gbr": "32c526144b98875ec7fcc1c92325ed730daf1a9b2f8e68b2c66d0ca5f6167fc0",
+        "tape-adapter-F_Mask.gbr": "f7c3da9dfebee5a4a639e26a123d67929cb9cd4034701c2f74ec67ff06112c18",
+        "tape-adapter-F_Paste.gbr": "f34f11b87f0e307adba0f69966b23a3bd0b2137283bc951ee701b800233fc049",
+        "tape-adapter-F_SilkScreen.gbr": "6291eb57af9e60d50744385c19949f13ddaae31d9d6d02ec536c1d8620de1536",
+        "tape-adapter-In1_Cu.gbr": "f1b57054c84ff73e16bf8062062d5d9fe481ae3833515706470739fc062cdc15",
+        "tape-adapter-In2_Cu.gbr": "262672d1f8959a2436d5526fef1fc68a24a89072f1550110ba34b52d64b3ed84",
+        "tape-adapter-drill-L1-L4.drl": "50876fc18ff88e7d4ed00bce6019c3e0f9d7ffdca7c9a45aedc7e5b5a5ec9eff",
+        "tape-adapter-drill_npth.drl": "b63184ea39d76d357e37ae14e69d1b545720f5e774e09b3bce33cc0980f1d39c"
+      }
+    }
+  },
+  "sources-as-runs-2026-12-01": {
+    "amplifier.zip": {
+      "sha256": "18a573b2e4f2462d411bc3cbf03c4c2b83eab9bd8bf86f1c2b0d4f4c17831b77",
+      "bytes": 128771,
+      "content": "bd9920b083f18cbeb806ea17f4830720d5e339045f694273353749edd7217f3b",
+      "members": {
+        "amplifier-B_Cu.gbr": "52abf7f6311dda21a474a5c5dda1a7f79d28858446e19bf486a2e6725012b349",
+        "amplifier-B_Mask.gbr": "94de81c9c1c089c0bf6fad2c07344e6c5468b26868d36e7169bb50f0d700022a",
+        "amplifier-B_Paste.gbr": "9e01deae39469dc85637045a173dfca50c7d21abd961b3b0d7ab056518361d58",
+        "amplifier-B_SilkScreen.gbr": "88d2964e8b95ee1f9835c043b92c2237850386466a7a3b12dbc80661f706681c",
+        "amplifier-Edge_Cuts.gbr": "66a1700f7572faed986422d26d112b061b2dd948b397f101cc5c27640eae5ab3",
+        "amplifier-FAB-NOTES.txt": "d92962f6fc365029625e56a2db8f4d219daf20b66ea62b707e241db03ee9cbb2",
+        "amplifier-F_Cu.gbr": "fcf782d35b1de242e4517d082dbf4d4734756b41cbedb2a4d4508868b700acd0",
+        "amplifier-F_Mask.gbr": "51f5ea65bd29d233e3af6a6d29608bcc37e49cc74b2d2098931bde68b40a9b5f",
+        "amplifier-F_Paste.gbr": "a1f39b37c23582ddc4e98a16c092dbbdbf35f814a2ad9b445052be4d945b5834",
+        "amplifier-F_SilkScreen.gbr": "a74092a34ac88508efc70437b68505d5bd5992c86225f9e5871847ec79d25713",
+        "amplifier-In1_Cu.gbr": "187e5a5b51cc2743f71b99b00fb654728ece8c2eec03fd0527dc8b90e59b9501",
+        "amplifier-In2_Cu.gbr": "f4ec325df38036ce10e9cd0ded466aa26ed9eadaea5b50f19fa7f586093b71ac",
+        "amplifier-drill-L1-L4.drl": "5bdcc617591978ad1819e8d501c005ecf91c616994c9afd074e67e9c1beacf82"
+      }
+    },
+    "disc-adapter.zip": {
+      "sha256": "819584d609223794eeb23a5c8c8df546867d7ccca0e5f685957eae268843f516",
+      "bytes": 70443,
+      "content": "1e33bc8d9260d304386cce4b372ff4d99526e5914985485197a91a53caeba2f5",
+      "members": {
+        "disc-adapter-B_Cu.gbr": "4d508d10006b843826dbb3ce88275bfa3faf985757b58bcf361a17089077af91",
+        "disc-adapter-B_Mask.gbr": "7d9e8160fbc152c8374ed06e4b7669308c545c16bc65566b380c9df0bde80442",
+        "disc-adapter-B_Paste.gbr": "7fa4ceb5b0c977900ea557f3e2f00593a408890c54a6ef11ea9935048e787934",
+        "disc-adapter-B_SilkScreen.gbr": "2987084301a72400a8db723c8e76f14a993eab4aa73a6ce786035d2695c1ed8d",
+        "disc-adapter-Edge_Cuts.gbr": "ceb2818ee88636e225acb7af3240314df1f07d2b661ba45e8de4ac14664ff3e4",
+        "disc-adapter-FAB-NOTES.txt": "3bd991dfd6768aa1e234d0a661bdabf42c30bf5b66eca24e252ad747dbd9f0c2",
+        "disc-adapter-F_Cu.gbr": "34dcd9a05b0f1d2255cb22e7d6ac5af63a620ff772c438df9d46ca03a2ead58a",
+        "disc-adapter-F_Mask.gbr": "b12b5db1a19c2530614caf8a2422396b40555b5868e250e19770818079067614",
+        "disc-adapter-F_Paste.gbr": "a1823fdbe1443a2e8765adb9bcbe81d62a8901e538506273eb42773742e1a568",
+        "disc-adapter-F_SilkScreen.gbr": "83bd9d85392e82c05a6e55efcb1e4f6c41f378ba6297ee159e25ba1660eb8f6a",
+        "disc-adapter-In1_Cu.gbr": "1a962cc5e7f3b8f8368d4ce3ad33e03d77a8414d594eb767be883014090b8938",
+        "disc-adapter-In2_Cu.gbr": "aec84c79caeaf392097cc2d2f3b76a80611f6f209cd0d27d6cfb1674b1735b06",
+        "disc-adapter-drill-L1-L4.drl": "1c9ebcfb0771201a34e3b10367565250b199da8d703793bafd864d58ed618bf5"
+      }
+    },
+    "panel.zip": {
+      "sha256": "7c9b131ece0208e85f2297e3e08c135362c8d0814cec597648801790c45522a0",
+      "bytes": 677542,
+      "content": "5c7c5cf479f9e29db16bc0bd0a231243bea38e3963f8ba03bc75a1179157586c",
+      "members": {
+        "panel-B_Cu.gbr": "1ad61fa993a3133098a8ef1923a4b704c5299aed7cc1d4248516774be50d0e11",
+        "panel-B_Mask.gbr": "256ead79cfd22cb5e9c5a2cc2dc130fb904bd1a8608767f354c10cb56b47d191",
+        "panel-B_Paste.gbr": "511720b711b85e8a00f282ab7fe7358cafafdc8ffa837c537f28e8d11970057d",
+        "panel-B_SilkScreen.gbr": "b407b8a84dddf21ccd45ace4b7bce74f12d2195a11f56b8bfb3a817e67a44ada",
+        "panel-Edge_Cuts.gbr": "34710c8f81be6fb86a33bf4694a1b74c847fd9851a1299159be8a5cd39432d14",
+        "panel-FAB-NOTES.txt": "efee8163c2ad2a1e8d1557a6a7d26b068125c9671ba9cf28281d675ae5ae8278",
+        "panel-F_Cu.gbr": "4f3d455065e9782b52859bb45f6cf59eb6ff40fbe282bd78fe4bf9e0b282b7e4",
+        "panel-F_Mask.gbr": "d5505c9c14a1bd9cc44d04b4cd9f8ed8f2f67ac099123175e11541a641e9969c",
+        "panel-F_Paste.gbr": "ae27ad003542ddb43ebc932d36854b1191f3521bb5aaae166aa53ba17b0c9573",
+        "panel-F_SilkScreen.gbr": "b448b8befdb5140005dd9cdac7762ee9edae72c8f67ca8badd48f1156ef267d6",
+        "panel-In1_Cu.gbr": "bbbe62c24a33051b3f62f758de207e5537345a469cbe9bca5b6bfc61f7cb3032",
+        "panel-In2_Cu.gbr": "c58d6a8ef583ce4244ac26819f9bb72f24862410dc9941509e35dd8fe58de71e",
+        "panel-drill-L1-L4.drl": "7491ab222058edf4c34c7a4832d2c73d5ffd62d97e50817055e5f5f32ce536ab",
+        "panel-drill_npth.drl": "1649dce03c77a658d3718cb4f460fa4b13c7f84e44519ec92492c74b91a67b3d"
+      }
+    },
+    "power-supply.zip": {
+      "sha256": "11b332217057f96efb7de3e9dbc000f0b46e586ae58c575fe63092b4c6c95016",
+      "bytes": 106502,
+      "content": "0496e0f53378c77faa140124a5500d5e6372c9f258a3c211abac4ddbe9abeef9",
+      "members": {
+        "power-supply-B_Cu.gbr": "6df3e5a11dd454ca1d407247727527ea1ea0eee463db3471ae914d1a64c91d50",
+        "power-supply-B_Mask.gbr": "637bf16e389b370428128c262113a3c731c4058d6edc4caee17930b68e26f282",
+        "power-supply-B_Paste.gbr": "2b74d18f49bfc9a3b1e01878ff13d7d008842b4bc265f704fceb94aa91c83034",
+        "power-supply-B_SilkScreen.gbr": "8a6fa196b0544b94b71608ee4b0dd3e8e8631866236df22d9f21cef3bc410ca6",
+        "power-supply-Edge_Cuts.gbr": "f625e9665ea9bc9c2600b9fbf1caad6c1ce17f8139c896d4f081281a1c24bdca",
+        "power-supply-FAB-NOTES.txt": "960f0a84a933bdfa3063363772717a3af586194ce7e9075aa74d2b78dd988bb3",
+        "power-supply-F_Cu.gbr": "6472aab2244e0206661c4e4d4f28e9c4e0ba83a6f4adf7649f982e681f1630b8",
+        "power-supply-F_Mask.gbr": "5ad3749dd259550ed891a0a396af96beb4bfb655017d418c35428ca6152f3ca7",
+        "power-supply-F_Paste.gbr": "4d3f682bcac3368f6584a530e2908341827551afeb0010816f18b4083e5cac5d",
+        "power-supply-F_SilkScreen.gbr": "58a11ac635e86ba6dd5f43a7a24ff230593fe1df0ab58efc1a74005156568415",
+        "power-supply-In1_Cu.gbr": "c2ec2a5f1322b8dc8ad6bd0eae4d5740ddb531898f4b314296bf08011ed0be59",
+        "power-supply-In2_Cu.gbr": "1b9f5919bb6c1efdcd03c5b809e4e3216c983fc8eb8a85f517a5cfa525081ea6",
+        "power-supply-drill-L1-L4.drl": "12415da902a4e265d18399d4af4eb8dc589d0a17f50cdae3f6fad2ed24e875d0",
+        "power-supply-drill_npth.drl": "e166d2b77c8928327ef071d328ea5e247950f2a4358c81518594eb0ce0a38bd5"
+      }
+    },
+    "preamplifier.zip": {
+      "sha256": "4b57a4d7b3b8bc737e05e6dcf0a01949c026d1be8e748281c5007e56d94a88fa",
+      "bytes": 153177,
+      "content": "c7f4b2bd3c45c6726c00b9295431b04e12f42738093d625f48b974ee1405a6f3",
+      "members": {
+        "preamplifier-B_Cu.gbr": "063a77b51068b1a61a4391d2ca9c295f66a4c6432b81df4856f1b8106e4100d5",
+        "preamplifier-B_Mask.gbr": "bbb7efb7a5fd90b66dbdee4971cca5157dae9807ea970332975abbbb41e2fcc1",
+        "preamplifier-B_Paste.gbr": "03f7f0a0a2c41480479b7e8bfd550f9cbdcb0e5808b9328dbbfd01db8ddda7c2",
+        "preamplifier-B_SilkScreen.gbr": "66db623c0e7ecb047a59de78ff26be9c7c652f285ff04c5ee06d5ff32c476210",
+        "preamplifier-Edge_Cuts.gbr": "353d5315b996ec47f4e241f570829376c841edeab5fdf9367bd9c5dea31883a9",
+        "preamplifier-FAB-NOTES.txt": "37393e62a28d287c75562b369dadface9420cc664f6cab3f6fadc0264cb0b21e",
+        "preamplifier-F_Cu.gbr": "699bce391888988cf32d69c772b0a6c81a67e89f98c614992bab18ab74366b2c",
+        "preamplifier-F_Mask.gbr": "315ae334bf7559c14f7e93b95e933d3f6a6c228406d833e4d55a35f6f5bcbb8f",
+        "preamplifier-F_Paste.gbr": "e90eaa0584f2ee0cc37aed0e0730ed454eb8df3453307fb16c8f8c1dcfea496e",
+        "preamplifier-F_SilkScreen.gbr": "86f0e912ed3dec1ee66d9833a78ad0176a7dc8ce81a01cda54a3a8609ff28eea",
+        "preamplifier-In1_Cu.gbr": "31f1d97fed220c838e1d3693235fe33993109fc7786c18c0e36b1cd9ae614b8d",
+        "preamplifier-In2_Cu.gbr": "23188d856b9f3e7e65ed3374e4b5177a3750613d5cb3575ee5f4b6d88411fec9",
+        "preamplifier-drill-L1-L4.drl": "2b430fb6d9fd888e7a1cee64ee1e6b79e1891cc8001e800b48fc2cbd1c473eea"
+      }
+    },
+    "tape-adapter.zip": {
+      "sha256": "a24665863b625c3ef744164480a9e30941eef5b97b2a979b817df34f69dd9703",
+      "bytes": 157785,
+      "content": "f8ec2a4c3edad988f6db6bc8cfcaaca8ec90d440a5b621c35cf205a415755d96",
+      "members": {
+        "tape-adapter-B_Cu.gbr": "406055fa08e0f2c31f9d09164905d02ab8f405405c8674ac92b1a3bde47db069",
+        "tape-adapter-B_Mask.gbr": "f7a151a793c5ef119341328e29da227c83428f11b8c2e50a0462d6c844e72d8c",
+        "tape-adapter-B_Paste.gbr": "722182cf50818dd615c185982cb9ac733026de0773e385da43d6b3eb1e3258d2",
+        "tape-adapter-B_SilkScreen.gbr": "7891bbbc5630a0d54be9acf1e77baee509c07192317994e7f60bdc2d171d0fc4",
+        "tape-adapter-Edge_Cuts.gbr": "7c01b1b010e2902fed00f42ba9dfd664e6b79a64be4a55d58359a8df4d3a7fba",
+        "tape-adapter-FAB-NOTES.txt": "0f6b2598ec55e068b546c4c150ae0c908e68e02ff6b2f550d42cc52d8a89e165",
+        "tape-adapter-F_Cu.gbr": "1fea542d762d693b15c237a9d25674fe14c05f532c0b3aa2019b561d8331a34f",
+        "tape-adapter-F_Mask.gbr": "b875231956730f8ec4c4a7c9e9c5c16993c45ecae59ee41d0ea71991fdfc286e",
+        "tape-adapter-F_Paste.gbr": "5c59700a471af915db74e66e5d33f7ed6fb40e7cdc158b38f1c9dec7d37a6d44",
+        "tape-adapter-F_SilkScreen.gbr": "c2edede74e61abb14c6a33d74e9c6a266f713ee8849190eae8a66c2c99e7e77e",
+        "tape-adapter-In1_Cu.gbr": "33c6aa621a76e7e52c7f574c2616fade06dd39eb59b7bda06921cb6a134e45a1",
+        "tape-adapter-In2_Cu.gbr": "9550017d30798badc3c8fc76de301d2f2e15f4d534d97fe93a1ab084e22737a4",
+        "tape-adapter-drill-L1-L4.drl": "32dd6f7b69a9bb81d71ae3e52b89af895e123fe1fc37518a85ed765bf12b6e9f",
+        "tape-adapter-drill_npth.drl": "b63184ea39d76d357e37ae14e69d1b545720f5e774e09b3bce33cc0980f1d39c"
+      }
+    }
+  }
+}

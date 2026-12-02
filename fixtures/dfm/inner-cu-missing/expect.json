@@ -1,0 +1,12 @@
+{
+  "class": "inner-copper-layer-absent",
+  "consumer": "innerCopperPresent",
+  "pending": false,
+  "description": "A 4-layer zip ships with In1_Cu or In2_Cu missing or empty \u2014 the fab builds the board with no planes, so every plane-bonded net is open and the GND/HT architecture silently does not exist. This is the exact regression the retired cli patch guarded: upstream cli bundled a pre-fix circuit-json-to-gerber (^0.0.51, no inner layers) for months, verified as late as cli 0.1.1405. DEFECT: a 4-layer gerberFiles map whose In1_Cu is present-but-EMPTY (the realistic failure \u2014 the key exists, so a naive hasOwnProperty check passes) -> must fail. CLEAN: all four copper layers present and non-empty -> must pass. Fixture shape mirrors the real map the predicate reads, so the extracted helper consumes it unchanged.",
+  "defect": {
+    "innerOk": false
+  },
+  "clean": {
+    "innerOk": true
+  }
+}

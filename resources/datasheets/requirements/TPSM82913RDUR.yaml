@@ -1,0 +1,92 @@
+# Machine-checkable layout requirements for the TPSM82913, from its datasheet.
+# Loaded by scripts/check-layout.ts via scripts/schemas/layout-requirement.ts
+# Hand-written; not auto-generated.
+
+# 2026-08-23: board now carries the 2 A sibling TPSM82912RDUR (C22456640) — same
+# datasheet SLVSGJ4C, same RDU package/pinout, every constraint below identical
+# (ADR-028 Amendment 1). File name kept (the datasheet covers both variants);
+# mpn/lcsc track the SHIPPED part. The walker binds constraints by component
+# name (U2), not by these fields.
+mpn: TPSM82912RDUR
+lcsc: C22456640
+applies_to_boards:
+  - tape-adapter
+source_doc: "TI SLVSGJ4C — October 2022, Revised July 2023"
+
+constraints:
+  # ─── must-do (block fab) ─────────────────────────────────────────────────
+  - kind: component-value
+    id: TPSM82913-FB-R2-NOISE
+    severity: must-do
+    component_pattern: "^R51$"
+    field: resistance
+    expected: { op: "<=", value: 5500 }   # 5 kΩ + E96 tolerance — 5.11 kΩ V5 BOM passes; 10 kΩ V4 BOM fails
+    citation:
+      datasheet_section: "§8.2.2.2.5"
+      datasheet_page: 24
+      adr_number: 28
+      quote: "set R2 equal to or lower than 5 kΩ. Lower values of FB resistors achieve better noise immunity"
+    description: "R51 ≤ 5 kΩ per datasheet, interpreted ≤ 5.5 kΩ to allow nearest E96 (5.11 kΩ per ADR-028). V4 BOM had 10 kΩ which strict-fails this rule by 2×."
+
+  - kind: pin-floating
+    id: TPSM82913-SW-FLOATING
+    severity: must-do
+    ic_component: U2
+    ic_pin: SW
+    citation:
+      datasheet_section: "§8.4.1"
+      datasheet_page: 27
+      quote: "The SW pin must not be connected and must be left floating."
+    description: "SW pin (4) must have no net connection. Soldered copper pour under the pad must be minimal with no inner-layer connections."
+
+  - kind: pin-direct-to-net
+    id: TPSM82913-PSNS-TO-GND
+    severity: must-do
+    ic_component: U2
+    ic_pin: PSNS
+    net_name: GND
+    max_mm: 0.5
+    via_required: true
+    citation:
+      datasheet_section: "§8.4.1"
+      datasheet_page: 27
+      quote: "Connect the PSNS pin directly to the system GND plane with a via."
+    description: "PSNS pin (20) must drop directly to inner GND plane via a stitch via under or adjacent to the pad."
+
+  - kind: decoupling-distance
+    id: TPSM82913-CIN-DISTANCE
+    severity: must-do
+    cap_pattern: "^C52$"
+    ic_component: U2
+    ic_pin: VIN
+    max_mm: 2.0
+    citation:
+      datasheet_section: "§8.4.1"
+      datasheet_page: 27
+      quote: "placement of the input capacitors must be placed as close as possible to the VIN and PGND pins of the device. Route the input capacitors directly to the VIN and PGND pins avoiding vias."
+      handbook_section: "§18 Per-component layout summary, TPSM82913RDUR"
+      handbook_quote: "VIN HF bypass: 2.2 nF X7R 0402 (Murata GRM155R71E222KA01D) within 2 mm of pin 18."
+    description: "C52, the 2.2 nF VIN bypass, within 2 mm of U2 pin 18 (VIN), pad edge to pad edge. The datasheet gives no figure; the 2 mm is the handbook's. The bulk input capacitor C51 carries no distance limit."
+
+  - kind: trace-length-max
+    id: TPSM82913-FB-NRSS-SCONF-TRACE
+    severity: must-do
+    net_pattern: "^_str_(fb|nrss|sconf)$"
+    max_mm: 3.0
+    citation:
+      datasheet_section: "§8.4.1"
+      datasheet_page: 27
+      quote: "Sensitive traces, such as the connections to the NR/SS and FB pins must be connected with short traces and be routed away from any noise source."
+    description: "FB / NR/SS / S-CONF traces ≤ 3 mm; sensitive analog feedback paths."
+
+  # ─── should-do (recommended; soft warn) ──────────────────────────────────
+  - kind: component-presence
+    id: TPSM82913-CIN-22NF-BYPASS
+    severity: should-do
+    component_pattern: "^C52$"
+    count_min: 1
+    citation:
+      datasheet_section: "§8.2.2.4"
+      datasheet_page: 23
+      quote: "In addition to the bulk input cap, a smaller cap must be placed directly from the VIN pin to the PGND pin to minimize input loop parasitic inductance"
+    description: "Optional 2.2 nF X7R bypass at VIN (e.g. Murata GRM155R71E222KA01D, LCSC C1707) for HF-spur reduction. Source component is C52 (C_VIN_BYP before the 2026-07-08 refdes rename)."

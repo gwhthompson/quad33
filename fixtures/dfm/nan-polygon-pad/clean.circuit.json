@@ -1,0 +1,40 @@
+[
+  {
+    "type": "pcb_board",
+    "width": 10,
+    "height": 10,
+    "center": {
+      "x": 0,
+      "y": 0
+    }
+  },
+  {
+    "type": "pcb_smtpad",
+    "pcb_smtpad_id": "PADPOLY",
+    "pcb_component_id": "C1",
+    "shape": "polygon",
+    "points": [
+      {
+        "x": 0,
+        "y": 0
+      },
+      {
+        "x": 0,
+        "y": 1
+      },
+      {
+        "x": 1,
+        "y": 1
+      }
+    ],
+    "layer": "top"
+  },
+  {
+    "type": "pcb_via",
+    "pcb_via_id": "VOK",
+    "x": 3,
+    "y": 0,
+    "outer_diameter": 0.55,
+    "hole_diameter": 0.2
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "class": "wire-wire-crossing",
+  "consumer": "checkCopper",
+  "pending": false,
+  "description": "two different-net wire segments crossing on the same copper layer — tscircuit DRC never reports this",
+  "defect": {
+    "minHard": 1,
+    "rule": "short"
+  },
+  "clean": {
+    "maxHard": 0
+  }
+}

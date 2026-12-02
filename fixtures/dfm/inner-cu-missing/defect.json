@@ -1,0 +1,9 @@
+{
+  "numLayers": 4,
+  "gerberFiles": {
+    "F_Cu": "%FSLAX46Y46*%\n%MOMM*%\nG01*\nM02*\n",
+    "In1_Cu": "",
+    "In2_Cu": "%FSLAX46Y46*%\n%MOMM*%\nG01*\nM02*\n",
+    "B_Cu": "%FSLAX46Y46*%\n%MOMM*%\nG01*\nM02*\n"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "class": "nan-polygon-pad",
+  "consumer": "nan-fail-closed",
+  "pending": false,
+  "description": "a polygon pad + a via carrying non-finite (null) coords — must produce a SkipRecord (checkCopper) and a dropped-obstacle note (normalizeSilkscreen), never a silent pass",
+  "defect": {
+    "minSkips": 1,
+    "minSilkNotes": 1
+  },
+  "clean": {
+    "maxSkips": 0,
+    "maxSilkNotes": 0
+  }
+}

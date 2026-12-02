@@ -1,0 +1,4 @@
+* fixture deck — exempt-citation twins (same netlist both variants)
+R_FB   riaa_raw mid 64.9k
+R_LOAD out 0 100k
+.end

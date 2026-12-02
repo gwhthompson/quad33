@@ -1,0 +1,9 @@
+{
+  "class": "pth-annular-below-floor",
+  "consumer": "pthAnnular",
+  "pending": false,
+  "board": "pthannular",
+  "description": "COMPONENT plated-through-hole annular grading against JLC's PTH capability row (0.15 absolute / 0.20 recommended) — a distinct row from the via one, split 2026-08-09. Defect twin: a 0.100 mm circular annulus and a pill whose WIDTH axis is generous (0.300) but whose HEIGHT axis is 0.090 — both HARD, the pill proving the tighter axis governs. Clean twin: 0.200 circle and the real J_USB 0.2952 pill emit nothing, and a 0.150 circle (exactly the absolute minimum) emits one SOFT row and is never hard. Consumer: check-fabdfm pthAnnular().",
+  "defect": { "minHard": 2 },
+  "clean": { "maxFindings": 1, "maxHard": 0 }
+}

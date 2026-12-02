@@ -1,0 +1,48 @@
+[
+ {
+  "type": "source_component",
+  "source_component_id": "source_component_0",
+  "name": "R12",
+  "ftype": "simple_resistor",
+  "supplier_part_numbers": {
+   "jlcpcb": [
+    "C25768"
+   ]
+  }
+ },
+ {
+  "type": "pcb_component",
+  "pcb_component_id": "pcb_component_0",
+  "source_component_id": "source_component_0",
+  "center": {
+   "x": 0,
+   "y": 0
+  },
+  "width": 2.45,
+  "height": 0.95,
+  "layer": "top",
+  "rotation": 0
+ },
+ {
+  "type": "pcb_smtpad",
+  "pcb_smtpad_id": "pad_1",
+  "pcb_component_id": "pcb_component_0",
+  "shape": "rect",
+  "x": -0.7,
+  "y": 0,
+  "width": 1.05,
+  "height": 0.95,
+  "layer": "top"
+ },
+ {
+  "type": "pcb_smtpad",
+  "pcb_smtpad_id": "pad_2",
+  "pcb_component_id": "pcb_component_0",
+  "shape": "rect",
+  "x": 0.7,
+  "y": 0,
+  "width": 1.05,
+  "height": 0.95,
+  "layer": "top"
+ }
+]

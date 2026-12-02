@@ -1,0 +1,105 @@
+* Preamplifier M12019, one channel with TI's OPA2210 model and the board's own VGND generator:
+* R80 and R81 22 kOhm halve HT, C82 100 uF filters the midpoint and U3 buffers it. Stage 1's
+* R0 and C0 leg returns to VGND, so ripple on VGND is amplified at the stage's noise gain, and
+* this deck measures the whole transfer from HT to sk_out (negative is rejection):
+*   50 Hz at or below 0 dB, 100 Hz at or below -10 dB and 1 kHz at or below -40 dB
+*   (-9.15, -19.07 and -51.87 dB on the last run; with C82 20 % low, the tolerance corner the
+*   gate also runs, -7.21, -17.13 and -50.02 dB).
+* The limits are scaled to the consequence. With the 1000 µF reservoir at 84.5 mA there is about
+* 240 mV of 100 Hz ripple at the regulator's input, and TPS7A4700 ≥ 80 dB leaves ≈24 µV on HT.
+* The star-split term in the supply's 0 V, which bypasses the regulator, adds 12.2 to 15.5 µV;
+* combined in quadrature, about 28 µV in all. At -19.07 dB that is about 3.1 µV at sk_out, well
+* under the output's A-weighted noise of 19 µV(A) that preamplifier-noise.cir gates.
+*
+* Run: bun run check:spice-acceptance --only preamplifier-supply-rejection.cir
+*      or, from simulation/spice, ngspice -b preamplifier-supply-rejection.cir
+
+.include models/OPA2210_pspice_ngspice.lib
+
+* HT with AC ripple
+V_HT   ht   0  DC 15  AC 1
+C_byp_ht  ht 0 100n
+C_bulk_ht ht 0 47u
+
+* === AS-BUILT VGND generator (post-surgery; C82 RESTORED 47µ → 100µ on
+*     2026-07-18: EEEFT1E101AP aluminium (C178590), was 47µ EEEFT1C470AR
+*     which itself was a 2026-07-11 drop from the original 100µ T521D. At
+*     47µ this gate's 100 Hz margin collapsed to ~1 dB and FAILED the −20%
+*     tolerance corner, hence the restore. No C81.) ===
+R80 ht divmid 22k
+R81 divmid 0 22k
+C82 divmid 0 100u
+X_VGND divmid vgnd ht 0 vgnd OPAx210
+
+* Cartridge — silent
+V_CART cart_src 0 DC 0 AC 0
+R_CART cart_src cart_coil 485
+L_CART cart_coil cart_sig 550m
+
+R_DRAIN cart_sig 0 150k
+R_IN    cart_sig 0 68k
+C_CABLE cart_sig 0 150p
+
+C_IN cart_sig cart 470n
+R_bias cart vgnd 1MEG
+
+* === STAGE 1: V5.8-THT RIAA (ADR-034; no R_DC) ===
+X_OPA1 cart inv1 ht 0 riaa_raw OPAx210
+R1_fb riaa_raw mid 64.9k
+C1_fb riaa_raw mid 49.2n
+R2_fb mid inv1 5.36k
+C2_fb mid inv1 14.0n
+R0_fb inv1 r0c0 196
+C0_fb r0c0 vgnd 470u
+R3_hf riaa_raw riaa_out 768
+C3_hf riaa_out vgnd 1.8n
+
+* === STAGE 2: single-stage 3rd-order SK HP ===
+C4_sk riaa_out n4 470n
+RA_sk n4 vgnd 16.5k
+C_SK1 n4 sk_a 470n
+RB_sk sk_a sk_out 7.5k
+C_SK2 sk_a sk_b 470n
+RC_sk sk_b vgnd 61.9k
+X_OPA2 sk_b sk_out ht 0 sk_out OPAx210
+
+R_load sk_out vgnd 100k
+
+.control
+set klu
+option chgtol=1e-16
+option trtol=1.0
+option rshunt=1e12
+
+op
+echo "DC OP — sk_out, vgnd, divmid should all be ~7.5V"
+print v(sk_out) v(vgnd) v(divmid)
+echo ""
+
+ac dec 100 1 1MEG
+
+echo "=== HT->sk_out transfer (dB; NEGATIVE = rejection) — REAL VGND generator ==="
+meas ac ht2out_50 find vdb(sk_out) at=50
+meas ac ht2out_100 find vdb(sk_out) at=100
+meas ac ht2out_200 find vdb(sk_out) at=200
+meas ac ht2out_1k find vdb(sk_out) at=1000
+meas ac ht2out_10k find vdb(sk_out) at=10000
+meas ac ht2out_100k find vdb(sk_out) at=100000
+echo ""
+echo "=== VGND ripple vs HT (dB) — divider+C82+follower alone ==="
+meas ac vg_at_50 find vdb(vgnd) at=50
+meas ac vg_at_100 find vdb(vgnd) at=100
+meas ac vg_at_1k find vdb(vgnd) at=1000
+
+* === Acceptance gate (see header for the derivation) ===
+let pass_50 = ht2out_50 le 0
+let pass_100 = ht2out_100 le -10
+let pass_1k = ht2out_1k le -40
+if pass_50 eq 1 & pass_100 eq 1 & pass_1k eq 1
+  echo "** PASS: real-VGND HT->sk_out 50Hz=$&ht2out_50 dB (<=0), 100Hz=$&ht2out_100 dB (<=-10), 1kHz=$&ht2out_1k dB (<=-40)"
+else
+  echo "!! FAIL: real-VGND HT->sk_out 50Hz=$&ht2out_50 dB (need <=0), 100Hz=$&ht2out_100 dB (need <=-10), 1kHz=$&ht2out_1k dB (need <=-40)"
+end
+
+.endc
+.end

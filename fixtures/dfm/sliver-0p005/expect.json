@@ -1,0 +1,14 @@
+{
+  "class": "sliver-0p005",
+  "consumer": "checkCopper",
+  "pending": false,
+  "includeOpen": false,
+  "description": "same-net 0.005 mm acid-trap sliver between two distinct footprints (F2)",
+  "defect": {
+    "minHard": 1,
+    "rule": "sliver"
+  },
+  "clean": {
+    "maxHard": 0
+  }
+}

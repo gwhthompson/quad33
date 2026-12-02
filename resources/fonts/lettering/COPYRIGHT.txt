@@ -1,0 +1,8 @@
+Copyright (c) 2017, Darren Embry (https://webonastick.com/),
+with Reserved Font Name Routed Gothic.
+Copyright (c) 2026, George Thompson.
+
+The fonts in this folder are a Modified Version of Routed Gothic, built from
+its stroke source with a wider round pen, even side bearings, a larger em and
+printable ASCII only. They do not use the Reserved Font Name. They are
+licensed under the SIL Open Font License, Version 1.1 (OFL.txt).

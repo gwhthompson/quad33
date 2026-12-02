@@ -1,0 +1,13 @@
+{
+  "$schema": "https://cdn.jsdelivr.net/npm/@tscircuit/cli/types/tscircuit.config.schema.json",
+  "mainEntrypoint": "boards/tscircuit/amplifier.circuit.tsx",
+  "includeBoardFiles": ["boards/**/*.circuit.tsx"],
+  "ignoredFiles": [
+    "resources",
+    "tools",
+    "simulation",
+    "dist",
+    "__snapshots__",
+    "web"
+  ]
+}

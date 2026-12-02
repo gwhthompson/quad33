@@ -1,0 +1,64 @@
+# Machine-checkable layout requirements for the OPA2210, from its datasheet.
+# Loaded by scripts/check-layout.ts via scripts/schemas/layout-requirement.ts
+# Hand-written; not auto-generated.
+
+# The datasheet asks for the bypass "as close to the device as possible" and gives no
+# figure; the 1.5 mm limit is the project's, from the grounding and EMI handbook. The
+# boards run single supply, so V- is ground and only V+ is decoupled (§10.1). U1 names
+# an OPA2210 on both the preamplifier and the amplifier, so each rule names its board.
+mpn: OPA2210IDRGR
+lcsc: C2866278
+applies_to_boards:
+  - preamplifier
+  - amplifier
+source_doc: "TI SBOS924H, September 2018, revised August 2021"
+
+constraints:
+  - kind: decoupling-distance
+    id: OPA2210-PREAMP-U1-VPOS-BYPASS
+    severity: must-do
+    board: preamplifier
+    cap_pattern: "^C63$"
+    ic_component: U1
+    ic_pin: V_POS
+    max_mm: 1.5
+    citation: &opa2210_bypass
+      datasheet_section: "§10.1"
+      datasheet_page: 23
+      quote: "Connect low-ESR, 0.1-µF ceramic bypass capacitors between each supply pin and ground, placed as close to the device as possible. A single bypass capacitor from V+ to ground is applicable for single-supply applications."
+      handbook_section: "§5 Decoupling, per-IC decoupling rules in V5"
+      handbook_quote: "OPA2210 (5×): one 100 nF X7R 0402 at V+ pin and one at V− pin, each within 1.5 mm."
+    description: "C63, the right channel RIAA stage's 100 nF bypass, within 1.5 mm of U1 pin 8 (V+), pad edge to pad edge."
+
+  - kind: decoupling-distance
+    id: OPA2210-PREAMP-U2-VPOS-BYPASS
+    severity: must-do
+    board: preamplifier
+    cap_pattern: "^C13$"
+    ic_component: U2
+    ic_pin: V_POS
+    max_mm: 1.5
+    citation: *opa2210_bypass
+    description: "C13, the left channel RIAA stage's 100 nF bypass, within 1.5 mm of U2 pin 8 (V+), pad edge to pad edge."
+
+  - kind: decoupling-distance
+    id: OPA2210-PREAMP-U3-VPOS-BYPASS
+    severity: must-do
+    board: preamplifier
+    cap_pattern: "^C80$"
+    ic_component: U3
+    ic_pin: V_POS
+    max_mm: 1.5
+    citation: *opa2210_bypass
+    description: "C80, the VGND follower's 100 nF bypass, within 1.5 mm of U3 pin 8 (V+), pad edge to pad edge."
+
+  - kind: decoupling-distance
+    id: OPA2210-AMP-U1-VPOS-BYPASS
+    severity: must-do
+    board: amplifier
+    cap_pattern: "^C4$"
+    ic_component: U1
+    ic_pin: V_POS
+    max_mm: 1.5
+    citation: *opa2210_bypass
+    description: "C4, the buffer and filter stage's 100 nF bypass, within 1.5 mm of U1 pin 8 (V+), pad edge to pad edge."

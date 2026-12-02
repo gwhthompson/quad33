@@ -1,0 +1,9 @@
+%TF.GenerationSoftware,tscircuit,circuit-json-to-gerber,0.0.78*%
+%TF.CreationDate,2026-08-05T00:00:00.000Z*%
+%TF.SameCoordinates,Original*%
+%TF.FileFunction,Paste,Bot*%
+%TF.FilePolarity,Positive*%
+%FSLAX46Y46*%
+%MOMM*%
+G04 fixture stub — attribute header only; this gate reads attributes, not image data*
+M02*

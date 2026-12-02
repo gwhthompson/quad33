@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GATES_NOT_RUN: check:defect-registry,check:citations,check:spice-acceptance,check:amplifier-netlist
+  FINGERPRINT_SET: sources-as-runs-2026-12-01
+
+jobs:
+  build-and-check:
+    name: Build and check
+    if: github.repository == 'gwhthompson/quad33'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      - name: Toolchain pins match the installed tscircuit
+        run: bun scripts/sync-tscircuit-pins.ts --check
+
+      - name: Build the boards
+        run: bun run build
+
+      - name: The build leaves the committed files unchanged
+        run: git diff --exit-code
+
+      - name: Type check
+        run: bun run typecheck
+
+      - name: The boards' PCB and schematic drawings match the committed snapshots
+        run: bun run snapshot
+
+      - name: Fabrication gates
+        run: bun run check:fab --no-bom --skip "$GATES_NOT_RUN"
+
+      - name: Fingerprint compare
+        run: bun run scripts/fab-fingerprint.ts --compare resources/dfm/fab-fingerprints.json --set "$FINGERPRINT_SET"
+
+      - name: Unit tests
+        run: bun run test
+

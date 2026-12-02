@@ -1,0 +1,24 @@
+%TF.FileFunction,Copper,L2,Inr*%
+%TF.FilePolarity,Positive*%
+%FSLAX46Y46*%
+%MOMM*%
+G04 check:gerber-erc fixture — minimal 2-net 4-layer board*
+G01*
+%LPD*%
+%ADD10C,0.001000*%
+%ADD12C,0.550000*%
+D10*
+G36*
+X-6000000Y-4000000D02*
+X6000000Y-4000000D01*
+X6000000Y4000000D01*
+X-6000000Y4000000D01*
+X-6000000Y-4000000D01*
+G37*
+%LPC*%
+D10*
+G04 DEFECT: the antipad around the VCC barrel is missing — the GND plane floods it*
+%LPD*%
+D12*
+X1500000Y0D03*
+M02*

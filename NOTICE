@@ -1,0 +1,57 @@
+Quad 33 boards
+Copyright (c) 2026 George Thompson
+
+This file says which licence covers which files. The CC BY 4.0 heading names
+kinds of file wherever they sit, and everything else is under MIT. The
+third-party rows and the list of what is not covered take precedence over both.
+
+
+MIT (SPDX: MIT), in LICENSE
+
+- The code, board sources and data: boards/, imports/, scripts/, fixtures/,
+  simulation/, tools/board-query/, .claude/, .github/, resources/readme/unit-system.circuit.tsx,
+  resources/dfm/fab-fingerprints.json and the configuration files at the root.
+- The fabrication files the build makes from those sources.
+- simulation/original/: TONE.cir, traced by George Thompson from Quad drawing
+  M.12065, and disc-path.cir, built from it. The circuit is Quad's design.
+
+
+CC BY 4.0 (SPDX: CC-BY-4.0), in LICENSE-docs
+
+- The written documents: every Markdown (.md) file.
+- The photographs, renders and figures: every .webp and .svg file, except the
+  parts of them listed under the two headings below.
+- The measured data under resources/build/.
+
+
+Third-party parts, under their own licences
+
+- resources/fonts/lettering/: Bench Gothic, a Modified Version of Routed Gothic
+  by Darren Embry, under the SIL Open Font License 1.1 (SPDX: OFL-1.1). The
+  licence and copyright notices are OFL.txt and COPYRIGHT.txt in that folder.
+- boards/tscircuit/silk/lettering-glyphs.gen.ts: Bench Gothic's outlines in
+  another format, so a Modified Version of the font under the SIL Open Font
+  License 1.1 (resources/fonts/lettering/OFL.txt).
+- The lettering inside the board drawings (boards/tscircuit/__snapshots__/
+  and resources/readme/unit-system.svg): tscircuit's alphabet font, embedded
+  by the drawing tool. Copyright (c) 2024 tscircuit Inc., MIT.
+
+
+Not covered by this repository's licences
+
+- The QUAD lettering, which copies the marking of Quad's original cards.
+  boards/tscircuit/silk/quad-geometry.ts and quad-silk.tsx draw it, and it
+  appears on the boards and in their fabrication files, renders and
+  photographs.
+- The catalogue parts and makers' marks shown in the board pictures in
+  resources/readme/, the transformer's label among them. The part bodies come
+  from EasyEDA's part library through tscircuit's model server, and they and
+  the marks remain their owners'.
+
+
+Trade marks
+
+Quad and Quad 33 are trade marks of their owner. This is an independent
+project. It is not made, endorsed or supported by Quad or its owners. No scan,
+page or crop of Quad's circuit diagram M.12065, card drawings or service data
+is included.

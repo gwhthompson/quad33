@@ -1,0 +1,141 @@
+* v2lite-v14 final-v14 card_c47.patch (freeze14, 4 Oct 2026): final-v14 is final-v13 with George's 30 Sep and 4 Oct decisions: the Sallen-Key filter retuned for the driven DAC state (refit14's cC: R12 [R_S1] 4.64 k, R13 [R_S2] 3.01 k, R14 [R_S3] 140 k, Yageo RT0603 0.1 % 25 ppm), R4 [R_A4] 1.2 k, C6 [C_A6] 1000 uF from HT to 0 V, and in the mute files a hold on comparator A, C55 [C_MH] 100 nF and R60 [R_MH] 1 M, with R56 [R_MX] at final-v13's 3.3 k (mute wording on this line: freeze14b, 5 Oct 2026). final-v13's file (sha256 968e04cac9c4...) follows; where it conflicts, this header and the final-v14 lines below supersede it.
+* v2lite-v13 final-v13 card_c47.patch (freeze13, 28 Sep 2026): final-v13 is final-v12 with v12-verify's fixes (George, 28 Sep 2026): C35, 1 nF C0G across R17 (finger A6 to U2's -IN), which removes U2's conditional crossing with Treble at full cut and heavy mesh wiring; R14 126 k 0.1 % named as Vishay TNPW0603126KBEEA, with its fallback recorded; C31's polarity recorded; C33 settled for its DC-bias loss (its line below). final-v12's file (sha256 bf0206b9bbd3...) follows; where it conflicts, this header and the final-v13 notes below supersede it.
+* v2lite-v12 final-v12 card_c47.patch (freeze12, 28 Sep 2026): final-v12 is final-v11 with the tone stage A2F (George, 28 Sep 2026), as card_c47.inc's final-v12 header; this AC view carries U2 as E4 (the harness maps it to the OPA2210 macromodel) and leaves C2's leakage out, as final-v11's did. Join one of chassis_mesh_{pressed,flat,boost}.inc after this patch (in place of final-v11's chassis_mesh.inc). final-v11's file (sha256 7b4cb4b8a045...) follows; where it conflicts, this header and the final-v12 notes below supersede it.
+* v2lite-v11 final-v11 card_c47.patch: final-v11 is final-v10 with C2 the Vishay 013 RLC and its leakage modelled (George, 28 Sep 2026); this AC view leaves the leakage (c2_leakage.inc, 3.125 Mohm across 47 uF) out, as joined it moves the response by at most 0.5 mdB (at 5 Hz); final-v10's file (sha256 23c4114abc2f...) follows.
+* v2lite-v10 final-v10 card_c47.patch (George, 28 Sep 2026): final-v10 is final-v9 with C2 a 47 uF aluminium electrolytic
+*      (George, 28 Sep 2026): C2 Panasonic EEUFR1E470B 47 uF 25 V, +-20 %, 105 C 5000 h, 5 x 11 mm, leads formed to
+*      5 mm (the same part as the board's C6), in place of the KEMET R60DR5220AA40K 22 uF PET; filter and every other
+*      value unchanged. final-v9's file (sha256 a3d054a2f81e...) renamed from card_c22.patch to card_c47.patch. final-v9's
+*      header follows; where it conflicts, this header supersedes it.
+* v2lite-v9 final-v9 card_c22.patch (tools/derive_v9.py, 26 Sep): final-v8's file (sha256 19aa9ae11b8d...) with C_BIN 47 pF
+*      C0G from U1B's +IN pin to 0 V (George's ruling, 26 Sep evening). final-v8's header follows; where it conflicts,
+*      this header and the final-v9 note at C_BIN supersede it.
+* v2lite-v8 final-v8 card_c22.patch (tools/derive_v8.py, 26 Sep): final-v7's file (sha256 434052f9c79e...) with R_BIN 1 k at U1B's +IN and the TLV1822's R_MBO
+*      (George's rulings, 26 Sep evening). final-v7's header follows; where it conflicts, this header and the final-v8
+*      notes below supersede it.
+* v2lite-merge final-v7 card_c22.patch, AC view (harness bench.py patch against chain_base.cir) (tools/derive_v7.py, 26 Sep): final-v5's file (sha256 4d2f470f4653...)
+*      with the filter's six element lines from v2lite-filter-opts vA3 (sha256 77d83cd1e9f3...) and U1A's gain stage
+*      from v2lite-gain final-v6b-g8p76 (sha256 48cda1c497c2...), its R_GF built as R_GF1 1 k + (R_GF2 1 k || R_GF3 3.65 k).
+*      Option c22: C2 KEMET R60DR5220AA40K 22 uF, filter-board R15/R16 as fitted. final-v5's header follows; where it names
+*      final-v4's title or unity U1A, this header and the notes below supersede it.
+* id: v2lite-final-v13-c47
+* title: amp card v2-lite final-v4 (final-v3 with the PNP LED driver, R_LED 2.2k), option c47, AC view (harness bench.py patch against chain_base.cir): final-v2's signal path unchanged (v2lite-freeze/final-v2/card_c22.patch), the relay and JFET dropped, mute-c c7 in its play state, and the final-v3 part swaps. C2 Vishay BCcomponents 013 RLC MAL201336479E3 47 uF 25 V aluminium electrolytic, +-20 %, 85 C, 8.2 x 11 mm, 5.0 mm pitch (final-v11; was Panasonic EEUFR1E470B in final-v10 and KEMET R60DR5220AA40K 22 uF PET +-10 %, 63 V DC before); filter-board R15/R16 at their metered 4.62 / 4.58 k (metered-L.patch / metered-R.patch). The transient view of the same card is card_c47.inc with c2_leakage.inc, mute_c1702.inc and photorelays_c.inc; v2lite-final4/tools/check_v4.py asserts the shared values agree. Join chassis_mesh.inc after this patch.
+* respin: yes
+* op-amps: E3 = U1A, E5 = U1B (one OPA2210 dual); final-v12: E4 = U2 (OPA210 single)
+@both
+-C_A1
+-R_A5
+-E3
+-R_A4
+-C_A2
+C_A1 amp_in sp 470n
+R_A5 sp vgl 1meg
+C_SP sp vgl 22p
+E3 a1o 0 sp fbn 1e7
+* final-v12: R8 (R_GF1) deleted; R9 (R_GF2) and R10 (R_GF3) run a1o to fbn
+R_GF2 a1o fbn 1k
+R_GF3 a1o fbn 3.65k
+R_GG fbn fbc 1k
+C_GG fbc 0 470u
+C_S1 tout sa 1.2u
+C_S2 sa sb 300n
+C_S3 sb sq 600n
+* final-v14: R12 [R_S1] 4.64 k (was 4.99 k), Yageo RT0603BRD074K64L 0.1 % 25 ppm thin film 0603 (JLC C861444, extended): refit14's cC, the filter re-fitted halfway for the 31.5 Hz worst case at this unit's metered volume tracks (George, 4 Oct 2026)
+R_S1 sa vgl 4.64k
+* final-v14: R13 [R_S2] 3.01 k (was 3.65 k), Yageo RT0603BRD073K01L 0.1 % 25 ppm thin film 0603 (JLC C705772, extended; a new line: R_GF3 keeps the 3.65 k line C705773): refit14's cC (George, 4 Oct 2026)
+R_S2 sb aout 3.01k
+* final-v14: R14 [R_S3] 140 k 0.1 % 25 ppm thin film 0603, Yageo RT0603BRD07140KL (JLC C861125, extended): refit14's cC (George, 4 Oct 2026). It retires final-v13's Vishay 126 k TNPW0603126KBEEA (C4196692) and its fallback pair (Yageo 124 k C861097 plus 2.00 k C728588)
+R_S3 sq vgl 140k
+* final-v8: R_BIN 1 k in series with U1B's +IN, between the filter node sq (C_S3 / R_S3) and the pin (sqi): Yageo
+*      RT0603BRD071KL 0.1 % thin film (JLC C110776, the 1 k line already on the card; George 26 Sep, on v7-review's
+*      suggestion). It caps the current a hard overload can push into the pin (OPA2210 signal inputs 10 mA abs max).
+R_BIN sq sqi 1k
+* final-v9: C_BIN 47 pF C0G from U1B's +IN pin (sqi) to 0 V: Samsung CL10C470JB8NNNC 0603, +-5 %, 50 V (JLC C1671, basic;
+*      George 26 Sep). R_BIN alone cut U1B's phase margin from 71.8 to 42.9 deg against the 60 deg gate (v2lite-v8
+*      out/logs/stab_opts.log, none / frozen, 470 pF); v2lite-v8's option run with this capacitor gave 69.6 deg (cg47).
+C_BIN sqi 0 47p
+E5 aout 0 sqi aout 1e7
+* final-v14: R4 [R_A4] 1.2 k (was 47 ohm), Vishay MRS25000C1201FCT00, MRS25 1 % 0.6 W axial (Farnell 9465251), the same family as the 47 ohm it replaces (George, 30 Sep 2026: no make-up gain; claims file, the R4 note)
+R_A4 aout apost 1.2k
+C_A2 apost xm 47u
+* ESD, do not fit: a SOD-323 footprint for a Nexperia PESD12VL1BA (12 V bidirectional TVS, JLC C38558) from J1.A4 (x4)
+*      to 0 V. A layout and BOM note (George 26 Sep), not an element of this netlist.
+R_VG1 ht vgl 22k
+R_VG2 vgl 0 22k
+C_VG5 vgl 0 100u
+D_VGC vgl ht DBAT54
+.model DBAT54 D(IS=1e-7 N=1.344 RS=3.2 CJO=10p M=0.33 VJ=0.3 BV=30 IBV=1e-6)
+* final-v12: R1 to R3 (R_TM5 to R_TM7) removed; A5 to A7 are driven by the tone stage (block at the end)
+* ---- mute c7 in play. R_MREC stands where the transient view's harness source V_REC sits (xm to xr).
+R_MREC xm xr 1m
+* Form A, Panasonic AQY221N2S, closed: RON 12.5 ohm max at IF 5 mA, 25 C (ASCTB156E p.2); open-state C and leakage as the
+* transient view (shorted by RON here)
+R_MFA xr x4 12.5
+C_MFA xr x4 1.5p
+R_MFAL xr x4 60meg
+* Form B, IXYS CPC1117N, open: the transient view's C(V), 72p x sgn(v) x ((1 + |v| / 1.3)^0.65 - 1), linearised at 0 V bias
+* (xr sits at 0 V DC): dQ/dV = 72p x 0.65 / 1.3 = 36 pF; leakage 1 uA at 60 V as 60 Mohm
+C_MCFB xr 0 36p
+R_MFBL xr 0 60meg
+* final-v4 LED driver lit (mute_c1702.inc's block, v2lite-final4/tools/derive_v4.py): the SS8550 saturated, its base network
+* sunk by comparator B (final-v8: the TLV1822, mute_c1822.inc CMP1822 typical, I = 30 mA x tanh(v / 1.0 V): 33.3 ohm
+* small-signal at 0.13 mA; the TLV1702 fallback's CMP1702 gave 7.5 ohm, 20 mA x tanh(v / 0.15 V); its
+* 10 pF output capacitance); R_LED 2.2k, the AQY221N2S LED, the CPC1117N LED, the string's foot at 0 V
+Q_MLS m_lc m_lb ht Q8550
+R_MLBE m_lb ht 47k
+R_MLB m_lb m_bo 100k
+R_MBO m_bo 0 33.3
+C_MBO m_bo 0 10p
+R_LED m_lc m_led 2.2k
+D_LA m_led m_lm DLAQY
+D_LB m_lm m_li DLCPC
+V_LI m_li 0 DC 0
+.model Q8550 PNP(IS=1.5e-13 BF=200 VAF=100 IKF=0.8 XTB=1.5 BR=4 NE=1.5 ISE=1e-14 RB=10 RC=0.1 RE=0.1 CJE=60p CJC=30p TF=0.5n TR=250n XTF=3 VTF=2 ITF=1)
+.model DLCPC D(IS=6.4e-16 N=1.6 RS=3 CJO=20p)
+.model DLAQY D(IS=8.5e-16 N=1.5 RS=0.47 CJO=20p)
+* ---- final-v3 part swaps and additions (as card_c47.inc): BAT54C,215 clamp model above; TLV1702 decoupling; photorelay
+* input-to-output capacitances
+C_MDEC ht 0 100n
+C_IOA1 m_led xr 0.75p
+C_IOA2 m_lm x4 0.75p
+C_IOB1 m_lm xr 0.75p
+C_IOB2 m_li 0 0.75p
+* ======== final-v12: the tone stage (A2F, a2-final tools/cand2.py; George, 28 Sep 2026) ========
+* U2 is an inverting stage between U1A and the Sallen-Key that drives the M12029 tone mesh on fingers A5 to A7 and
+*      restores Bass, Treble, Balance and Cancel: A5 is fed from U1A's output through R16 and C31; A6 is the summing node
+*      into U2's -IN through R17, with C32 from OUT to -IN; A7 is fed from OUT through R18; R19 and R20 (A7 to A6, A5 to
+*      A6) keep a DC path round U2 and a defined A5 when the mesh or a Cancel contact is open (a2-review); U2's +IN sits on
+*      its own VGND reference tp (R21 from the passive VGND node vgl, C33 to 0 V), so the Sallen-Key's current into vgl is
+*      not amplified; C34 decouples U2 at the package. U1A keeps 1 + 784.95 / 1 k = 1.78495 (R9 || R10, R8 deleted); U2
+*      carries the rest of the card's gain and inverts (x -1.56 at Cancel pressed).
+* U2: TI OPA210IDR, SOIC-8 single (JLC C2859316; a2-parts: no leadless single meets the noise bar). Model as a2-final
+*      scored it: transient view OPATRAN (models_fade.inc, the fading integrator U1A uses); AC, noise and stability views
+*      the harness's E4, mapped to TI's OPA2210 macromodel (simulation/spice/models/OPA2210_pspice_ngspice.lib, subckt
+*      OPAx210): OPA210 and OPA2210 are one die and one data sheet (SBOS924H, OPAx210; IQ 2.5 mA max per amplifier).
+* Refdes: new parts continue from the card's next free numbers (R16, C31, U2); a2-final's element names in brackets.
+* U2 [E4], a2-final's ideal-op-amp line (the harness maps E4 to the macromodel)
+E4 tout 0 tp tinv 1e7
+* R16 [R_TN5] 200 ohm 1 %, U1A's output to the A5 feed
+R_A16 a1o p5x 200
+* C31 [C_BK5] 47 uF aluminium electrolytic, 20 %, in series at finger A5 (a2-review's fix); + terminal to finger A5 (node p5, silk '+'; v12-verify), the line's node order is not its polarity
+C_A31 p5x p5 47u
+* C32 [C_TNC] 100 pF C0G 5 %, U2 OUT to -IN
+C_A32 tout tinv 100p
+* R18 [R_TN7] 330 ohm 1 %, U2 OUT to finger A7
+R_A18 tout p7 330
+* R17 [R_TN6] 330 ohm 1 %, finger A6 to U2 -IN (a2-final's 'at least 86 deg to 2.2 nF' did not hold with Treble at full cut: a conditional crossing from about 0.8 nF per finger, oscillation from about 2.1 nF; v12-verify. C35 closes it)
+R_A17 p6 tinv 330
+* C35 1 nF C0G 5 % 50 V 0603, Samsung CL10C102JB8NNNC (JLC C163508, extended), across R17: a lead at U2's -IN that removes the conditional crossing (v12-verify stab/op/fix17.log; George, 28 Sep 2026)
+C_A35 p6 tinv 1n
+* R21 [R_TNP] 100 k 1 %, +IN reference from the passive VGND
+R_A21 vgl tp 100k
+* C33 [C_TNP] 1 uF X7R 10 % 50 V 1206, Samsung CL31B105KBHNNNE (JLC C1848, basic), +IN reference to 0 V. It sits at about 7.5 V, where Samsung's DC-bias characteristic for this part gives +0.7 % (1.007 uF), so 1 uF holds in circuit. final-v12's part, the 0603 25 V CL10B105KA8NNNC (C29936), gives -31.2 % there (0.69 uF), which cost the 31.5 Hz end-of-life worst case 0.005 dB and hum at U2's +IN 3.2 dB (weblib.samsungsem.com DC-bias data, 28 Sep 2026; freeze13, README).
+C_A33 tp 0 1u
+* C34 [C_DEC4] 100 nF X7R, U2's HT decoupler at the package
+C_A34 ht 0 100n
+* R19 [R_X] 470 k 1 %, finger A7 to A6 (a2-review's fix)
+R_A19 p7 p6 470k
+* R20 [R_Y] 470 k 1 %, finger A5 to A6
+R_A20 p5 p6 470k
+* final-v14: C6 [C_A6] 1000 uF 25 V Panasonic EEUFR1E102 from HT to 0 V (see card_c47.inc). The AC harness's HT source is ideal, so it moves no response here; a PSRR deck that puts a source impedance in front of HT must carry C6 once (psrr14.py replaces this line by name)
+C_A6 ht 0 1000u

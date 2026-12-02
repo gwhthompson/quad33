@@ -1,0 +1,14 @@
+{
+  "class": "copper-edge",
+  "consumer": "checkCopper",
+  "pending": false,
+  "includeOpen": false,
+  "description": "General signal-copper-to-board-edge floor (check:copper copper-to-edge phase) \u2014 the structural close for JLCDFM round-1 class 2, 'pad-to-board-edge 0 mm', which produced 18 dangers on the preamplifier and 28 on the disc-adapter when edgeGap defaulted to 0 and the router would have cut through the J1 fingers. That class was closed by a DESIGN change (edgeGap={0.5} on both J1s) and by JLCDFM's own grading; until this rule existed nothing in the repo MEASURED it, so a regression, a new near-edge feature, or an edge the setback prop does not govern (a slit routed up into the board, a corner radius) would pass silently. Only the mains-domain edge phase existed, and it sees mains nets only. DEFECT: a signal pad (net SIG) whose copper edge is 0.100 mm from the outline of a 10x10 mm board \u2014 below the 0.30 mm JLCPCB copper-to-edge capability floor, must hard-fail. CLEAN: the identical pad at 0.500 mm, which is exactly the deliberate edge-connector setback every intentionally-near-edge feature on these boards uses, must be silent. Edge-connector fingers are NOT special-cased anywhere in the rule: they measure 0.5000 mm and clear both tiers on their own numbers.",
+  "defect": {
+    "minHard": 1,
+    "rule": "copper-to-edge"
+  },
+  "clean": {
+    "maxHard": 0
+  }
+}

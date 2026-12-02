@@ -1,0 +1,14 @@
+{
+  "class": "npth-edge",
+  "consumer": "checkCopper",
+  "pending": false,
+  "includeOpen": false,
+  "description": "Drilled hole \u2192 board outline (check:copper hole-to-edge phase). The PSU north M3 mounting holes once sat 0.40 mm from the routed edge \u2014 a cracking risk at standoff torque that passed every gate, because no NPTH-to-edge rule existed; the holes were moved to a 2.00 mm laminate web. DEFECT: reproduces that exact geometry \u2014 a \u00d83.2 NPTH whose wall is 0.40 mm from a 10x10 mm board outline, below the 0.50 mm hard floor (repo standard: set above the rejected 0.40, equal to JLC.fingerSetbackMm), must hard-fail. CLEAN: the same hole with a 2.10 mm web, clear of the 2.00 mm soft target, must be silent. Board name is the folder name so no mains-domain config applies; the phase returns early when a fixture carries no drilled holes, so it never adds skips to the other classes.",
+  "defect": {
+    "minHard": 1,
+    "rule": "npth-to-edge"
+  },
+  "clean": {
+    "maxHard": 0
+  }
+}

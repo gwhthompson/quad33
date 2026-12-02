@@ -1,0 +1,13 @@
+{
+  "class": "deck-value-divergence",
+  "consumer": "checkDeckValues",
+  "pending": false,
+  "description": "A SPICE acceptance deck models component values the board no longer carries, so the suite stays green while certifying a circuit that is not the one being fabbed. Shipped twice (amplifier-supply-rejection.cir 4.7/9.4 uF pre-ADR-036; tape-adapter-streamer-response.cir 1.5 uF vs 0.47 uF) and was caught both times only by a hand docs-sweep. DEFECT: mini.cir models C_CPL 4.7u against a 2.2u board part (netlist-resolved) and C_SK 220n against a 470n MPN-resolved part -> 2 hard value-divergence findings. CLEAN: the same deck with both values matching -> 0 hard. Board netlist, map and acceptance manifest are byte-identical across the twins, so the deck values are the only variable.",
+  "defect": {
+    "minHard": 2,
+    "rule": "value-divergence"
+  },
+  "clean": {
+    "maxHard": 0
+  }
+}

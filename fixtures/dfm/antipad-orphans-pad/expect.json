@@ -1,0 +1,14 @@
+{
+  "class": "antipad-carve-orphans-pad",
+  "consumer": "checkCopper",
+  "pending": false,
+  "includeOpen": false,
+  "description": "F-A: the net-blind inner-plane antipad carve deletes a pad's SOLE copper bond. normalize-pours.ts carves an antipad at every plated hole on every inner plane, regardless of net, to close F0 (the pour solver never carves pcb_plated_hole, so both inner planes flood over every barrel and short GND to HT). Its header justified carving unconditionally with the design assumption 'no plated hole is relied on for inner-plane bonding anywhere in this project' \u2014 false for exactly one pad. PSU C5.pin1 (HT_RAW reservoir +, pcb_plated_hole_16) carries no pcb_trace at all; measured on the shipped artifact, pre-carve its barrel contacted pcb_copper_pour_0 (inner1, GND \u2014 the F0 short) AND pcb_copper_pour_1 (inner2, HT_RAW \u2014 its only real bond), and post-carve it contacted nothing. It shipped floating and every pre-existing gate passed it: JLCDFM is netlist-blind, and check:copper's open check delegates to circuit-json-to-connectivity-map, which is netlist-derived and answered areAllIdsConnected=true for all 7 HT_RAW pads. DEFECT: a plated hole on net HT whose only bond is the same-net inner2 plane flood (the second HT pad sits on a same-net TOP pour, which the carve never touches, so it is legitimately bonded and is not itself a finding) \u2014 must be flagged. CLEAN: the identical board with an explicit same-net stitch via touching the hole, which survives the carve \u2014 must be silent, and the F0 carve must still be applied to it. The predicate counts only bonds that SURVIVE the carve, which makes it idempotent: it returns the same verdict before and after the CAM pass, so re-running CAM cannot defeat it.",
+  "defect": {
+    "minHard": 1,
+    "rule": "pad-unbonded"
+  },
+  "clean": {
+    "maxHard": 0
+  }
+}

@@ -1,0 +1,89 @@
+* Preamplifier M12019, the RIAA stage's loop with TI's OPA2210 model, broken by a single voltage
+* injection. ngspice writes the loop gain's real and imaginary parts, and
+* scripts/post_phase_margin.py unwraps the phase, finds the unity-gain crossover and requires a
+* phase margin above 60 degrees (88.2 degrees at 15.3 MHz on the last run). It also fails a loop
+* whose phase passes -180 degrees while its gain is above 0 dB. At crossover the network the
+* injection drives is only about four times the model's output impedance, so the figure may be
+* out by about 15 degrees, which still clears the limit.
+*
+* Run: bun run check:spice-acceptance --only preamplifier-phase-margin.cir
+*      or, from simulation/spice, ngspice -b preamplifier-phase-margin.cir
+
+.include models/OPA2210_pspice_ngspice.lib
+
+V_HT   ht   0  DC 15
+V_VGND vgnd 0  DC 7.5
+C_byp_ht  ht 0 100n
+C_bulk_ht ht 0 47u
+
+* === Cartridge silenced (we inject only via V_INJ) ===
+V_CART  cart_src 0 DC 0 AC 0
+R_CART  cart_src cart_coil 485
+L_CART  cart_coil cart_sig 550m
+R_DRAIN cart_sig 0 150k
+R_IN    cart_sig 0 68k
+C_CABLE cart_sig 0 150p
+C_IN    cart_sig cart 470n
+R_bias  cart vgnd 1MEG
+
+* === STAGE 1 op-amp output → loop break ===
+X_OPA1 cart inv1 ht 0 opamp_out_real OPAx210
+
+* Single-voltage-injection loop break:
+*   L_break = 1G  (DC pass, AC block — keeps op-amp DC bias correct)
+*   C_inject = 1G (AC pass, DC block — couples V_INJ at AC only)
+L_break  opamp_out_real fb_loop_in 1G
+C_inject ac_inj         fb_loop_in 1G
+V_INJ    ac_inj 0 DC 0 AC 1
+
+* Stage 1 feedback network — fed from fb_loop_in (the broken loop AC source)
+R1_fb fb_loop_in mid 64.9k
+C1_fb fb_loop_in mid 49.2n
+R2_fb mid inv1 5.36k
+C2_fb mid inv1 14.0n
+R0_fb inv1 r0c0 196
+C0_fb r0c0 vgnd 470u
+R3_hf fb_loop_in riaa_out 768
+C3_hf riaa_out 0 1.8n
+
+* === STAGE 2: realistic load for Stage 1 (single-stage 3rd-order SK) ===
+C4_sk riaa_out n4 470n
+RA_sk n4 vgnd 16.5k
+C_SK1 n4 sk_a 470n
+RB_sk sk_a sk_out 7.5k
+C_SK2 sk_a sk_b 470n
+RC_sk sk_b vgnd 61.9k
+X_OPA2 sk_b sk_out ht 0 sk_out OPAx210
+R_load sk_out vgnd 100k
+
+.control
+set klu
+option chgtol=1e-16 trtol=1.0 rshunt=1e12
+
+op
+echo ""
+echo "=== DC operating point — confirm Stage 1 loop closed via L_break ==="
+print v(opamp_out_real) v(fb_loop_in) v(riaa_out) v(sk_out)
+echo ""
+
+ac dec 100 0.1 100MEG
+
+* Loop gain T(jω) = -V_return/V_inject. With V_INJ=1, fb_loop_in carries
+* the injection and opamp_out_real is the return signal. Write
+* frequency, Re{T}, Im{T} so the Python post-processor can compute |T|
+* and unwrapped arg(T) without phase ambiguity.
+*
+* T = -opamp_out_real / fb_loop_in. Negative because the loop is
+* inverting through the op-amp.
+let T = -1 * v(opamp_out_real) / v(fb_loop_in)
+let T_re = real(T)
+let T_im = imag(T)
+
+wrdata /tmp/v5_phase_margin_endtoend.dat T_re T_im
+
+echo ""
+echo "Wrote loop-gain Re{T}, Im{T} to /tmp/v5_phase_margin_endtoend.dat"
+echo "Run scripts/post_phase_margin.py to extract exact PM."
+
+.endc
+.end

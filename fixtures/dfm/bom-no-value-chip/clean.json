@@ -1,0 +1,30 @@
+[
+  {
+    "case": "no-value chip whose mpn_values truth MATCHES the catalogue part",
+    "why": "the live fleet state for 14 of the 15 no-value capacitor lines: board declares nothing, mpn_values says 470 n, catalogue part is 470 n. Must be silent — proving the new resolution path passes correct parts as well as failing wrong ones.",
+    "component": { "name": "C9", "mpn": "ECWFD2W474J", "designedResistance": null, "designedCapacitance": null },
+    "catalogue": { "resistance": null, "capacitance": 4.7e-7, "category": "Capacitors" },
+    "mpnValues": { "ECWFD2W474J": { "kind": "capacitance", "value": 4.7e-7 } }
+  },
+  {
+    "case": "varistor whose catalogue row carries a PARASITIC capacitance",
+    "why": "PSU RV1 (B72207S0271K101). Its catalogue row lists 110 pF@1 kHz — a datasheet parasitic, not a designed value. Nobody declares capacitance= on a MOV, so a naive 'catalogue has a value therefore demand one' rule raises a false alarm here. The category gate (Circuit Protection is not value-typed) must keep this silent. This case is why the rule keys on catalogue CATEGORY and not merely on the presence of a number.",
+    "component": { "name": "RV1", "mpn": "B72207S0271K101", "designedResistance": null, "designedCapacitance": null },
+    "catalogue": { "resistance": null, "capacitance": 1.1e-10, "category": "Circuit Protection" },
+    "mpnValues": {}
+  },
+  {
+    "case": "op-amp — NULL on both sides",
+    "why": "the 20 legitimately value-less lines (ICs, connectors, diodes, beads, switches). No catalogue value and no designed value: nothing to check, and flooding the gate with 20 'uncheckable' rows would train people to ignore it.",
+    "component": { "name": "U1", "mpn": "OPA2210IDRGR", "designedResistance": null, "designedCapacitance": null },
+    "catalogue": { "resistance": null, "capacitance": null, "category": "Amplifiers and Comparators" },
+    "mpnValues": {}
+  },
+  {
+    "case": "board-declared value matching the catalogue within the +/-1% band",
+    "why": "a 4.99k E96 part on a declared 5k (0.2%) must pass — the band deliberately admits nearest-E96-for-round-value declarations while still failing the 1.77% adjacent-E96 gap.",
+    "component": { "name": "R1", "mpn": "RC0603FR-074K99L", "designedResistance": 5000, "designedCapacitance": null },
+    "catalogue": { "resistance": 4990, "capacitance": null, "category": "Resistors" },
+    "mpnValues": {}
+  }
+]

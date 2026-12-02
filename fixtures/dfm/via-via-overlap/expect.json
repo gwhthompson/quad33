@@ -1,0 +1,13 @@
+{
+  "class": "via-via-overlap",
+  "consumer": "checkCopper",
+  "pending": false,
+  "description": "two different-net vias whose 0.55 mm copper annuli overlap (drill edges 0.475 mm apart → DRC blind) — the F1 class",
+  "defect": {
+    "minHard": 1,
+    "rule": "short"
+  },
+  "clean": {
+    "maxHard": 0
+  }
+}

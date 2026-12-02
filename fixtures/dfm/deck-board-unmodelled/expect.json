@@ -1,0 +1,8 @@
+{
+  "class": "deck-board-unmodelled",
+  "consumer": "checkDeckValues",
+  "pending": false,
+  "description": "A board R/C appears in NO deck mapping and is not classified in the manifest's unmodelled: section, so no SPICE gate validates its electrical role and a deck that simply omits a board network passes silently (v5_endtoend once omitted the entire preamp output network this way; the census direction the value scan cannot see). DEFECT: fixtureboard carries C7 100n, mapped nowhere, listed nowhere -> 1 soft board-element-unmodelled. CLEAN: identical board with C7 classified in unmodelled: -> 0. Deck and board are byte-identical twins; the unmodelled: row is the only variable.",
+  "defect": { "softRule": "board-element-unmodelled", "minSoft": 1 },
+  "clean": { "maxHard": 0, "maxSoft": 0 }
+}

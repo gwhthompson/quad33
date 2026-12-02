@@ -1,0 +1,12 @@
+{
+  "class": "invalid-regex",
+  "consumer": "constraintSchema",
+  "pending": false,
+  "description": "a requirement constraint carrying an uncompilable component_pattern — must fail schema validation (hard config error), not silently fall back to literal equality",
+  "defect": {
+    "schemaValid": false
+  },
+  "clean": {
+    "schemaValid": true
+  }
+}

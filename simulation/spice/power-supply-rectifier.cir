@@ -1,0 +1,92 @@
+* Power supply M12032 in an earlier form: a Talema 70003K, a DF06S bridge, a 27 Ohm and 100 uF
+* filter and an ideal 15 V source standing for the regulator. The fitted supply differs (a
+* 70013K, a Schottky bridge with snubbers and no filter), so the deck checks only that the
+* rectifier works: HT_RAW must exceed 18 V (19.36 V on the last run). Its HT2 line reads the
+* ideal source and so always passes. The fitted supply is power-supply-regulator-headroom.cir.
+*
+* Run: bun run check:spice-acceptance --only power-supply-rectifier.cir
+*      or, from simulation/spice, ngspice -b power-supply-rectifier.cir
+
+.options RELTOL=0.003 ITL4=300
+
+* Transformer secondary: 15V RMS parallel, 50Hz
+* R_WIND models the ~20 ohm effective winding impedance (29% regulation)
+V_SEC sec_a_src 0 SIN(0 21.2 50)
+R_WIND sec_a_src sec_a 20
+
+* Bridge rectifier: Vishay DF06S (modelled as 4 diodes)
+D_MR500 sec_a ht_raw D1N4007
+D_MR501 0 sec_a D1N4007
+D_MR502 sec_b ht_raw D1N4007
+D_MR503 0 sec_b D1N4007
+R_WIND2 0 sec_b 0.001
+.model D1N4007 D(IS=7.02e-9 RS=0.03 BV=1000 IBV=5e-8 N=1.45)
+
+* Reservoir: 1000uF Panasonic FR + 100nF bypass
+C_RES ht_raw 0 1000u
+CB_RES ht_raw 0 100n
+
+* Single RC filter stage: HT_RAW -> LDO_IN
+R_F ht_raw ldo_in 27
+
+* LDO input filter (27 ohm + 100uF gives fc=59Hz, -4.6dB at 100Hz)
+C_F ldo_in 0 100u
+* C_IN close to LDO (TI requirement)
+C_IN ldo_in 0 10u
+
+* TPS7A4700 behavioral model (15V, 80dB PSRR at 100Hz)
+* Simple ideal regulator: 15V output
+V_LDO ht2 0 DC 15
+
+* NR cap (1uF — max audio PSRR per TI Fig 11)
+C_NR ht2 0 1u
+
+* Output decoupling (47uF per TI SBVS204F recommendation)
+C_OUT ht2 0 47u
+
+* Load: approximate total board current draw (~25mA)
+R_LOAD ht2 0 600
+
+.control
+* Transient analysis: 200ms to see ripple at steady state
+tran 0.1m 500m
+
+echo "=== Steady-State Voltages (at t=450ms) ==="
+meas tran v_raw find v(ht_raw) at=450m
+meas tran v_ldo_in find v(ldo_in) at=450m
+meas tran v_ht2 find v(ht2) at=450m
+
+echo ""
+echo "=== Ripple (400ms-500ms window) ==="
+meas tran raw_max max v(ht_raw) from=400m to=500m
+meas tran raw_min min v(ht_raw) from=400m to=500m
+meas tran ldo_max max v(ldo_in) from=400m to=500m
+meas tran ldo_min min v(ldo_in) from=400m to=500m
+
+let ripple_raw = raw_max - raw_min
+let ripple_ldo = ldo_max - ldo_min
+echo "Ripple at HT_RAW: $&ripple_raw V"
+echo "Ripple at LDO_IN: $&ripple_ldo V"
+
+* === Acceptance gate (sanity only — V3-era ideal-LDO model) ===
+* V_LDO is an ideal voltage source decoupled from ldo_in (no V_LDO →
+* ldo_in current path), so quantitative ripple-attenuation through the RC
+* pre-LDO stage cannot be extracted reliably here. PSRR validation lives
+* in power-supply-regulator-ripple.cir Part 2 (datasheet analytical bound).
+*
+* Sanity gate: HT_RAW reaches a positive peak (rectifier working) and
+* HT2 holds near 15 V. The HT2 half is a MODELLING PLACEHOLDER — V_LDO IS the
+* ideal 15 V source being measured, so that half is true by construction and
+* load-bearing for nothing (see header). As-built PSU coverage lives in
+* power-supply-regulator-headroom.cir.
+let pass_raw = v_raw gt 18
+let pass_ht2 = (v_ht2 gt 14.9) & (v_ht2 lt 15.1)
+if pass_raw eq 1 & pass_ht2 eq 1
+  echo "** PASS: HT_RAW=$&v_raw V (>18), HT2=$&v_ht2 V (15±0.1) — rectifier + LDO sanity"
+else
+  echo "!! FAIL: HT_RAW=$&v_raw V (need >18), HT2=$&v_ht2 V (need 15±0.1)"
+end
+
+wrdata /tmp/powersupply_v3.dat v(ht_raw) v(ldo_in) v(ht2)
+.endc
+.end

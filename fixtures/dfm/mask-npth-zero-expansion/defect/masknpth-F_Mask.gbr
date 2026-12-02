@@ -1,0 +1,13 @@
+%TF.GenerationSoftware,tscircuit,circuit-json-to-gerber,0.0.79*%
+%FSLAX46Y46*%
+%MOMM*%
+G01*
+%LPD*%
+G75*
+G04 aperture START LIST*
+%ADD38C,3.200000*%
+%TD*%
+G04 aperture END LIST*
+D38*
+X-42000000Y-32000000D03*
+M02*

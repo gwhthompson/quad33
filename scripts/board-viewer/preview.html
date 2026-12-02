@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>runframe preview</title>
+    <style>
+      html, body, #root { margin: 0; padding: 0; height: 100%; }
+    </style>
+    <script>
+      // Bridge: parent (App.tsx) → runframe's published standalone-preview.
+      // The bundle auto-mounts on #root and reads two window globals
+      // (verified at runframe@0.0.1944/dist/standalone-preview.min.js):
+      //   window.CIRCUIT_JSON              — required circuit-json payload
+      //   window.CIRCUIT_JSON_PREVIEW_PROPS — optional CircuitJsonPreview props
+      //
+      // Plain <script> (not type="module") on purpose: Vite's html-proxy
+      // import-analysis chokes on the inline module when the page URL carries
+      // a query param (?board=...). The query string leaks into the
+      // generated `?html-proxy&index=0.js&board=...` filename and Vite then
+      // tries to parse the .js file as having that extension, blowing up with
+      // "Failed to parse source for import analysis". Wrapping in a regular
+      // <script> with async IIFE keeps Vite's hands off this block.
+      ;(async () => {
+        const params = new URLSearchParams(location.search)
+        const board = params.get("board") ?? "amplifier"
+        // nopour=1 strips the full-board GND/HT copper pours before runframe
+        // mounts, so the 2D PCB tab shows crisp hand-routed copper instead of an
+        // orange flood. Cosmetic only (pours are regenerated on the real build);
+        // leave it off for the 3D/CAD tab where the pours read as the ground plane.
+        const nopour = params.get("nopour") === "1"
+        const res = await fetch(`/dist/${board}/circuit.json?t=${Date.now()}`)
+        let cj = res.ok ? await res.json() : {}
+        if (nopour && Array.isArray(cj)) {
+          cj = cj.filter((e) => e?.type !== "pcb_copper_pour")
+        }
+        window.CIRCUIT_JSON = cj
+        window.CIRCUIT_JSON_PREVIEW_PROPS = {
+          defaultActiveTab: "pcb",
+          availableTabs: [
+            "pcb",
+            "schematic",
+            "cad",
+            "assembly",
+            "bom",
+            "circuit_json",
+            "errors",
+          ],
+          showCodeTab: false,
+          showRenderLogTab: false,
+          showRightHeaderContent: true,
+        }
+        const s = document.createElement("script")
+        s.type = "module"
+        s.src = "/runframe-standalone-preview.js"
+        document.head.appendChild(s)
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

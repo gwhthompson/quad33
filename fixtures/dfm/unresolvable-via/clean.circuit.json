@@ -1,0 +1,4 @@
+[
+  { "type": "source_net", "source_net_id": "source_net_0", "name": "GND" },
+  { "type": "pcb_via", "pcb_via_id": "V_OK", "source_net_id": "source_net_0", "x": 0, "y": 0, "outer_diameter": 0.6, "hole_diameter": 0.3 }
+]

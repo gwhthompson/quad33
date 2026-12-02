@@ -1,0 +1,136 @@
+* Preamplifier M12019, one channel with TI's OPA2210 model and the AT-VM95E cartridge: a .noise
+* run from the cartridge to sk_out and an AC sweep of the same chain. scripts/post_noise.py
+* integrates the output noise from 20 Hz to 20 kHz with A-weighting and requires a signal-to-noise
+* ratio of at least 75 dB(A) against 4 mV at 1 kHz (77.1 dB(A) on the last run, from 18.86 uV(A)
+* of output noise). It also requires the input noise at 1 kHz to stay at or below 6 nV/rtHz
+* (4.76 on the last run), which catches a model whose noiseless resistors have lost their patch.
+* The .noise analysis cannot run under KLU, so the control block sets the sparse solver.
+*
+* Run: bun run check:spice-acceptance --only preamplifier-noise.cir
+*      or, from simulation/spice, ngspice -b preamplifier-noise.cir
+
+.include models/OPA2210_pspice_ngspice.lib
+
+V_HT   ht   0  DC 15
+V_VGND vgnd 0  DC 7.5
+C_byp_ht  ht 0 100n
+C_bulk_ht ht 0 47u
+
+* === CARTRIDGE (AT-VM95E) ===
+V_CART cart_src 0 DC 0 AC 4m
+R_CART cart_src cart_coil 485
+L_CART cart_coil cart_sig 550m
+
+R_DRAIN cart_sig 0 150k
+R_IN    cart_sig 0 68k
+C_CABLE cart_sig 0 150p
+
+C_IN cart_sig cart 470n
+R_bias cart vgnd 1MEG
+
+* === STAGE 1: V5.8-THT RIAA (ADR-034; no R_DC — DC closes via R1+R2) ===
+X_OPA1 cart inv1 ht 0 riaa_raw OPAx210
+R1_fb riaa_raw mid 64.9k
+C1_fb riaa_raw mid 49.2n
+R2_fb mid inv1 5.36k
+C2_fb mid inv1 14.0n
+R0_fb inv1 r0c0 196
+C0_fb r0c0 vgnd 470u
+
+R3_hf riaa_raw riaa_out 768
+C3_hf riaa_out 0 1.8n
+
+* === STAGE 2: single-stage 3rd-order SK HP (Self EFV Fig 12.10 class) ===
+C4_sk riaa_out n4 470n
+RA_sk n4 vgnd 16.5k
+C_SK1 n4 sk_a 470n
+RB_sk sk_a sk_out 7.5k
+C_SK2 sk_a sk_b 470n
+RC_sk sk_b vgnd 61.9k
+X_OPA2 sk_b sk_out ht 0 sk_out OPAx210
+
+R_load sk_out vgnd 100k
+
+.control
+* Use sparse solver (KLU does not support .noise per ngspice 46)
+option sparse
+option chgtol=1e-16
+option trtol=1.0
+option rshunt=1e12
+
+op
+echo "DC OP — sanity check"
+print v(cart) v(inv1) v(riaa_raw) v(riaa_out) v(sk_out)
+echo ""
+
+* Two-band .noise — first 20 Hz-20 kHz for integrated audio-band total,
+* then 1-200 kHz for spectrum sample.
+* (ngspice prints "Total integrated noise" line for each .noise call.)
+
+echo "=== AUDIO-BAND .noise sweep (20 Hz - 20 kHz) ==="
+noise v(sk_out) V_CART dec 200 20 20k
+
+echo ""
+echo "=== Integrated noise totals (V RMS, 20 Hz - 20 kHz) ==="
+echo "  per ngspice manual: 'noise2' plot holds the integrated scalars"
+setplot noise2
+print onoise_total inoise_total
+
+* Switch back to spectral density plot for sample readouts
+setplot noise1
+echo ""
+echo "=== Sample spectrum (V/sqrt(Hz)) at canonical audio frequencies ==="
+echo "  Frequencies on the dec-200 grid; closest-actual frequencies emitted:"
+* Build a freq vector for sampling specific points
+let target_log_20 = log10(20)
+let target_log_100 = log10(100)
+let target_log_1k = log10(1000)
+let target_log_10k = log10(10000)
+let target_log_20k = log10(20000)
+let log_lo = log10(20)
+let log_hi = log10(20e3)
+let span = log_hi - log_lo
+let npts = length(onoise_spectrum)
+let idx_20 = floor((target_log_20 - log_lo)/span * (npts-1) + 0.5)
+let idx_100 = floor((target_log_100 - log_lo)/span * (npts-1) + 0.5)
+let idx_1k = floor((target_log_1k - log_lo)/span * (npts-1) + 0.5)
+let idx_10k = floor((target_log_10k - log_lo)/span * (npts-1) + 0.5)
+let idx_20k = floor((target_log_20k - log_lo)/span * (npts-1) + 0.5)
+echo "  npts = $&npts  (dec-200 in 3 decades = ~600 points)"
+echo "  idx_20Hz = $&idx_20"
+echo "  idx_100Hz = $&idx_100"
+echo "  idx_1kHz = $&idx_1k"
+echo "  idx_10kHz = $&idx_10k"
+echo "  idx_20kHz = $&idx_20k"
+
+* Direct frequency-vector access via 'mean(...)' over a 1-pt window
+echo ""
+echo "  Output noise spectrum:"
+* We can subscript by index via the form vector[index]
+print onoise_spectrum[$&idx_20]
+print onoise_spectrum[$&idx_100]
+print onoise_spectrum[$&idx_1k]
+print onoise_spectrum[$&idx_10k]
+print onoise_spectrum[$&idx_20k]
+
+echo ""
+echo "  Input-referred noise spectrum:"
+print inoise_spectrum[$&idx_20]
+print inoise_spectrum[$&idx_100]
+print inoise_spectrum[$&idx_1k]
+print inoise_spectrum[$&idx_10k]
+print inoise_spectrum[$&idx_20k]
+
+* Dump for python post-processing
+wrdata /tmp/v5_noise.dat onoise_spectrum inoise_spectrum
+
+* AC transfer (sk_out / cart_src) so post_noise.py can compute the chain gain
+* at 1 kHz and reference the integrated output noise to the 4 mV cartridge EMF.
+* Safe to run after .noise — separate plots (verified 2026-07-09).
+ac dec 100 10 100k
+wrdata /tmp/v5_noise_ac.dat v(sk_out) v(cart_src)
+
+echo "** PASS: noise spectrum + AC transfer written (gate via scripts/post_noise.py)"
+
+.endc
+.end

@@ -1,0 +1,13 @@
+{
+  "class": "wire-via-overlap",
+  "consumer": "checkCopper",
+  "pending": false,
+  "description": "a different-net wire passing through a full-stack via barrel",
+  "defect": {
+    "minHard": 1,
+    "rule": "short"
+  },
+  "clean": {
+    "maxHard": 0
+  }
+}

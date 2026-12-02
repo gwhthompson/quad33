@@ -1,0 +1,8 @@
+%FSLAX46Y46*%
+%MOMM*%
+G04 defect: legend stroke sitting ON the pad (silk-to-pad < 0.13mm)*
+%ADD10C,0.150000*%
+D10*
+X-300000Y0D02*
+X300000Y0D01*
+M02*

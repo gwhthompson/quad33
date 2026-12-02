@@ -1,0 +1,19 @@
+%FSLAX46Y46*%
+%MOMM*%
+G04 defect arm — silk-over-via-HOLE (JLCDFM r4 finding 1, power-supply)*
+G04 D25 = 0.1875mm, the aperture the shipped PSU legend actually used*
+%ADD25C,0.187500*%
+D25*
+G04 --- PSC5 polarity "+" VERBATIM from dist/fab/power-supply/power-supply-F_SilkScreen.gbr*
+G04 (lines 3274-3277 of the 2026-07-28 export). Lower vertical stroke ends 0.0255mm*
+G04 from pcb_via_0's Ø0.2 drill at (23.7, -8.0) -> 1 hard silk-to-hole finding.*
+X023723128Y-07240117D02*
+X023723128Y-07782037D01*
+X023975366Y-07511074D02*
+X023470906Y-07511074D01*
+G04 --- NPTH arm: stroke centreline 1.75mm from pcb_hole_1 (Ø3.2 at -42,-32),*
+G04 so ink edge is 1.75-0.09375-1.6 = 0.0563mm from the drill -> 1 hard finding.*
+G04 Samples land exactly on x=-42 (span 2.000mm, 0.05mm step).*
+X-043000000Y-30250000D02*
+X-041000000Y-30250000D01*
+M02*

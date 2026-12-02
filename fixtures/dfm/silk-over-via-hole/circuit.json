@@ -1,0 +1,23 @@
+[
+  {
+    "type": "pcb_via",
+    "pcb_via_id": "pcb_via_0",
+    "x": 23.7,
+    "y": -8,
+    "hole_diameter": 0.2,
+    "outer_diameter": 0.55,
+    "layers": ["top", "inner1", "inner2", "bottom"],
+    "from_layer": "top",
+    "to_layer": "bottom"
+  },
+  {
+    "type": "pcb_hole",
+    "pcb_hole_id": "pcb_hole_1",
+    "pcb_component_id": null,
+    "hole_shape": "circle",
+    "hole_diameter": 3.2,
+    "x": -42,
+    "y": -32,
+    "is_covered_with_solder_mask": false
+  }
+]

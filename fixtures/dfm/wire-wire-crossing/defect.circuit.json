@@ -1,0 +1,70 @@
+[
+  {
+    "type": "source_net",
+    "source_net_id": "NA",
+    "name": "NETA"
+  },
+  {
+    "type": "source_net",
+    "source_net_id": "NB",
+    "name": "NETB"
+  },
+  {
+    "type": "source_trace",
+    "source_trace_id": "STA",
+    "connected_source_net_ids": [
+      "NA"
+    ],
+    "connected_source_port_ids": []
+  },
+  {
+    "type": "source_trace",
+    "source_trace_id": "STB",
+    "connected_source_net_ids": [
+      "NB"
+    ],
+    "connected_source_port_ids": []
+  },
+  {
+    "type": "pcb_trace",
+    "pcb_trace_id": "PTA",
+    "source_trace_id": "STA",
+    "route": [
+      {
+        "route_type": "wire",
+        "x": -1,
+        "y": -1,
+        "layer": "top",
+        "width": 0.15
+      },
+      {
+        "route_type": "wire",
+        "x": 1,
+        "y": 1,
+        "layer": "top",
+        "width": 0.15
+      }
+    ]
+  },
+  {
+    "type": "pcb_trace",
+    "pcb_trace_id": "PTB",
+    "source_trace_id": "STB",
+    "route": [
+      {
+        "route_type": "wire",
+        "x": -1,
+        "y": 1,
+        "layer": "top",
+        "width": 0.15
+      },
+      {
+        "route_type": "wire",
+        "x": 1,
+        "y": -1,
+        "layer": "top",
+        "width": 0.15
+      }
+    ]
+  }
+]

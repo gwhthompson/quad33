@@ -1,0 +1,182 @@
+* Power supply M12032: the rectifier and reservoir from a Thevenin model of the transformer, to
+* choose between the Talema 70003K (1.6 VA, 40.5 Ohm in parallel) and the 70013K (3.2 VA,
+* 29.9 Ohm), with a DF06S bridge and 1000 uF, across eight load and mains scenarios. Each must
+* keep the reservoir 1 V above the regulator's 15.1 V floor, the secondary current within its
+* rating, and the reservoir under 35 V and the regulator under 36 V. The 70013K is the one
+* fitted; power-supply-regulator-headroom.cir checks the supply as fitted. Not in the gate.
+*
+* Run: from simulation/spice, ngspice -b power-supply-transformer-sizing.cir
+
+.param VSCALE=1.0       ; mains scaling (0.94 / 1.0 / 1.10)
+.param VOCRMS=19.3      ; paralleled open-circuit secondary Vrms
+.param RWVAL=40.5       ; paralleled Thevenin winding resistance
+* IBASE 0.0845 -> 0.0743 (2026-08-25): R5 LED dropper 1 k -> 4.7 k on the board
+* (ADR-033 action (c)), i.e. 13.000 -> 2.766 mA, −10.23 mA on the typical total.
+* The `alterparam IBASE=0.1069` worst-case rungs below are DELIBERATELY LEFT at
+* the pre-trim figure: this deck is the HISTORICAL analysis that drove ADR-033
+* (it still models the superseded 70003K and is not an acceptance gate), so its
+* worst-case scenarios are kept conservative rather than re-cut. Over-modelling
+* load is the safe direction; under-modelling is not.
+.param IBASE=0.0743     ; continuous DC load on C_RES (R5 = 4.7 k)
+.param IBURST=0.141     ; load during Wi-Fi TX burst
+
+* --- secondary (Thevenin) ---
+VSEC seca0 secb SIN(0 {VOCRMS*1.41421356*VSCALE} 50 0 0)
+RW   seca0 seca {RWVAL}
+
+* --- DF06S bridge ---
+D1 seca  htraw DDF06
+D2 secb  htraw DDF06
+D3 gnd2  seca  DDF06
+D4 gnd2  secb  DDF06
+VGM gnd2 0 0
+.model DDF06 D(IS=2n RS=0.05 N=1.9 BV=600 CJO=30p)
+
+* --- reservoir: Panasonic EEUFR1V102 1000u/35V FR low-ESR ---
+CRES htraw cesr 1000u
+RESR cesr 0 0.03
+
+* --- transformer terminal voltage (for VA at terminal) ---
+EDIFF vterm 0 seca secb 1
+RDIFF vterm 0 1e9
+
+* --- load: gated constant-current (LDO input) + TX-burst envelope ---
+VBCTL bctl 0 PULSE(0 1 0.05 1u 1u 10m 100m)
+BLOAD htraw 0 I={(IBASE + (IBURST-IBASE)*V(bctl)) * max(0, min(1, V(htraw)/5))}
+
+.options reltol=1e-3 abstol=1e-9 vntol=1e-6 method=trap
+
+.control
+set noaskquit
+
+* ---- scenario runner: edit params, reset, run, measure ----
+* (alterparam + reset re-expands all {param} expressions)
+
+echo S1_70003K_TYP_NOMINAL
+alterparam VSCALE=1.0
+alterparam VOCRMS=19.3
+alterparam RWVAL=40.5
+alterparam IBASE=0.0845
+alterparam IBURST=0.141
+reset
+tran 20u 1.2 0 50u
+meas tran vmin  MIN v(htraw) from=0.6 to=1.2
+meas tran vmax  MAX v(htraw) from=0.6 to=1.2
+meas tran irms  RMS vsec#branch from=0.6 to=1.2
+meas tran vtrms RMS v(vterm) from=0.6 to=1.2
+let headroom = vmin-15.1
+let va_term  = vtrms*irms
+print headroom va_term
+destroy all
+
+echo S2_70003K_WORST_NOMINAL
+alterparam VSCALE=1.0
+alterparam VOCRMS=19.3
+alterparam RWVAL=40.5
+alterparam IBASE=0.1069
+alterparam IBURST=0.147
+reset
+tran 20u 1.2 0 50u
+meas tran vmin  MIN v(htraw) from=0.6 to=1.2
+meas tran irms  RMS vsec#branch from=0.6 to=1.2
+meas tran vtrms RMS v(vterm) from=0.6 to=1.2
+let headroom = vmin-15.1
+let va_term  = vtrms*irms
+print headroom va_term
+destroy all
+
+echo S3_70003K_WORST_LOWMAINS
+alterparam VSCALE=0.94
+alterparam VOCRMS=19.3
+alterparam RWVAL=40.5
+alterparam IBASE=0.1069
+alterparam IBURST=0.147
+reset
+tran 20u 1.2 0 50u
+meas tran vmin  MIN v(htraw) from=0.6 to=1.2
+meas tran irms  RMS vsec#branch from=0.6 to=1.2
+let headroom = vmin-15.1
+print headroom
+destroy all
+
+echo S4_70013K_WORST_NOMINAL
+alterparam VSCALE=1.0
+alterparam VOCRMS=21.4
+alterparam RWVAL=29.9
+alterparam IBASE=0.1069
+alterparam IBURST=0.147
+reset
+tran 20u 1.2 0 50u
+meas tran vmin  MIN v(htraw) from=0.6 to=1.2
+meas tran vmax  MAX v(htraw) from=0.6 to=1.2
+meas tran irms  RMS vsec#branch from=0.6 to=1.2
+meas tran vtrms RMS v(vterm) from=0.6 to=1.2
+let headroom = vmin-15.1
+let va_term  = vtrms*irms
+print headroom va_term
+destroy all
+
+echo S5_70013K_WORST_LOWMAINS
+alterparam VSCALE=0.94
+alterparam VOCRMS=21.4
+alterparam RWVAL=29.9
+alterparam IBASE=0.1069
+alterparam IBURST=0.147
+reset
+tran 20u 1.2 0 50u
+meas tran vmin  MIN v(htraw) from=0.6 to=1.2
+meas tran irms  RMS vsec#branch from=0.6 to=1.2
+let headroom = vmin-15.1
+print headroom
+destroy all
+
+echo S6_70013K_IDLE_HIGHMAINS_OVERVOLT
+alterparam VSCALE=1.10
+alterparam VOCRMS=21.4
+alterparam RWVAL=29.9
+alterparam IBASE=0.0455
+alterparam IBURST=0.0455
+reset
+tran 20u 1.2 0 50u
+meas tran vmax  MAX v(htraw) from=0.6 to=1.2
+let cresmargin = 35-vmax
+let ldomargin  = 36-vmax
+print cresmargin ldomargin
+destroy all
+
+echo S7_SPLIT_AUDIO_70003K_WORST_LOWMAINS
+alterparam VSCALE=0.94
+alterparam VOCRMS=19.3
+alterparam RWVAL=40.5
+alterparam IBASE=0.050
+alterparam IBURST=0.050
+reset
+tran 20u 1.2 0 50u
+meas tran vmin  MIN v(htraw) from=0.6 to=1.2
+meas tran irms  RMS vsec#branch from=0.6 to=1.2
+meas tran vtrms RMS v(vterm) from=0.6 to=1.2
+let headroom = vmin-15.1
+let va_term  = vtrms*irms
+print headroom va_term
+destroy all
+
+echo S8_SPLIT_STREAM_70003K_WORST_LOWMAINS
+alterparam VSCALE=0.94
+alterparam VOCRMS=19.3
+alterparam RWVAL=40.5
+alterparam IBASE=0.060
+alterparam IBURST=0.100
+reset
+tran 20u 1.2 0 50u
+meas tran vmin  MIN v(htraw) from=0.6 to=1.2
+meas tran irms  RMS vsec#branch from=0.6 to=1.2
+meas tran vtrms RMS v(vterm) from=0.6 to=1.2
+let headroom = vmin-15.1
+let va_term  = vtrms*irms
+print headroom va_term
+destroy all
+
+quit
+.endc
+
+.end

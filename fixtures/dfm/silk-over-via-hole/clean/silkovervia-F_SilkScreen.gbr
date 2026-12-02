@@ -1,0 +1,23 @@
+%FSLAX46Y46*%
+%MOMM*%
+G04 clean arm — same drawing, same aperture, defect removed AND the*
+G04 tented-annulus exclusion asserted (this arm must stay silent).*
+%ADD25C,0.187500*%
+D25*
+G04 --- the "+" as the fix leaves it: identical glyph translated +1.9mm in x,*
+G04 clear of the via column at x=23.7 -> silent.*
+X025623128Y-07240117D02*
+X025623128Y-07782037D01*
+X025875366Y-07511074D02*
+X025370906Y-07511074D01*
+G04 --- ANNULUS-GRAZE control. Centreline 0.35mm above pcb_via_0 (23.7,-8.0):*
+G04   ink spans y -7.74375..-7.55625, the Ø0.55 annulus reaches y=-7.725,*
+G04   so ink DOES sit on the tented annulus (that is legal and must stay silent),*
+G04   while ink-edge to drill-edge = 0.35-0.09375-0.10 = 0.15625mm >= 0.15 floor.*
+G04 A scanner that added via ANNULI to the obstacle set fails right here.*
+X023200000Y-07650000D02*
+X024200000Y-07650000D01*
+G04 --- NPTH control: centreline 1.86mm from pcb_hole_1 -> 0.16625mm clear.*
+X-043000000Y-30140000D02*
+X-041000000Y-30140000D01*
+M02*

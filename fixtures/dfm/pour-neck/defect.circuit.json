@@ -1,0 +1,104 @@
+[
+ {
+  "type": "source_net",
+  "source_net_id": "GND",
+  "name": "GND"
+ },
+ {
+  "type": "source_net",
+  "source_net_id": "HT",
+  "name": "HT"
+ },
+ {
+  "type": "pcb_copper_pour",
+  "pcb_copper_pour_id": "POUR_GND",
+  "shape": "brep",
+  "layer": "top",
+  "source_net_id": "GND",
+  "brep_shape": {
+   "outer_ring": {
+    "vertices": [
+     {
+      "x": -5,
+      "y": -5
+     },
+     {
+      "x": 5,
+      "y": -5
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 1.02,
+      "y": 1
+     },
+     {
+      "x": 1.02,
+      "y": 5
+     },
+     {
+      "x": 0.98,
+      "y": 5
+     },
+     {
+      "x": 0.98,
+      "y": 1
+     },
+     {
+      "x": -5,
+      "y": 1
+     }
+    ]
+   },
+   "inner_rings": []
+  }
+ },
+ {
+  "type": "pcb_copper_pour",
+  "pcb_copper_pour_id": "POUR_HT_INNER",
+  "shape": "brep",
+  "layer": "inner2",
+  "source_net_id": "HT",
+  "brep_shape": {
+   "outer_ring": {
+    "vertices": [
+     {
+      "x": -5,
+      "y": -5
+     },
+     {
+      "x": 5,
+      "y": -5
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 1.02,
+      "y": 1
+     },
+     {
+      "x": 1.02,
+      "y": 5
+     },
+     {
+      "x": 0.98,
+      "y": 5
+     },
+     {
+      "x": 0.98,
+      "y": 1
+     },
+     {
+      "x": -5,
+      "y": 1
+     }
+    ]
+   },
+   "inner_rings": []
+  }
+ }
+]

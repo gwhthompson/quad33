@@ -1,0 +1,16 @@
+{
+  "class": "antipad-carve-orphans-pad",
+  "consumer": "checkGerberErc",
+  "board": "gerber-erc-antipad-orphan",
+  "pending": false,
+  "gerberPrefix": "fx",
+  "variants": "clean/ and defect/ hold a full 4-layer copper set + PTH drill; circuit.json is shared and IDENTICAL for both, so the only difference is gerber bytes.",
+  "description": "The EXACT INVERSE of gerber-erc-polarity, and the reduced form of the live PSU C5.pin1 defect found by the C3 gerber-ERC run. Where F0 flooded barrels that should have been clear, this class clears barrels that should have been flooded \u2014 and it was introduced BY the F0 remediation, because scripts/lib/normalize-pours.ts carves an antipad at EVERY plated hole in an inner plane, net-blind, including holes whose net IS that plane's net. Board: an inner1 GND plane; C1.pin1 is a VCC plated hole (different net) and C2.pin1 is a GND plated hole (same net) that has no trace and no adjacent via, so the plane is its ONLY possible bond. DEFECT: an %LPC% antipad is carved around C2.pin1 as well, orphaning it \u2014 GND splits into two islands. CLEAN is a two-way proof rather than a mere absence: it KEEPS the antipad around the different-net VCC hole and omits it only around the same-net GND hole, so passing the clean arm requires the carve to be NET-AWARE, exactly as the upstream solver already is for vias. A net-blind carve of either kind fails one arm or the other.",
+  "defect": {
+    "minHard": 1,
+    "rule": "open"
+  },
+  "clean": {
+    "maxHard": 0
+  }
+}

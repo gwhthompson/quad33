@@ -1,0 +1,14 @@
+{
+  "class": "silk-over-via-hole",
+  "consumer": "silkScan",
+  "pending": false,
+  "board": "silkovervia",
+  "description": "Silkscreen ink over a DRILLED APERTURE (via barrel / plated-hole barrel / NPTH) — the JLCDFM round-4 blind spot. check-fabdfm's silk scan excluded pcb_via from its obstacle grid outright ('vias tented -> excluded'), so PSC5's polarity '+' TEXT shipped 0.0254 mm from GND stitch via pcb_via_0's hole through 22/22 green gates and was caught only by JLC (JLCDFM round 4, 2026-08-03). DEFECT: the '+' glyph copied VERBATIM (coordinates + the real 0.1875 mm D25 aperture) out of dist/fab/power-supply/power-supply-F_SilkScreen.gbr, plus a stroke 0.056 mm from an NPTH -> 2 hard silk-to-hole findings. CLEAN: the same glyph translated clear (what the source fix does), the NPTH stroke backed off to 0.166 mm, PLUS an annulus-graze control — a stroke whose ink genuinely covers pcb_via_0's Ø0.55 tented annulus while staying 0.156 mm from the Ø0.2 drill. Passing therefore requires measuring to the HOLE edge specifically: adding via annuli to the obstacle set (or applying the 0.21 mm silk-to-pad tier to drills) fails the clean arm, and leaving vias out entirely fails the defect arm. Real-bytes anchor for the same class: fixtures/dfm/live-snapshots/psu-r4-silk-over-via/.",
+  "defect": {
+    "minHard": 2,
+    "rule": "silk-to-hole"
+  },
+  "clean": {
+    "maxFindings": 0
+  }
+}

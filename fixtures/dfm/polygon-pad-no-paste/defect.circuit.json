@@ -1,0 +1,91 @@
+[
+  {
+    "type": "source_component",
+    "source_component_id": "source_component_17",
+    "name": "U2"
+  },
+  {
+    "type": "pcb_component",
+    "pcb_component_id": "pcb_component_25",
+    "source_component_id": "source_component_17",
+    "x": 0,
+    "y": 0
+  },
+  {
+    "type": "pcb_smtpad",
+    "pcb_smtpad_id": "pcb_smtpad_113",
+    "pcb_component_id": "pcb_component_25",
+    "pcb_port_id": "pcb_port_137",
+    "layer": "top",
+    "shape": "polygon",
+    "points": [
+      {
+        "x": -34.93496459999981,
+        "y": -18.63001324999982
+      },
+      {
+        "x": -34.215001599999916,
+        "y": -18.63001324999982
+      },
+      {
+        "x": -34.215001599999916,
+        "y": -17.870070650000002
+      },
+      {
+        "x": -34.93496459999981,
+        "y": -17.870070650000002
+      },
+      {
+        "x": -34.93496459999981,
+        "y": -18.120006649999823
+      },
+      {
+        "x": -34.62500839999982,
+        "y": -18.120006649999823
+      },
+      {
+        "x": -34.62500839999982,
+        "y": -18.37001884999995
+      },
+      {
+        "x": -34.93496459999981,
+        "y": -18.37001884999995
+      }
+    ],
+    "port_hints": [
+      "pin18"
+    ],
+    "is_covered_with_solder_mask": false,
+    "subcircuit_id": "subcircuit_source_group_0"
+  },
+  {
+    "type": "pcb_smtpad",
+    "pcb_smtpad_id": "pcb_smtpad_109",
+    "pcb_component_id": "pcb_component_25",
+    "pcb_port_id": "pcb_port_146",
+    "layer": "top",
+    "shape": "rect",
+    "width": 1.1500103999999998,
+    "height": 1.6500093999999998,
+    "port_hints": [
+      "pin27"
+    ],
+    "is_covered_with_solder_mask": false,
+    "x": -33.19008619999986,
+    "y": -16.02496384999995,
+    "subcircuit_id": "subcircuit_source_group_0"
+  },
+  {
+    "type": "pcb_solder_paste",
+    "pcb_solder_paste_id": "pcb_solder_paste_151",
+    "layer": "top",
+    "shape": "rect",
+    "width": 0.8050072799999998,
+    "height": 1.1550065799999998,
+    "x": -33.19008619999986,
+    "y": -16.02496384999995,
+    "pcb_component_id": "pcb_component_25",
+    "pcb_smtpad_id": "pcb_smtpad_109",
+    "subcircuit_id": "subcircuit_source_group_0"
+  }
+]
