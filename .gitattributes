@@ -1,0 +1,2 @@
+# SPICE include files, which GitHub would otherwise count as C++, Pascal and BitBake.
+*.inc -linguist-detectable
