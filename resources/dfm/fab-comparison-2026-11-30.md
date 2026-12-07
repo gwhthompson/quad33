@@ -5,7 +5,7 @@ The differences are silkscreen text at 1.8 mm with can rings printed, a pad on b
 
 ## The fingerprint sets
 
-`resources/dfm/fab-fingerprints.json` holds five sets. Each records, per zip, the raw SHA-256 and a content fingerprint that ignores the generation-stamp lines.
+`resources/dfm/fab-fingerprints.json` holds seven sets. Each records, per zip, the raw SHA-256 and a content fingerprint that ignores the generation-stamp lines.
 
 | Set | Contents | Ordered |
 |---|---|---|
@@ -14,6 +14,8 @@ The differences are silkscreen text at 1.8 mm with can rings printed, a pad on b
 | `bench-gothic-2026-11-29` | The board lettering redrawn in Bench Gothic, on the old toolchain | No |
 | `toolchain-refresh-2026-11-30` | The same sources on the current toolchain | No |
 | `sources-as-runs-2026-12-01` | The sources brought to the unit as it runs since 30 October 2026, on the current toolchain; its differences are in "The sources as the unit runs" below | No |
+| `stock-return-2026-12` | The same boards, with the mask openings and the paste on fingers, test points, copper marks and polygon lands set by props in the board sources; its differences are in "The Gerber rework returned to the sources" below | No |
+| `stacked-vias-2026-12-07` | The same boards, with one via drawn at each of the five points where the sources drew two; its differences are in "One via where the sources drew two" below | No |
 
 The toolchain moved as follows.
 
@@ -29,7 +31,7 @@ The toolchain moved as follows.
 
 - A fresh export of the 29 November sources on the old toolchain matches `bench-gothic-2026-11-29` on all six zips, so every difference below comes from the toolchain.
 - Byte-identical, generation stamps aside: the outline (`Edge_Cuts`), the fabrication notes and the drill files of every zip.
-- The other members cannot be byte-identical. Writer 0.0.126 declares every silkscreen and paste aperture in every layer's aperture table, which renumbers the D-codes that follow, and it adds aperture-function attributes.
+- The other members cannot be byte-identical. Writer 0.0.126 declares every silkscreen aperture in every layer's aperture table and each paste aperture in every layer of its side, which renumbers the D-codes that follow, and it adds aperture-function attributes.
 - Geometrically identical: every drilled hole (position, size and plating), the outlines, the paste on every board, and the top and bottom copper on every board but the tape adapter and its panel instance. The solder mask differs only in how an opening is drawn, by 0.010 mm at most.
 - The nets of all five boards, and the Comment, Designator and Part # columns of the panel bill of materials.
 
@@ -61,6 +63,22 @@ Against `toolchain-refresh-2026-11-30`, the copper changes only on the amplifier
 
 This set has never been ordered. A future order from these sources needs a JLCDFM run first.
 
+## The Gerber rework returned to the sources, 6 December 2026
+
+The set `stock-return-2026-12` is the same boards as `sources-as-runs-2026-12-01`. The non-plated holes and the USB-C shield pills set `solderMaskMargin`, the edge connector, the test points and the copper marks set `isSmt={false}`, and the TPSM82912's polygon lands set `solderPasteMargin={0}`, so the writer draws what the export used to rework afterwards.
+
+A geometric compare of the two sets (`scripts/fabgeomdiff.py`) shows no difference on any layer of any zip, and no hole added, removed, moved or resized. The amplifier, the preamplifier and the disc adapter are identical in content. The F_Mask and B_Mask files of the power supply, the tape adapter and the panel differ in bytes, because the writer now draws the openings the export used to rework. The F_Cu, F_Paste and F_SilkScreen files of the tape adapter and the panel differ in bytes, because the TPSM82912's paste is eight regions in place of 24 flashes, and the apertures that go renumber the D-codes that follow.
+
+This set has never been ordered or checked by JLCDFM.
+
+## One via where the sources drew two, 7 December 2026
+
+The set `stacked-vias-2026-12-07` is the same boards as `stock-return-2026-12`. At five points the sources drew two vias and the export merged each pair into one: U3 OUTA, U3 IN2_POS and R12 pin 2 on the preamplifier, and U1 IN1 and U1 EN on the power supply. The sources now draw one via at each point, and the export fails if two vias coincide.
+
+A geometric compare of the two sets (`scripts/fabgeomdiff.py`) shows no difference on any layer of any zip, and no hole added, removed, moved or resized. The amplifier, the tape adapter and the disc adapter are identical in content. The four copper files and the plated drill file of the preamplifier, the power supply and the panel differ in bytes. The drill files, the inner copper files and all four of the power supply's copper files hold the same lines in another order. The preamplifier's F_Cu loses nine lines, which drew a 0.1 mm stub at U3 pin 5 a second time and two slivers of 0.0004 mm, and its B_Cu draws two runs from their other end. The panel's F_Cu and B_Cu differ in the same way.
+
+This set has never been ordered or checked by JLCDFM.
+
 ## How to reproduce
 
 Rebuild and compare against the recorded set. The compare exits 1 on any content difference.
@@ -69,7 +87,7 @@ Rebuild and compare against the recorded set. The compare exits 1 on any content
 bun install
 bun run build
 bun run export:gerbers
-bun run scripts/fab-fingerprint.ts --compare resources/dfm/fab-fingerprints.json --set sources-as-runs-2026-12-01
+bun run scripts/fab-fingerprint.ts --compare resources/dfm/fab-fingerprints.json --set stacked-vias-2026-12-07
 ```
 
 To measure the geometric differences between two exports, each a directory of `<board>.zip`:

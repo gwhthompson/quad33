@@ -86,12 +86,12 @@ export const TYPE_C_16P_LTH6_8 = (props: ConnectorProps) => {
 }}
       manufacturerPartNumber="TYPE_C_16P_LTH6_8"
       footprint={<footprint insertionDirection="from_above">
-        <hole pcbX="3.7500559999999723mm" pcbY="0mm" diameter="0.7999983999999999mm" />
-<hole pcbX="-3.7500559999999723mm" pcbY="0mm" diameter="0.5999987999999999mm" />
-<platedhole  portHints={["pin4"]} pcbX="2.400045999999975mm" pcbY="-2.1501100000000406mm" holeWidth="0.9095994000000001mm" holeHeight="0.6095999999999999mm" outerWidth="1.499997mm" outerHeight="1.1999975999999999mm" shape="pill" />
-<platedhole  portHints={["pin2"]} pcbX="-2.400045999999975mm" pcbY="-2.1501100000000406mm" holeWidth="0.9095994000000001mm" holeHeight="0.6095999999999999mm" outerWidth="1.499997mm" outerHeight="1.1999975999999999mm" shape="pill" />
-<platedhole  portHints={["pin3"]} pcbX="2.400045999999975mm" pcbY="2.1501100000000406mm" holeWidth="0.9095994000000001mm" holeHeight="0.6095999999999999mm" outerWidth="1.499997mm" outerHeight="1.1999975999999999mm" shape="pill" />
-<platedhole  portHints={["pin1"]} pcbX="-2.400045999999975mm" pcbY="2.1501100000000406mm" holeWidth="0.9095994000000001mm" holeHeight="0.6095999999999999mm" outerWidth="1.499997mm" outerHeight="1.1999975999999999mm" shape="pill" />
+        <hole pcbX="3.7500559999999723mm" pcbY="0mm" diameter="0.7999983999999999mm" solderMaskMargin="0.148mm" />
+<hole pcbX="-3.7500559999999723mm" pcbY="0mm" diameter="0.5999987999999999mm" solderMaskMargin="0.148mm" />
+<platedhole  portHints={["pin4"]} pcbX="2.400045999999975mm" pcbY="-2.1501100000000406mm" holeWidth="0.9095994000000001mm" holeHeight="0.6095999999999999mm" outerWidth="1.499997mm" outerHeight="1.1999975999999999mm" shape="pill" solderMaskMargin="0.06mm" />
+<platedhole  portHints={["pin2"]} pcbX="-2.400045999999975mm" pcbY="-2.1501100000000406mm" holeWidth="0.9095994000000001mm" holeHeight="0.6095999999999999mm" outerWidth="1.499997mm" outerHeight="1.1999975999999999mm" shape="pill" solderMaskMargin="0.06mm" />
+<platedhole  portHints={["pin3"]} pcbX="2.400045999999975mm" pcbY="2.1501100000000406mm" holeWidth="0.9095994000000001mm" holeHeight="0.6095999999999999mm" outerWidth="1.499997mm" outerHeight="1.1999975999999999mm" shape="pill" solderMaskMargin="0.06mm" />
+<platedhole  portHints={["pin1"]} pcbX="-2.400045999999975mm" pcbY="2.1501100000000406mm" holeWidth="0.9095994000000001mm" holeHeight="0.6095999999999999mm" outerWidth="1.499997mm" outerHeight="1.1999975999999999mm" shape="pill" solderMaskMargin="0.06mm" />
 <smtpad portHints={["pin5"]} pcbX="2.74980400000004mm" pcbY="-0.8651240000000371mm" width="0.29999939999999997mm" height="0.8700007999999998mm" shape="rect" />
 <smtpad portHints={["pin6"]} pcbX="1.2499339999999393mm" pcbY="-0.8651240000000371mm" width="0.29999939999999997mm" height="0.8700007999999998mm" shape="rect" />
 <smtpad portHints={["pin7"]} pcbX="0.7498080000001437mm" pcbY="-0.8651240000000371mm" width="0.29999939999999997mm" height="0.8700007999999998mm" shape="rect" />

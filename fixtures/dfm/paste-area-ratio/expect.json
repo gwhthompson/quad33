@@ -2,7 +2,7 @@
   "class": "paste-aperture-below-ar",
   "consumer": "pasteAreaRatio",
   "pending": false,
-  "description": "IPC-7525 area-ratio census (check:fabdfm rule paste-area-ratio): every paste aperture must release from the pinned 0.12 mm stencil (AR >= 0.66); polygon slab groups graded as their land union; TAD5242 0.25 mm corner anchors reported SOFT (unconnected, TI's own stencil ships AR 0.500). Corrector: normalize-paste rule 6 aperture policy (R6.0 test points none / R6.1 EP windowpane / R6.2 fine-pitch 1:1 / R6.4 passives 0.90).",
+  "description": "IPC-7525 area-ratio census (check:fabdfm rule paste-area-ratio): every paste aperture must release from the pinned 0.12 mm stencil (AR >= 0.66); a polygon aperture graded by its own area and perimeter; TAD5242 0.25 mm corner anchors reported SOFT (unconnected, TI's own stencil ships AR 0.500). Corrector: normalize-paste rule 6 aperture policy (R6.0 test points none / R6.1 EP windowpane / R6.2 fine-pitch 1:1 / R6.4 passives 0.90).",
   "defect": {
     "minHard": 8
   },

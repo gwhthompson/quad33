@@ -2,7 +2,7 @@
   "class": "polygon-pad-no-paste",
   "consumer": "pasteCoverage",
   "pending": false,
-  "description": "Structural paste-coverage census (check:fabdfm rule pad-no-paste): every outer-layer smtpad must own >= 1 pcb_solder_paste, finger components + test points exempt. Corrector: normalize-paste rule 5 rectilinear slab synthesis at INSET 0 (slabs abut and re-form the land; release AR is the land's, per stencil-policy R6.3 2026-07-28).",
+  "description": "Structural paste-coverage census (check:fabdfm rule pad-no-paste): every outer-layer smtpad must own >= 1 pcb_solder_paste, finger components + test points exempt. DEFECT is a polygon land with no paste, which the census must flag and normalizePaste's coverage floor must fail. CLEAN is core's paste at solderPasteMargin={0}, the land itself, which must pass and leave normalizePaste's paste unchanged.",
   "defect": {
     "minGaps": 1
   },

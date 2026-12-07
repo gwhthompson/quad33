@@ -3,7 +3,7 @@
  *
  * WHY here and not in board source. The pour solver has no minimum copper
  * width: it drops islands only below DEFAULT_MIN_ISLAND_AREA = 1e-8 mm²
- * (copper-pour-solver dist/index.js:123). `padMargin` moves the residue between
+ * (copper-pour-solver 0.0.74 dist/index.js:123). `padMargin` moves the residue between
  * corridors rather than removing it (preamplifier: 7 sub-floor findings at
  * 0.20 mm, 23 at 0.24, 2 at 0.28, 3 at 0.32), and a `pcb_keepout`, which the
  * solver honours, would have to be placed by hand at every corridor and moved

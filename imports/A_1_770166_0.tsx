@@ -48,7 +48,7 @@ export const A_1_770166_0 = (props: ConnectorProps) => {
 }}
       manufacturerPartNumber="A_1_770166_0"
       footprint={<footprint>
-        <hole pcbX="0mm" pcbY="-4.8200119mm" diameter="3.1799784mm" />
+        <hole pcbX="0mm" pcbY="-4.8200119mm" diameter="3.1799784mm" solderMaskMargin="0.148mm" />
 <platedhole  portHints={["pin1"]} pcbX="0mm" pcbY="3.7700141mm" outerDiameter="2.1999956mm" holeDiameter="1.3999972mm" shape="circle" />
 <platedhole  portHints={["pin2"]} pcbX="0mm" pcbY="-0.3701859mm" outerDiameter="2.1999956mm" holeDiameter="1.3999972mm" shape="circle" />
 <silkscreenpath route={[{"x":0.7414259999999331,"y":-3.200076099999933},{"x":2.7999944000000596,"y":-3.200076099999933},{"x":2.7999944000000596,"y":6.599904299999821},{"x":0.999998000000005,"y":6.649891499999853},{"x":0.999998000000005,"y":8.14988849999986},{"x":-0.999998000000005,"y":8.14988849999986}]} />

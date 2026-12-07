@@ -51,20 +51,11 @@ export const IGNORE_TYPES: ReadonlySet<string> = new Set([
   "source_component_pins_underspecified_warning",
   "source_no_power_pin_defined_warning",
   "source_no_ground_pin_defined_warning",
-  // Trace-name lint: every EXPLICIT <trace> in the repo carries a name as of
-  // 2026-07-07 (155 named via codemod; tape-adapter/streamer already were).
-  // The ~222 remaining instances are all `connections={{...}}`-derived
-  // implicit traces, which have NO naming API — the shorthand can't carry a
-  // name prop, so the warning is permanently un-actionable for them and
-  // would drown real findings. Upstream gap: tscircuit could auto-name
-  // connections-derived traces (e.g. "<comp>.<pin>--<target>"); revisit if
-  // that ships and drop this entry.
-  "source_unnamed_trace_warning",
 ])
 
 /**
- * Variants of a type that @tscircuit/checks 0.0.283 cannot model, matched on the message so the
- * type's other variants still fail. Each names the gate that catches the same defect class.
+ * Variants of a type that @tscircuit/checks 0.0.283 raises on joined copper on these boards,
+ * matched on the message so the type's other variants still fail. Each names the covering gate.
  */
 const COVERED_VARIANTS: ReadonlyArray<{ readonly type: string; readonly message: RegExp }> = [
   // checkEachPcbPortConnectedToPcbTraces, port-to-net branch: a port counts as joined only when

@@ -18,23 +18,29 @@ synthetic ones — if a gate stops flagging these, it has regressed.
 
 ## Defects carried (the regression anchors)
 
-- **F0 — inner-plane pours flood every plated hole.** The pour solver never carves
-  `pcb_plated_hole` antipads, so a full-stack barrel bridges its net straight into the
-  inner GND/HT plane. Present on **all five** boards. `checkCopper` reports it as a
+- **F0 — inner-plane pours flood every plated hole.** The pour solver of that build
+  (0.0.35) did not carve `pcb_plated_hole` antipads, so a full-stack barrel bridged its net
+  straight into the inner GND/HT plane. Present on **all five** boards. `checkCopper` reports it as a
   `short` (rule) with the F0 citation, one per flooded feature:
 
   | board | F0 pour-flood shorts |
   |---|---|
   | amplifier | 13 (13 plated holes) |
-  | preamplifier | 18 (18 plated holes) |
-  | power-supply | 13 |
-  | tape-adapter | 26 (25 plated holes + 1 smtpad) |
-  | disc-adapter | 14 |
+  | preamplifier | 20 (20 plated holes) |
+  | power-supply | 13 (13 plated holes) |
+  | tape-adapter | 29 (25 plated holes and 4 surface-mount pads) |
+  | disc-adapter | 14 (14 plated holes) |
+
+  That is 85 plated holes, each joining the supply plane to ground, and 4 pads of the
+  tape adaptor's buck converter that the top ground pour ran into. The count recorded on
+  8 July 2026 was 83 holes: the check then tested each hole's centre, and two preamplifier
+  holes whose centres fell in a gap of the pour, with copper still touching their barrels,
+  were found when it began testing the whole hole.
 
 - **F1 — GND stitch via × CART_L trace via copper overlap** on the **preamplifier**
   (`pcb_via_13` × `pcb_via_40`, edge-to-edge gap −0.025 mm). `checkCopper` reports it
   as a `short` (`different-net copper overlap`). Drill edges were 0.475 mm apart, so
-  tscircuit DRC and drill-spacing DFM saw nothing.
+  the build's DRC, with its routing tier off, and drill-spacing DFM saw nothing.
 
 - **F2 — same-net 0.005 mm pad slivers** on the **preamplifier**: exactly **4**, at the
   CH1_OUT / CH2_OUT connector-to-resistor boundary. `checkCopper` reports them as

@@ -1,17 +1,16 @@
 /**
  * Emitted-gerber antipad verification for inner copper planes.
  *
- * The F0 guard (see normalize-pours.ts): after CAM, EVERY plated hole that sits
- * inside an inner-plane pour must be cleared in that plane's gerber, or the plane
- * copper floods over the barrel and shorts. tscircuit DRC and the circuit-json
- * gates cannot see this — it is only observable in the rendered gerber. This
+ * The no-barrel-bonding guard (see normalize-pours.ts): after CAM, EVERY plated
+ * hole that sits inside an inner-plane pour must be cleared in that plane's
+ * gerber. It checks the emitted bytes the fab receives, not circuit JSON. This
  * parses the emitted In*_Cu gerber, extracts the LPC (clear) regions, and asserts
  * a clear region encloses each such hole.
  *
  * FSLAX46 fixed-point
- * (÷1e6 → mm), G36/G37 region statements, %LPC*%/%LPD*% polarity. flip_y_axis is
- * false for our export (chunk-UPPCW5VE.js:2447 `mfy = y => flip ? -y : y`), so
- * gerber coordinates equal circuit.json coordinates — no mirror.
+ * (÷1e6 → mm), G36/G37 region statements, %LPC*%/%LPD*% polarity. flip_y_axis
+ * defaults to false (circuit-json-to-gerber 0.0.126), so gerber coordinates
+ * equal circuit.json coordinates, with no mirror.
  */
 
 import { buildCopperModel } from "./copper-model"

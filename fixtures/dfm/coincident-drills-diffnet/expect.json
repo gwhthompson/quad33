@@ -4,10 +4,10 @@
   "pending": false,
   "description": "two different-net vias drilled at one coordinate — a manufactured short no wire-vs-via gate catches",
   "defect": {
-    "minConflicts": 1
+    "minConflicts": 1,
+    "conflictMatches": "manufactured short"
   },
   "clean": {
-    "maxConflicts": 0,
-    "minNotes": 1
+    "maxConflicts": 0
   }
 }

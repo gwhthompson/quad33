@@ -2,8 +2,8 @@
  * Coloured 3D bodies for the hand-built through-hole imports, returned as OBJ data URLs for
  * `cadModel={{ objUrl }}`.
  *
- * Why a mesh and not jscad or an EasyEDA model (node_modules/@tscircuit/3d-viewer/dist/index.js,
- * 0.0.575; the runframe bundle the board viewer serves behaves the same):
+ * Why a mesh and not jscad or an EasyEDA model (@tscircuit/3d-viewer 0.0.575 dist/index.js and
+ * runframe 0.0.2162, as seen on 8 Oct 2026):
  *   - a jscad model is coloured from its root geometry's `color` alone, white otherwise
  *     (convertCSGToThreeGeom from line 30575, colour pick at lines 30585-30589), and
  *     @jscad/modeling 2.13's union drops `colorize` (tested), so a coloured union renders white;
@@ -21,7 +21,7 @@ type Vec3 = [number, number, number]
 
 /** Tinned leads: hex read from the leads in Panasonic's FR p.1 product photo. */
 export const TINNED = 0xc4c4c4
-/** Leads stop 1 mm below the underside of a 1.4 mm board (tscircuit's default thickness). */
+/** Leads stop 1 mm below the underside of a 1.4 mm board. */
 const LEAD_TIP = -2.4
 
 class Mesh {

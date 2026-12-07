@@ -90,38 +90,44 @@
   },
   {
     "type": "pcb_solder_paste",
-    "pcb_solder_paste_id": "paste_synth_polygon_pcb_smtpad_113_0",
-    "shape": "rect",
+    "pcb_solder_paste_id": "pcb_solder_paste_150",
+    "shape": "polygon",
     "layer": "top",
-    "x": -34.57498309999986,
-    "y": -18.500016049999886,
-    "width": 0.7199629999998933,
-    "height": 0.2599943999998686,
     "pcb_component_id": "pcb_component_25",
-    "pcb_smtpad_id": "pcb_smtpad_113"
-  },
-  {
-    "type": "pcb_solder_paste",
-    "pcb_solder_paste_id": "paste_synth_polygon_pcb_smtpad_113_1",
-    "shape": "rect",
-    "layer": "top",
-    "x": -34.42000499999987,
-    "y": -18.245012749999887,
-    "width": 0.4100067999999055,
-    "height": 0.25001220000012836,
-    "pcb_component_id": "pcb_component_25",
-    "pcb_smtpad_id": "pcb_smtpad_113"
-  },
-  {
-    "type": "pcb_solder_paste",
-    "pcb_solder_paste_id": "paste_synth_polygon_pcb_smtpad_113_2",
-    "shape": "rect",
-    "layer": "top",
-    "x": -34.57498309999986,
-    "y": -17.995038649999913,
-    "width": 0.7199629999998933,
-    "height": 0.24993599999982052,
-    "pcb_component_id": "pcb_component_25",
-    "pcb_smtpad_id": "pcb_smtpad_113"
+    "pcb_smtpad_id": "pcb_smtpad_113",
+    "points": [
+      {
+        "x": -34.93496459999981,
+        "y": -18.63001324999982
+      },
+      {
+        "x": -34.215001599999916,
+        "y": -18.63001324999982
+      },
+      {
+        "x": -34.215001599999916,
+        "y": -17.870070650000002
+      },
+      {
+        "x": -34.93496459999981,
+        "y": -17.870070650000002
+      },
+      {
+        "x": -34.93496459999981,
+        "y": -18.120006649999823
+      },
+      {
+        "x": -34.62500839999982,
+        "y": -18.120006649999823
+      },
+      {
+        "x": -34.62500839999982,
+        "y": -18.37001884999995
+      },
+      {
+        "x": -34.93496459999981,
+        "y": -18.37001884999995
+      }
+    ]
   }
 ]

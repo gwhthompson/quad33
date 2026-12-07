@@ -22,15 +22,10 @@
  */
 import polygonClipping from "polygon-clipping"
 // Take all four operations off the DEFAULT export, never as named imports.
-// Bun resolves `import { union } from "polygon-clipping"` fine, but tscircuit's
-// eval container — which check:bom and check:layout use to BUILD the boards —
-// re-derives named exports from the CJS entry and finds none of them, so the
-// first one it evaluates throws "X is not exported by polygon-clipping" and
-// both gates return harness-error 2: unverifiable, on every board, from the
-// moment the copper marks landed (2026-08-12; the error names one function at a
-// time, which is why it first looked xor-specific). The default export carries
-// all four — `Object.keys(polygonClipping)` = union, intersection, xor,
-// difference.
+// Bun resolves `import { union } from "polygon-clipping"`, but in @tscircuit/eval
+// 0.0.1868, which check:bom and check:layout use to build the boards, the named
+// import throws `"union" is not exported by "polygon-clipping"` (polygon-clipping
+// 0.15.7). The default export carries all four.
 const { difference, intersection, union, xor } = polygonClipping
 import type { MultiPolygon, Polygon, Ring } from "polygon-clipping"
 import { LETTERING } from "./lettering-glyphs.gen"
@@ -461,7 +456,7 @@ export interface CopperMarkPolygon {
    *
    * One pad per port is mandatory: a port matching several non-overlapping pads
    * emits `source_ambiguous_port_reference` and then creates NO pcb_port at all
-   * (@tscircuit/core Port.doInitialPcbPortRender, dist/index.js:9826). The edge
+   * (@tscircuit/core 0.0.2491 Port.doInitialPcbPortRender, dist/index.js:3706). The edge
    * connector shares one hint across three elements only because they are
    * coincident; disjoint slices never are.
    *

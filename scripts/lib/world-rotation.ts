@@ -1,13 +1,11 @@
 /**
  * World rotation of a placed component, derived from PAD GEOMETRY.
  *
- * Why not read `pcb_component.rotation`: that field is the component's OWN
- * `pcbRotation` prop — the LOCAL rotation inside whatever `<group>` holds it.
- * A rotated group (e.g. power-supply's `<group name="regulation"
- * pcbRotation="270deg">`) contributes a rotation that never lands in the field,
- * so U1 (`pcbRotation="180deg"` inside that group) reads 180 while its copper
- * sits at 90. Feeding that to a JLC CPL mis-orients the part on the reel-to-
- * board transform.
+ * Why not read `pcb_component.rotation`: on @tscircuit/core 0.0.1393 that field
+ * was the component's OWN `pcbRotation` prop, the LOCAL rotation inside whatever
+ * `<group>` holds it, so the power supply's U1 (`pcbRotation="180deg"` inside a
+ * group at 270) read 180 while its copper sat at 90. Core 0.0.2491 composes the
+ * groups, and this fit from the pads stays as the check on it.
  *
  * Why not `cad_component.rotation.z` either — it looks like the composed world
  * rotation and mostly is, but it also absorbs `cadModel.pcbRotationOffset` (a

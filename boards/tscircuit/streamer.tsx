@@ -328,13 +328,13 @@ export const StreamerModule = () => {
         schX={-5.75} schY={1.5} schRotation="90deg" schSheetName="digital"
       />
 
-      {/* TP1 sits on PG. The buck's PG pin would otherwise be a one-pad net, and the pour solver skips
-          a one-pad net and floods it with GND, a short that only check:copper catches. A round test
-          point on the same net, routed to PG, makes it a two-pad routed net that the solver carves.
+      {/* TP1 sits on PG. The buck's PG pin would otherwise be a one-pad net, which copper-pour-solver
+          0.0.35 flooded with GND, a short that only check:copper catches. A round test point on the
+          same net, routed to PG, makes it a two-pad routed net that the solver carves.
           It is not tied to GND, which would defeat power-good, and it doubles as a bring-up probe.
           Its mask opening must not touch PG's, or JLCDFM reports one opening built from two shapes,
           so it keeps a 0.25 mm mask dam. */}
-      <testpoint name="TP1" footprintVariant="pad"
+      <testpoint name="TP1" footprintVariant="pad" isSmt={false}
         padShape="circle" padDiameter="1mm"
         pcbX={-34.75} pcbY={-20.70}
         connections={{ pin1: N.pgnc }}
@@ -358,19 +358,19 @@ export const StreamerModule = () => {
           3V3D chain is already one straight vertical, so every connection in the block is a straight
           segment, with TP2 in line on the pin27-to-R55 run. TP4 has no trace: it bonds to the plane
           through its own stitch via. */}
-      <testpoint name="TP2" footprintVariant="pad"
+      <testpoint name="TP2" footprintVariant="pad" isSmt={false}
         padShape="circle" padDiameter="1mm"
         pcbX={-23.235} pcbY={12.8}
         connections={{ pin1: N.io0 }}
         schX={-5.0} schY={3.45} schRotation="90deg" schSheetName="digital"
       />
-      <testpoint name="TP3" footprintVariant="pad"
+      <testpoint name="TP3" footprintVariant="pad" isSmt={false}
         padShape="circle" padDiameter="1mm"
         pcbX={-23.235} pcbY={17.0}
         connections={{ pin1: N.v3d }}
         schX={-6.6} schY={0.4} schSheetName="digital"
       />
-      <testpoint name="TP4" footprintVariant="pad"
+      <testpoint name="TP4" footprintVariant="pad" isSmt={false}
         padShape="circle" padDiameter="1mm"
         pcbX={-23.235} pcbY={19.1}
         connections={{ pin1: N.gnd }}

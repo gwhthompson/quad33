@@ -1,6 +1,6 @@
 /**
  * Mask-relief QUAD badge CAM pass — draws the inverted-relief badge into the
- * F_Mask gerber string (export-gerbers.ts, after normalizeMaskDetailed).
+ * F_Mask gerber string (export-gerbers.ts, after the mask-opening check).
  *
  * Mechanism (same polarity trick as the normalize-pours antipads):
  *   %LPD*% G36 rect G37   → soldermask OPENING (the badge panel — exposed

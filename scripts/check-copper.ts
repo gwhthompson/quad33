@@ -2,17 +2,17 @@
 /**
  * check:copper — structural copper ERC gate.
  *
- * The last line of defence against manufactured shorts and slivers that every
- * upstream gate misses. tscircuit DRC and @tscircuit/checks measure drill-edge
- * gaps and per-trace routing; they never reason about copper ANNULI, pour
- * flooding, or same-net acid-trap slivers. Three real defects shipped through
- * every existing gate and motivate this one:
+ * The last line of defence against manufactured shorts and slivers: copper
+ * annuli, pour flooding and same-net acid-trap slivers. Every board sets
+ * `routingDisabled`, so the @tscircuit/checks routing tier does not run at build
+ * (check:routing runs it). Three real defects shipped through every existing
+ * gate and motivate this one:
  *
- *   F0  inner-plane pours flood over EVERY plated hole — the pour solver never
- *       carves pcb_plated_hole antipads, so a GND finger's full-stack barrel
- *       bridges straight into the HT plane. Present on all 5 boards.
+ *   F0  inner-plane pours flooded over every plated hole, so a GND finger's
+ *       full-stack barrel bridged into the HT plane on all 5 boards. Pour solver
+ *       0.0.74 clears different-net holes; same-net barrels are carved by rule.
  *   F1  a 0.5 mm GND stitch via overlapping a 0.55 mm CART_L trace via by
- *       0.025 mm of copper (drill edges were 0.475 mm apart → DRC saw nothing).
+ *       0.025 mm of copper (drill edges were 0.475 mm apart, and the build's DRC, routing tier off, saw nothing).
  *   F2  same-net 0.005 mm pad slivers at a connector/resistor boundary.
  *
  * Model (see scripts/lib/copper-model.ts + geometry.ts):
@@ -691,7 +691,7 @@ function checkHoleToEdge(
  * NPTH-to-copper minimum went unmeasured until 2026-08-05, when a JLC
  * documentation harvest and an independent KiCad DRC run found it from opposite
  * directions and agreed: every circular NPTH void ships at ~0.19 mm against a
- * designed 0.200 mm, because the pour solver renders each void as an INSCRIBED
+ * designed 0.200 mm, because pour solver 0.0.74 renders each void as an INSCRIBED
  * 32-gon and the chord midpoint sits `r·(1 − cos(π/32))` inside the true circle.
  *
  * Measured per hole as the MINIMUM over every copper element and every pour, so

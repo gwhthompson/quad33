@@ -672,3 +672,27 @@ PIN_MANIFESTS.push({
   part: "TPSM82912RDUR",
   requirements: PIN_MANIFESTS.find((m) => m.part === "TPSM82913RDUR")!.requirements,
 })
+
+interface ManifestPinAttributes {
+  mustBeConnected?: true
+  doNotConnect?: true
+  requiresPower?: true
+  requiresGround?: true
+}
+
+export const pinAttributesFromManifest = (
+  part: string,
+  supplyRoles: Readonly<Record<string, "power" | "ground">>,
+): Record<string, ManifestPinAttributes> => {
+  const manifest = PIN_MANIFESTS.find((m) => m.part === part)
+  if (!manifest) throw new Error(`no pin manifest for ${part}`)
+  const attributes: Record<string, ManifestPinAttributes> = {}
+  for (const { pins, rule } of manifest.requirements)
+    for (const pin of pins) {
+      if (rule === "required") attributes[pin] = { mustBeConnected: true }
+      if (rule === "must-float") attributes[pin] = { doNotConnect: true }
+    }
+  for (const [pin, role] of Object.entries(supplyRoles))
+    attributes[pin] = { ...attributes[pin], ...(role === "power" ? { requiresPower: true } : { requiresGround: true }) }
+  return attributes
+}

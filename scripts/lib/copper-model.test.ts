@@ -15,8 +15,8 @@
  *      vias must be counted from pcb_via only (else every via is doubled);
  *   3. trace routes include appended pad-centre endpoints;
  *   4. vias and plated holes are FULL-STACK barrels — present on every layer
- *      regardless of what their `layers` field claims (the tscircuit
- *      via.layers bug).
+ *      regardless of what their `layers` field claims (the fixture's via
+ *      lists only its end layers).
  */
 import { describe, expect, test } from "bun:test"
 import { buildCopperModel } from "./copper-model"
@@ -169,8 +169,8 @@ describe("trap 3 — traces are split per layer", () => {
 
 describe("trap 4 — barrels are FULL-STACK regardless of the layers field", () => {
   test("a via claiming only top/bottom is still modelled on all four layers", () => {
-    // tscircuit's via.layers omits intermediate layers. Trusting it hides
-    // inner-plane shorts.
+    // A via record listing only its end layers. Trusting it hides inner-plane
+    // shorts.
     const { elements } = build([
       ...netlist(),
       { type: "pcb_via", pcb_via_id: "v1", x: 0, y: 0, outer_diameter: 0.55, hole_diameter: 0.2,

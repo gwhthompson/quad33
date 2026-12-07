@@ -4,8 +4,8 @@ import { MARK_NAME_PREFIX, markPcbComponentIds, normalizePaste, pasteCoverageGap
 // Copper identity marks:
 // <CopperMark> emits the drawing number + QUAD 33 knockout plate as polygon
 // smtpads on a chip named MARK<n>. They are etch artwork — no part is placed on
-// them — so they must be exempt from BOTH the rule-5 polygon-paste synthesis and
-// the `pad-no-paste` hard census that consumes pasteCoverageGaps.
+// them — so they must be exempt from the `pad-no-paste` hard census that
+// consumes pasteCoverageGaps.
 //
 // The fixture keeps one ordinary polygon land (a TPSM82913-style B0QFN corner
 // land) alongside the mark, so every assertion below
@@ -37,17 +37,7 @@ describe("MARK* copper identity marks", () => {
     expect(MARK_NAME_PREFIX).toBe("MARK")
   })
 
-  test("rule 5 synthesizes no paste for mark pads, but still pastes real lands", () => {
-    const { circuitJson, stats } = normalizePaste(fixture())
-    const pasteFor = (padId: string) =>
-      circuitJson.filter((e: any) => e.type === "pcb_solder_paste" && e.pcb_smtpad_id === padId)
-    expect(pasteFor("pad_mark_a")).toHaveLength(0)
-    expect(pasteFor("pad_mark_b")).toHaveLength(0)
-    expect(pasteFor("pad_u1_1").length).toBeGreaterThan(0)
-    expect(stats.exemptMarkPads).toBe(2)
-  })
-
-  test("stray paste on a mark pad is removed (defensive rule 3b)", () => {
+  test("stray paste on a mark pad fails the pass (rule 3b)", () => {
     const cj: any[] = fixture()
     cj.push({
       type: "pcb_solder_paste",
@@ -61,37 +51,44 @@ describe("MARK* copper identity marks", () => {
       pcb_component_id: "pc_mark",
       pcb_smtpad_id: "pad_mark_a",
     })
-    const { circuitJson, stats } = normalizePaste(cj)
-    expect(stats.droppedMark).toBe(1)
-    expect(circuitJson.some((e: any) => e.pcb_solder_paste_id === "ps_stray")).toBe(false)
+    const { stats } = normalizePaste(cj)
+    expect(stats.failures.filter((f) => f.includes("copper-mark pad pad_mark_a"))).toHaveLength(1)
   })
 
   test("pad-no-paste census passes mark pads and still catches an unpasted land", () => {
     const gaps = pasteCoverageGaps(fixture())
     expect(gaps.map((g) => g.padId)).toEqual(["pad_u1_1"])
-    // …and after the corrector runs, the census is clean.
-    const { circuitJson } = normalizePaste(fixture())
-    expect(pasteCoverageGaps(circuitJson)).toHaveLength(0)
-  })
-
-  test("exemption is idempotent across a second CAM pass (panel's re-run)", () => {
-    const once = normalizePaste(fixture()).circuitJson
-    const twice = normalizePaste(once)
-    const paste = (cj: any[]) =>
-      JSON.stringify(
-        cj
-          .filter((e: any) => e.type === "pcb_solder_paste")
-          .sort((a: any, b: any) => String(a.pcb_solder_paste_id).localeCompare(String(b.pcb_solder_paste_id))),
-      )
-    expect(paste(twice.circuitJson)).toBe(paste(once))
-    expect(twice.stats.droppedMark).toBe(0)
-    expect(twice.stats.exemptMarkPads).toBe(2)
   })
 })
 
-// Rules 5 and 5b own polygon and rotated-pill lands: core pastes both at its 0.7 default, and the
-// pass must replace that aperture. K52 (CPC1117N, IXYS's 0.60 × 1.54 mm obround land, turned 90°)
-// carries core's 0.42 × 1.078 mm pill, 49 % of the land.
+const rectPadWithPaste = (padId: string, pcbComponentId: string) => [
+  { type: "pcb_smtpad", pcb_smtpad_id: padId, pcb_component_id: pcbComponentId, layer: "top", shape: "rect", x: 0, y: 0, width: 1, height: 2 },
+  { type: "pcb_solder_paste", pcb_solder_paste_id: "ps_stray", pcb_smtpad_id: padId, pcb_component_id: pcbComponentId,
+    layer: "top", shape: "rect", x: 0, y: 0, width: 1, height: 2 },
+]
+
+describe("pads that never take paste", () => {
+  test("paste on a gold-finger pad fails the pass (rule 3)", () => {
+    const { stats } = normalizePaste([
+      { type: "source_component", source_component_id: "sc_j1", name: "J1" },
+      { type: "pcb_component", pcb_component_id: "pc_j1", source_component_id: "sc_j1" },
+      ...rectPadWithPaste("pad_j1_a1", "pc_j1"),
+    ])
+    expect(stats.failures.filter((f) => f.includes("gold-finger pad pad_j1_a1"))).toHaveLength(1)
+  })
+
+  test("paste on a test-point pad fails the pass (R6.0)", () => {
+    const { stats } = normalizePaste([
+      { type: "source_component", source_component_id: "sc_tp1", name: "TP1", ftype: "simple_test_point" },
+      { type: "pcb_component", pcb_component_id: "pc_tp1", source_component_id: "sc_tp1" },
+      ...rectPadWithPaste("pad_tp1", "pc_tp1"),
+    ])
+    expect(stats.failures.filter((f) => f.includes("test-point pad pad_tp1"))).toHaveLength(1)
+  })
+})
+
+// K52 (CPC1117N, IXYS's 0.60 × 1.54 mm obround land, turned 90°) at core's default carries a
+// 0.42 × 1.078 mm pill, 49 % of the land.
 const pillFixture = () => [
   { type: "source_component", source_component_id: "sc_k52", name: "K52" },
   { type: "pcb_component", pcb_component_id: "pc_k52", source_component_id: "sc_k52" },
@@ -101,52 +98,30 @@ const pillFixture = () => [
     layer: "top", shape: "rotated_pill", x: 1, y: 2, width: 0.42, height: 1.078, radius: 0.21, ccw_rotation: 90 },
 ]
 
-describe("rotated-pill lands (rule 5b)", () => {
-  test("core's aperture is replaced by one rect, long axis along the turned pill, corners inside its round ends", () => {
-    expect(pasteCoverageGaps(pillFixture()).map((g) => g.coverage.toFixed(2))).toEqual(["0.49"])
-    const { circuitJson, stats } = normalizePaste(pillFixture())
-    const paste = circuitJson.filter((e: any) => e.type === "pcb_solder_paste")
-    expect(stats.replacedCore).toBe(1)
-    expect(stats.synthesizedPill).toBe(1)
+describe("polygon and rotated-pill lands keep core's paste", () => {
+  const withPolygonPaste = (scale: number) => [
+    ...fixture(),
+    { type: "pcb_solder_paste", pcb_solder_paste_id: "ps_core_u1", pcb_component_id: "pc_u1", pcb_smtpad_id: "pad_u1_1",
+      layer: "top", shape: "polygon", points: square(10, 0, 1.15 * scale) },
+  ]
+
+  test("a polygon land pasted at solderPasteMargin={0} ships its paste unchanged", () => {
+    const { circuitJson, stats } = normalizePaste(withPolygonPaste(1))
     expect(stats.failures).toEqual([])
-    expect(paste).toHaveLength(1)
-    const p: any = paste[0]
-    expect(p.shape).toBe("rect")
-    expect([p.x, p.y]).toEqual([1, 2])
-    expect(p.height).toBeCloseTo(0.54, 6) // 0.90 × the 0.6 mm pill width
-    // corner (len/2, 0.27) must lie inside the 0.3 mm end radius centred 0.47 mm out
-    expect(Math.hypot(p.width / 2 - 0.47, p.height / 2)).toBeLessThanOrEqual(0.3 + 1e-9)
-    expect(p.width).toBeGreaterThan(1.2)
-    expect(pasteCoverageGaps(circuitJson)).toHaveLength(0)
+    expect(circuitJson.filter((e: any) => e.type === "pcb_solder_paste")).toEqual(
+      withPolygonPaste(1).filter((e: any) => e.type === "pcb_solder_paste"),
+    )
   })
 
-  test("are regenerated identically on a second CAM pass (the panel's re-run)", () => {
-    const once = normalizePaste(pillFixture()).circuitJson
-    const twice = normalizePaste(once)
-    const paste = (cj: any[]) => JSON.stringify(cj.filter((e: any) => e.type === "pcb_solder_paste"))
-    expect(paste(twice.circuitJson)).toBe(paste(once))
-    expect(twice.stats.replacedCore).toBe(0)
+  test("a polygon land at core's default inset fails the coverage floor", () => {
+    const { stats } = normalizePaste(withPolygonPaste(0.7))
+    expect(stats.failures).toHaveLength(1)
+    expect(stats.failures[0]).toContain("U1 pad pad_u1_1")
   })
-})
 
-describe("polygon lands (rule 5)", () => {
-  test("core's inset polygon aperture is replaced by slabs that re-form the land", () => {
-    const cj: any[] = fixture()
-    cj.push({ type: "pcb_solder_paste", pcb_solder_paste_id: "ps_core_u1", pcb_component_id: "pc_u1", pcb_smtpad_id: "pad_u1_1",
-      layer: "top", shape: "polygon", points: square(10, 0, 1.15 * 0.7) })
-    expect(pasteCoverageGaps(cj).map((g) => g.padId)).toEqual(["pad_u1_1"])
-    const { circuitJson, stats } = normalizePaste(cj)
-    expect(stats.replacedCore).toBe(1)
-    const paste = circuitJson.filter((e: any) => e.type === "pcb_solder_paste" && e.pcb_smtpad_id === "pad_u1_1")
-    expect(paste.every((e: any) => String(e.pcb_solder_paste_id).startsWith("paste_synth_polygon"))).toBe(true)
-    expect(pasteCoverageGaps(circuitJson)).toHaveLength(0)
-  })
-})
-
-describe("stats.failures", () => {
-  test("names a pad the policy leaves under the coverage floor", () => {
-    const tilted = pillFixture().map((e: any) => (e.type === "pcb_smtpad" ? { ...e, ccw_rotation: 45 } : e))
-    const { stats } = normalizePaste(tilted)
+  test("a rotated pill at core's default fails the coverage floor", () => {
+    expect(pasteCoverageGaps(pillFixture()).map((g) => g.coverage.toFixed(2))).toEqual(["0.49"])
+    const { stats } = normalizePaste(pillFixture())
     expect(stats.failures).toHaveLength(1)
     expect(stats.failures[0]).toContain("K52")
   })

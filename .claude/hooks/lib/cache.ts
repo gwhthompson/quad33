@@ -25,8 +25,9 @@ export const STALE_ACCEPTED_WARNING_TYPE = "stale_accepted_warning"
 
 /**
  * Issue-fingerprint state files: each distinct DRC issue set fires its block /
- * reminder at most once. The Stop input doesn't expose a "did the previous
- * Stop hook block?" signal, so loop prevention has to live in our own state.
+ * reminder at most once. The Stop input's `stop_hook_active` says a Stop hook
+ * has already continued the turn, not which issues it reported, so the
+ * reported set is kept here.
  */
 export const STOP_STATE_FILE = stateFilePath("stop")
 export const ROUTING_STATE_FILE = stateFilePath("routing")

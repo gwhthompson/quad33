@@ -13,9 +13,9 @@
  *    edge connector bonds its own fingers to the planes via its
  *    powerPins/groundPins plane-via mechanism (edge-connector.tsx), and its
  *    finger pads must stay clear of generated stitch vias — the Painton
- *    socket springs wipe across them (2026-07-06: new core emits finger
- *    copper as regular pcb_smtpads, so without this exclusion the sync tool
- *    plants vias in the wipe zone).
+ *    socket springs wipe across them (the fingers are `pcb_smtpad`s like any
+ *    other pad, so without this exclusion the sync tool plants vias in the
+ *    wipe zone).
  *
  * Used by scripts/sync-stitch-vias.ts (as its default) and scripts/build-board.ts,
  * so the two agree by construction.

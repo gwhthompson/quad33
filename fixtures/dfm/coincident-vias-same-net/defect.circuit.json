@@ -1,0 +1,25 @@
+[
+  {
+    "type": "source_net",
+    "source_net_id": "NA",
+    "name": "NETA"
+  },
+  {
+    "type": "pcb_via",
+    "pcb_via_id": "V1",
+    "x": 5,
+    "y": 5,
+    "outer_diameter": 0.55,
+    "hole_diameter": 0.2,
+    "source_net_id": "NA"
+  },
+  {
+    "type": "pcb_via",
+    "pcb_via_id": "V2",
+    "x": 5.01,
+    "y": 5,
+    "outer_diameter": 0.55,
+    "hole_diameter": 0.2,
+    "source_net_id": "NA"
+  }
+]

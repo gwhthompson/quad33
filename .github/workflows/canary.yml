@@ -21,10 +21,6 @@ defaults:
   run:
     shell: bash
 
-env:
-  GATES_NOT_RUN: check:defect-registry,check:citations,check:spice-acceptance,check:amplifier-netlist
-  FINGERPRINT_SET: sources-as-runs-2026-12-01
-
 jobs:
   newest-tscircuit:
     name: Newest tscircuit
@@ -84,7 +80,7 @@ jobs:
         run: bun run typecheck
 
       - name: Fabrication gates
-        run: bun run check:fab --no-bom --skip "$GATES_NOT_RUN"
+        run: bun run check:fab:public
 
       - name: Unit tests
         run: bun run test
@@ -97,11 +93,11 @@ jobs:
         continue-on-error: true
         run: |
           set +e
-          bun run scripts/fab-fingerprint.ts --compare resources/dfm/fab-fingerprints.json --set "$FINGERPRINT_SET" > "$RUNNER_TEMP/fingerprint.txt" 2>&1
+          bun run check:fingerprint > "$RUNNER_TEMP/fingerprint.txt" 2>&1
           status=$?
           cat "$RUNNER_TEMP/fingerprint.txt"
           {
-            echo "## Fingerprints against the recorded set $FINGERPRINT_SET"
+            echo "## Fingerprints against the recorded set"
             echo '```text'
             cat "$RUNNER_TEMP/fingerprint.txt"
             echo '```'

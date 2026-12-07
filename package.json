@@ -15,6 +15,8 @@
     "snapshot": "tscircuit-cli snapshot",
     "snapshot:update": "tscircuit-cli snapshot --update",
     "check:fab": "bun run scripts/check-fab.ts",
+    "check:fab:public": "bun run scripts/check-fab.ts --no-bom --skip check:defect-registry,check:citations,check:spice-acceptance,check:amplifier-netlist",
+    "check:fingerprint": "bun run scripts/fab-fingerprint.ts --compare resources/dfm/fab-fingerprints.json --set stacked-vias-2026-12-07",
     "check:gates-selftest": "bun run scripts/check-gates-selftest.ts",
     "check:defect-registry": "bun run scripts/check-defect-registry.ts",
     "check:bom": "bun run scripts/check-bom.ts",

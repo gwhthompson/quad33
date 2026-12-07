@@ -1,0 +1,13 @@
+{
+  "class": "coincident-vias-same-net",
+  "consumer": "normalizeDrills",
+  "pending": false,
+  "description": "two same-net vias 0.01 mm apart, which the writer drills as two holes; the export fails naming the point and the net",
+  "defect": {
+    "minConflicts": 1,
+    "conflictMatches": "net NETA"
+  },
+  "clean": {
+    "maxConflicts": 0
+  }
+}

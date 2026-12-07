@@ -4,7 +4,7 @@
 
 ## Placement for octilinear routing
 
-The autorouter produces **axis-aligned or 45° traces** — never arbitrary angles. A good placement is not merely "DRC-clean" but "router-friendly": every connection should reduce to a straight run or a single bend.
+This project's traces are **axis-aligned or 45°** only (`check:octilinear`). The autorouter does not hold to that: on `@tscircuit/capacity-autorouter` 0.0.1165 it drew free-angle segments (134 of 488 on the preamplifier, 20 of 42 on the disc adaptor). A good placement is not merely "DRC-clean" but "router-friendly": every connection should reduce to a straight run or a single bend.
 
 **The rule.** For any two pads that must connect, choose positions so the vector between them is *octilinear* — one of the 8 compass directions:
 
@@ -36,7 +36,7 @@ Compute placement from measured numbers, don't iterate by rebuild.
 
 ### Achieving octilinear placement in practice
 
-1. **Compute offsets from pad + courtyard geometry, not body size.** pcbPack places by pad bbox (see pcbPack gotcha 1 below); the router leaves from pad centres. The two differ by `(courtyard − pad_bbox) / 2` per side — that's the margin you feed pcbPack AND the minimum clearance you need before the next pad can land on the same axis. Factor in trace width + clearance (JLCPCB basic: 0.15 mm / 0.15 mm) when choosing offsets.
+1. **Compute offsets from pad + courtyard geometry, not body size.** pcbPack keeps parts apart by their courtyards (see pcbPack gotchas below); the router leaves from pad centres. The two differ by `(courtyard − pad_bbox) / 2` per side, which is the minimum clearance you need before the next pad can land on the same axis. Factor in trace width + clearance (JLCPCB basic: 0.15 mm / 0.15 mm) when choosing offsets.
 
 2. **Stagger adjacent courtyards to line up pads.** If a 0402 pad sits 0.3 mm off the target IC pin's axis, the router must jog. Shift the 0402 (or swap its rotation so pin1/pin2 exchange) until centres share an axis — the trace collapses to one straight segment. This is how you pack into dense pitches without vias.
 
@@ -51,13 +51,13 @@ Compute placement from measured numbers, don't iterate by rebuild.
 
    If the intent is board-relative ("2 mm from the left edge"), prefer `pcbLeftEdgeX="calc(board.minX + 2mm)"` over a hard number — it survives group reorganisation.
 
-### Autorouter controls (in TS interfaces, not in user docs)
+### Autorouter controls
 
-These props sit on `<board>` / `<subcircuit>` / `<group>`. They're present in `@tscircuit/props` source (`lib/components/group.ts`) but don't appear in the web docs, so discover them here. Set explicitly for reproducible builds.
+These props sit on `<board>` / `<subcircuit>` / `<group>`. They are typed in `@tscircuit/props` (`lib/components/group.ts`), and tscircuit's board page documents `autorouterVersion` and `autorouterEffortLevel` (`https://docs.tscircuit.com/elements/board.md`). Set explicitly for reproducible builds.
 
-- `autorouter` — preset name. Canonical underscore form: `"auto"`, `"auto_local"` (default local), `"auto_cloud"`, `"auto_jumper"` (inserts jumpers on single-layer boards), `"sequential_trace"`, `"subcircuit"`, `"freerouting"`, `"laser_prefab"`. Hyphenated aliases (`"auto-local"` etc.) are deprecated — prefer underscores.
-- `autorouterVersion` — `"v1"` through `"v5"`, or `"latest"`. No documented default; set explicitly if you want reproducible routes.
-- `autorouterEffortLevel` — `"1x"` | `"2x"` | `"5x"` | `"10x"` | `"100x"`. Trade solve time for route quality when the default packer struggles.
+- `autorouter`: preset name. Canonical underscore form: `"auto"`, `"auto_local"` (default local), `"auto_cloud"`, `"auto_jumper"` (inserts jumpers on single-layer boards), `"sequential_trace"`, `"subcircuit"`, `"freerouting"`, `"laser_prefab"`. Hyphenated aliases (`"auto-local"` etc.) are deprecated; prefer underscores. `"sequential_trace"` is itself deprecated, and core 0.0.2491 reports an error for it unless the platform sets `allowLegacyAutorouters`.
+- `autorouterVersion`: props 0.0.746 accepts `"beta_pipeline1"`, `"beta_pipeline3"`, `"beta_pipeline4"`, `"beta_pipeline5"`, `"beta_pipeline7"`, `"beta_pipeline9"` or `"latest"`, and warns and falls back to `"latest"` on anything else; set it explicitly if you want reproducible routes.
+- `autorouterEffortLevel`: `"1x"` | `"1.5x"` | `"2x"` | `"5x"` | `"10x"` | `"100x"`. Trade solve time for route quality when the default packer struggles.
 - `<capacitor>` props `decouplingFor="U1.VCC"`, `decouplingTo="net.GND"`, `maxDecouplingTraceLength={2}` (from `@tscircuit/props` `lib/components/capacitor.ts`) exist upstream. No board here uses `maxDecouplingTraceLength`: decoupling distance is a cited `decoupling-distance` rule graded by `check:layout` (`PLACEMENT.md` rule 5).
 
 ### Standard passive sizes (body W×H · pad pitch / W×H · courtyard W×H, mm)
@@ -171,29 +171,29 @@ Connection-aware auto-placement. Largest footprint placed first, then remaining 
 
 ### pcbPack gotchas (read before trusting autoplacement)
 
-The packer operates on **pad bounding boxes, not courtyards** (`calculate-packing/getComponentBounds`). Parts whose courtyard extends past the pads — 0402s (courtyard ≈ 2.26 × 1.94 mm vs 1.0 × 0.5 mm pad bbox), 0805s, QFNs with big exposed pads — will pack too close unless you tell the packer about the missing extent.
+On core 0.0.2491 with `calculate-packing` 0.0.90 the packer reads each part's courtyard (`pcb_courtyard_rect`, `_polygon`, `_outline` or `_circle`, as a bounding box) and keeps parts apart by it (`getComponentCollisionBoxes`). A part with no courtyard collides by its pad boxes instead, so give every custom footprint a courtyard (`PLACEMENT.md` rule 6).
 
-1. **Use `pcbMarginX/Y` to match the courtyard.** Margin is added to every pad of the component: `margin_per_side ≈ (courtyard_extent - pad_extent) / 2`. Pass it on each child, not on the group.
+1. **`pcbMarginX/Y` only counts for a part with no courtyard.** Margin is added to every pad of the component; a courtyard replaces the pads as the collision box. Pass it on each child, not on the group.
 
-2. **Anchor components (`pcbX`/`pcbY` set) are converted to margin-less obstacles** (`calculate-packing/convertCircuitJsonToPackOutput:~3360`). Their `pcbMarginX/Y` is NEVER applied when they act as obstacles — packed siblings will sit on top of them if they share a net. Two fixes:
+2. **Anchor components (`pcbX`/`pcbY` set) stay put as fixed parts** and collide by their courtyards like the rest. This project still keeps to one of two layouts per group:
    - Drop `pcbX/pcbY` so the anchor is itself packed (largest-first ordering usually places it centrally) — this is what you want for decoupling clusters where exact IC position doesn't matter.
-   - Keep it anchored and lay out everything else in that group manually — pcbPack is the wrong tool once the anchor's margin is lost.
+   - Keep it anchored and lay out everything else in that group manually.
 
 3. **`pcbMargin` is board-axis aligned, not rotation-aware.** Pad sizes come post-rotation; margin X adds to board-X regardless of the part's rotation. Safe pattern: set `pcbMarginX ≈ pcbMarginY` so the effective bbox covers the courtyard in any orientation the packer chooses.
 
 4. **pcbPackGap is edge-to-edge clearance on top of margins.** Pick it to match your fab trace clearance (e.g. `0.2-0.3mm` for JLCPCB basic). With correctly-sized margins you rarely need more.
 
-5. **Board-boundary check is per-pad-center only**, not per-pad-edge. A 0402 pad whose body pokes off-board by 0.3 mm can still pass (`PackSolver2.allPadsInside`). For groups near a board edge, either set the group's `width`/`height` to an inset rectangle, or avoid placing tiny parts within one-component-width of the edge.
+5. **Board-boundary check.** `calculate-packing` 0.0.90 requires every pad centre and the four corners of the part's bounds (pads, margins and courtyard) inside the outline. It keeps the courtyard on the board, not a clearance from the edge: for groups near a board edge, set the group's `width`/`height` to an inset rectangle when the edge needs a margin.
 
 6. **Largest-to-smallest ordering + "minimum_sum_squared_distance_to_network" placement** means the IC should usually be the largest component in the pcbPack group for clean clustering. If an inductor or bulk cap is bigger than the IC, it goes first and the IC packs around it — useful to know when debugging odd placements.
 
-7. **Coordinate-system bug in `packFirstComponent`** (`calculate-packing:2762`): the first unanchored component's initial position is `getPolygonCentroid(boundaryOutline)`, where `boundaryOutline` is read from `pcbBoard.outline` in **world** coordinates. The pack solver itself runs in **group-local** coordinates (via `applyPackOutput`'s `group._computePcbGlobalTransformBeforeLayout()`). So "board centroid (0,0) world" is interpreted as "local (0,0)" — i.e. **the group centre**. If your group has an anchored obstacle sitting at that centre (e.g. a big cap with `pcbX={0} pcbY={0}`), the first packed component attempts to land exactly on top of it.
+7. **The first packed component's start position**, as seen on `calculate-packing` 0.0.71 with core 0.0.1165 in April 2026 (`packFirstComponent`, line numbers of that release): the first unanchored component's initial position is `getPolygonCentroid(boundaryOutline)`, where `boundaryOutline` is read from `pcbBoard.outline` in **world** coordinates. The pack solver itself runs in **group-local** coordinates (via `applyPackOutput`'s `group._computePcbGlobalTransformBeforeLayout()`). So "board centroid (0,0) world" is interpreted as "local (0,0)" — i.e. **the group centre**. If your group has an anchored obstacle sitting at that centre (e.g. a big cap with `pcbX={0} pcbY={0}`), the first packed component attempts to land exactly on top of it.
 
     For a **small** obstacle the fallback solver easily escapes, but for an **elongated** obstacle (e.g. a 17×2mm PP cap that fills most of the group's X extent), the fallback often gets stuck and the component is silently placed at the initial position (`calculate-packing:2830`) — inside the obstacle.
 
-    **Fix — use constraints instead of `pcbX`/`pcbY`.** If an "axis" component needs a specific position relative to other children (e.g. connector-aligned caps), DROP the anchor and use `<constraint pcb sameY for={[...]} />` + `<constraint pcb xDist="11mm" centerToCenter left=".A" right=".B" />`. The constrained cluster becomes a rigid unit the packer places at the group centre — no anchor-obstacle, no bug. The group's own `pcbX`/`pcbY` still places the cluster on the board.
+    **Fix — use constraints instead of `pcbX`/`pcbY`.** If an "axis" component needs a specific position relative to other children (e.g. connector-aligned caps), DROP the anchor and use `<constraint pcb sameY for={[...]} />` + `<constraint pcb xDist="11mm" centerToCenter left=".A" right=".B" />`. The constrained cluster becomes a rigid unit the packer places at the group centre, with no anchored part in its way. The group's own `pcbX`/`pcbY` still places the cluster on the board.
 
-    **Constraint syntax footgun**: `xDist` / `yDist` take the VALUE (e.g. `xDist="11mm"`), and `centerToCenter` or `edgeToEdge` is a separate **boolean flag**. Writing `centerToCenter="11mm"` silently no-ops — the constraint creates no separation and all components collapse to the same point.
+    **Constraint syntax**: `xDist` / `yDist` take the VALUE (e.g. `xDist="11mm"`), and `centerToCenter` or `edgeToEdge` is a separate **boolean flag** (`z.literal(true)` in props 0.0.746), so `centerToCenter="11mm"` is rejected as a type error.
 
 Object syntax alternative:
 
@@ -230,7 +230,7 @@ Spaces components along a single axis, like CSS flexbox.
 | `pcbFlexColumn` | boolean | — | Shorthand for direction="column" |
 | `width` / `height` | string\|number | auto-sized | Container bounds |
 
-> **GOTCHA**: If ANY child has explicit `pcbX`/`pcbY`, flex layout is **skipped entirely** for that group. This differs from pcbPack which treats positioned children as static obstacles. Remove all explicit coordinates from children or flex will silently do nothing.
+> **GOTCHA**: On core 0.0.2491, if ANY child has explicit `pcbX`/`pcbY`, flex layout is **skipped entirely** for that group, with no warning (`Group_doInitialPcbLayoutFlex`). This differs from pcbPack, which keeps positioned children as fixed parts. Remove all explicit coordinates from children for flex to run.
 
 ## pcbGrid layout
 

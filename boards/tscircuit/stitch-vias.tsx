@@ -1,8 +1,8 @@
 /**
  * Stitch vias for bonding pads to a same-net pour on another layer.
- * tscircuit's autorouter does not generate stitch vias automatically;
- * per https://docs.tscircuit.com/elements/copperpour these explicit
- * vias are the documented mechanism for bonding a pour across layers.
+ * Every board is routed by hand, so its stitch vias are placed here; per
+ * https://docs.tscircuit.com/elements/copperpour same-net vias are the
+ * documented way to bond a pour across layers.
  *
  * These are through vias (`fromLayer="top" toLayer="bottom"`, drill L1-L4).
  * A via that stops on an inner layer makes `circuit-json-to-gerber` write a

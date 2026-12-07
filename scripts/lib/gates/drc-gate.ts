@@ -22,8 +22,8 @@ const REFDES_CONVENTION = "source_refdes_convention_warning"
 const EDGE_FINGERS = "The edge fingers are copper on the card itself, so there is no part to buy or place."
 const TEST_PAD = "The test pad is a bare copper pad on the card, so there is no part to buy or place."
 const FERRITE_BEAD =
-  "tscircuit has no ferrite bead element, and its inductor element needs an inductance where the maker gives only impedance at 100 MHz, so the bead is a chip."
-const VARISTOR = "tscircuit has no varistor element, so the varistor is a chip."
+  "@tscircuit/props 0.0.746 has no ferrite bead element, and its inductor element needs an inductance where the maker gives only impedance at 100 MHz, so the bead is a chip."
+const VARISTOR = "@tscircuit/props 0.0.746 has no varistor element, so the varistor is a chip."
 
 export const ACCEPTED_WARNINGS: readonly AcceptedWarning[] = [
   { board: "amplifier", type: MISSING_PART_NUMBER, component: "J1", reason: EDGE_FINGERS },

@@ -2,9 +2,9 @@
  * pour-sole-bond.ts — the guard that F-A demanded.
  *
  * WHAT HAPPENED (2026-07-27). normalize-pours.ts carves an antipad into every
- * inner plane at every plated hole, NET-BLIND, to close F0 (the pour solver
- * never carves `pcb_plated_hole`, so both inner planes flood over every barrel
- * and short GND↔HT). Its header justified carving unconditionally with an
+ * inner plane at every plated hole, NET-BLIND, to close F0 (both inner planes
+ * then flooded over every barrel and shorted GND↔HT; pour solver 0.0.74 clears
+ * different-net holes itself). Its header justified carving unconditionally with an
  * explicit design assumption:
  *
  *     "no plated hole is relied on for inner-plane bonding anywhere in this

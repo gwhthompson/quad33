@@ -529,9 +529,10 @@ export const PowerSupplyBoard = () => (
         pcbPath={[ { x: -0.825, y: 0 }, { x: -2.482, y: 0 } ]} />
 
       {/* Input copper on the top: C6.pin1 to IN2 to IN1. SBVS204F section 10.1 discourages making
-          regulator connections through vias and long traces. */}
-      <trace name="C6.pin1--U1.IN2" from=".C6 > .pin1" to=".U1 > .IN2" thickness="0.5mm"
-        pcbPath={[ { x: -1.463, y: 0 } ]} />
+          regulator connections through vias and long traces. C6's leg ends on its net, so core sets
+          no automatic 1 mm decoupling limit on it. */}
+      <trace name="C6.pin1--U1.IN2" from=".C6 > .pin1" to="net.HT_RAW" thickness="0.5mm"
+        pcbPaths={[[ ".C6 > .pin1", { x: -1.463, y: 0 }, ".U1 > .IN2" ]]} />
       <trace name="U1.IN2--U1.IN1" from=".U1 > .IN2" to=".U1 > .IN1" thickness="0.5mm"
         pcbPath={[ { x: 1.3, y: 2.468 } ]} />
     </group>
@@ -616,7 +617,7 @@ export const PowerSupplyBoard = () => (
         The south-west hole's wall is 4.5 mm from the nearest mains copper and the north-west's 7.0 mm.
         The north pair leave 2 mm of laminate to the edge, and the north-east hole stands inboard at
         x = 27.5 because J2's pin labels fill the corner. */}
-    <hole pcbX={-42}   pcbY={-27.0} diameter="3.2mm" />
+    <hole pcbX={-42}   pcbY={-27.0} diameter="3.2mm" solderMaskMargin="0.148mm" />
     {/* Two 4BA nylon screws fix the board to the cage floor's bushes. Their centres are at Quad's
         imperial spacing, 2⅜ by 1¼ inches (60.325 by 31.750 mm): east locates, and west is east less
         that spacing. 4BA's major diameter is 3.6 mm. The east hole is ⌀3.9, because a looser hole
@@ -629,11 +630,11 @@ export const PowerSupplyBoard = () => (
         open the west hole, which would bring its wall closer to that track. The relief round the
         east screw is set at the top of this file; the west hole needs none, because the SELV pour
         stops at x −15.6. */}
-    <hole pcbX={-42.325} pcbY={-5.75} diameter="4.0mm" />
-    <hole pcbX={18}    pcbY={26}    diameter="3.9mm" />
-    <hole pcbX={-20}   pcbY={26.4}  diameter="3.2mm" />
-    <hole pcbX={27.5}  pcbY={26.4}  diameter="3.2mm" />
-    <hole pcbX={41.5}  pcbY={-26.5} diameter="3.2mm" />
+    <hole pcbX={-42.325} pcbY={-5.75} diameter="4.0mm" solderMaskMargin="0.148mm" />
+    <hole pcbX={18}    pcbY={26}    diameter="3.9mm" solderMaskMargin="0.148mm" />
+    <hole pcbX={-20}   pcbY={26.4}  diameter="3.2mm" solderMaskMargin="0.148mm" />
+    <hole pcbX={27.5}  pcbY={26.4}  diameter="3.2mm" solderMaskMargin="0.148mm" />
+    <hole pcbX={41.5}  pcbY={-26.5} diameter="3.2mm" solderMaskMargin="0.148mm" />
 
     {/* Safety markings stand on board that can be seen with the parts fitted, beside the mains
         parts they warn about. check:fabdfm treats only pads, plated-hole rings and drills as silk
@@ -646,8 +647,8 @@ export const PowerSupplyBoard = () => (
       rotation={90} layer="top" />
     <LetteringText text="250V" cap={SILK.safety} pcbX={-39.4} pcbY={2.5}
       rotation={90} layer="top" />
-    {/* "≥" is in neither alphabet: the stock vector font drops it and the lettering face covers
-        printable ASCII only, so the minimum is spelt out. */}
+    {/* "≥" is in neither alphabet: @tscircuit/alphabet 0.0.25 has no glyph for it and the lettering
+        face covers printable ASCII only, so the minimum is spelt out. */}
     {/* The mounting instruction is sized with DANGER 230V because it is a safety requirement: a
         metal standoff at the south-west hole would be a conductor inside the primary area. It wraps
         to two lines to fit the south strip, and stays on the top so that it can be read during

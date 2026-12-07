@@ -6,11 +6,9 @@
  * the expression would only prove the copy, so export-gerbers.ts now imports
  * this and has no inline duplicate.
  *
- * The regression it guards: upstream `tscircuit-cli` bundled a pre-fix
- * circuit-json-to-gerber (^0.0.51, no inner layers) for months — verified as
- * late as cli 0.1.1405 — so a 4-layer board could ship a zip with no In1_Cu /
- * In2_Cu at all. The fab then builds it with no planes and every plane-bonded
- * net is open, silently.
+ * The failure it guards: a 4-layer board whose zip has no In1_Cu / In2_Cu at
+ * all. The fab then builds it with no planes and every plane-bonded net is
+ * open, silently.
  *
  * Present-but-EMPTY is the realistic failure mode, which is why the check is on
  * trimmed length and not `hasOwnProperty`: the key exists in the emitted map

@@ -103,9 +103,8 @@ interface Quad33EdgeConnectorProps extends ConnectorProps {
   /** Pin numbers (1-based) carrying the board's power rail.
    *  For each, an extra top→inner2 via is placed alongside the stitching
    *  plated hole so the power plane bonds to the chassis spring contact.
-   *  `<platedhole>` JSX cannot specify inner layers (`platedHoleProps`
-   *  schema in `@tscircuit/props` omits `layer`), so a parallel `<via>`
-   *  is the only mechanism for inner-plane bonding at the connector. */
+   *  The project keeps every plated barrel off the inner planes, so the
+   *  parallel `<via>` is what bonds the plane at the connector. */
   powerPins?: number[]
   /** Net name connected to `powerPins` (default `"HT"`). Override for boards
    *  whose inner2 plane uses a different name (PSU = `"HT_RAW"`, disc = `"HT_DISC"`).
@@ -120,8 +119,8 @@ interface Quad33EdgeConnectorProps extends ConnectorProps {
    *  intermediate returns, deprecated SK4 record output, removed tape-
    *  monitor wipers). Sets `doNotConnect:true` on the named pins instead
    *  of `mustBeConnected:true`, suppressing the `source_pin_must_be_
-   *  connected_error` DRC. The check at `@tscircuit/checks/dist/index.js:
-   *  2186` is strict-equality on `must_be_connected === true`, so simply
+   *  connected_error` DRC. The check at `@tscircuit/checks` 0.0.283
+   *  `dist/index.js:6883` is strict-equality on `must_be_connected === true`, so simply
    *  omitting it is sufficient; `doNotConnect:true` additionally suppresses
    *  the orthogonal underspecified-pin warning. */
   noConnectPins?: number[]
@@ -297,14 +296,13 @@ export const Quad33EdgeConnector = ({
   })
 
   // Plane-bonding vias for HT/GND fingers. These MUST live as siblings
-  // of the connector (not inside the footprint), because `<via>` elements
-  // inside a footprint don't receive the connector's anchor transform:
-  // their pcbX/pcbY are read as board-absolute, while platedholes get
-  // connector-local to board translation. Placing them as siblings means we
+  // of the connector (not inside the footprint): on @tscircuit/core 0.0.2491
+  // a footprint `<via>` does not take an edge anchor's offset (pcbBottomEdgeY,
+  // pcbRightEdgeX), while pads and platedholes do. Placing them as siblings means we
   // compute the board-absolute finger coordinates ourselves from the
   // connector's anchor props (pcbX / pcbBottomEdgeY / pcbRightEdgeX / pcbY).
-  // `<platedhole>` JSX cannot specify inner layers, so a parallel
-  // `<via>` is the only way to bond a finger into inner1 / inner2.
+  // The project keeps every plated barrel off the inner planes, so a parallel
+  // `<via>` bonds each finger into inner1 / inner2.
   const fingerHalf = fingerLength / 2
 
   // Finger setback: shift the whole connector inward from the board edge by
@@ -366,13 +364,13 @@ export const Quad33EdgeConnector = ({
     ]
   })
 
-  {/* pcbPath FRAME WARNING (2026-07-06, found on the disc board): a
+  {/* pcbPath FRAME WARNING (@tscircuit/core 0.0.2491): a
       <trace pcbPath> whose FROM port is one of this connector's fingers
-      gets an IDENTITY pre-layout frame, NOT the chip-centre frame normal
+      gets a pre-layout frame without the edge-anchor offset, NOT the chip-centre frame normal
       components give. Trace transforms are computed BEFORE layout, and
       this connector is positioned by edge-anchor props (pcbBottomEdgeY etc.)
-      that only resolve DURING layout — so pcbPath coords are effectively
-      BOARD-ABSOLUTE. On the disc board (connector X = 0) a centre-frame
+      that only resolve DURING layout, so pcbPath coords are BOARD-ABSOLUTE
+      along the anchored axis. On the disc board (connector X = 0) a centre-frame
       guess drew 70 mm verticals up the board. Write J1-anchored paths in
       world coordinates, and render-verify on any board whose connector X
       is non-zero before trusting them. */}
@@ -384,6 +382,8 @@ export const Quad33EdgeConnector = ({
         pinAttributes={pinAttributes}
         shouldBeOnEdgeOfBoard
         allowOffBoard
+        // Not soldered: core writes no paste on the fingers or their stitch holes.
+        isSmt={false}
         {...connectorPropsSetback}
         footprint={
           <footprint>

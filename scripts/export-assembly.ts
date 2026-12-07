@@ -183,11 +183,10 @@ const problems: string[] = []
 const markComponents: string[] = []
 
 // World orientation per component, fitted from the pads actually emitted.
-// `pcb_component.rotation` is the LOCAL pcbRotation prop and silently drops
-// every ancestor group's rotation — on this fleet that mis-stated 26 of 134
-// placements (8 by ±90°, 18 by 180°, including PSU U1 and polarised
-// electrolytics). Anything the fitter cannot resolve is a hard stop below,
-// never a fallback to the local field.
+// On @tscircuit/core 0.0.1393 `pcb_component.rotation` was the LOCAL pcbRotation
+// prop without any ancestor group's rotation, which mis-stated 26 of 134
+// placements; core 0.0.2491 composes the groups. Anything the fitter cannot
+// resolve is a hard stop below, never a fallback to the field.
 const worldRotations = worldRotationsForCircuit(cj)
 const unresolvedRotation = new Map(worldRotations.unresolved.map((u) => [u.pcb_component_id, u.reason]))
 

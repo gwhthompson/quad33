@@ -79,13 +79,11 @@ export async function runExtraChecks(
 }
 
 /**
- * tscircuit's `source_failed_to_create_component_error` (and a few sibling
- * diagnostics) embeds the full `ZodError.format()` tree into `message` —
- * that's the "nested form-error" representation, never intended for logs
- * (zod docs: prefer `error.issues` or `error.flatten()` for log/server use).
- * Each pcbtrace-shape mismatch dumps ~2.5 KB of `_errors` recursion and a
+ * In @tscircuit/core 0.0.2491, `source_failed_to_create_component_error`
+ * carries the full diagnostic in `message`: the zod `_errors` tree and a
  * `Details: Props: { … originalProps … formattedError: { _errors … } }`
- * suffix. Six failures × two tiers = ~30 KB of duplicate noise.
+ * suffix, about 2.5 KB per pcbtrace-shape mismatch. The hook reports one
+ * line per error, so six failures × two tiers would otherwise add ~30 KB.
  *
  * We strip:
  *   1. Everything from the `Details:` separator onward (`originalProps` +

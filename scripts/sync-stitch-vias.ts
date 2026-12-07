@@ -22,6 +22,7 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { deriveStitchConfig } from "./lib/stitch-plane-config"
 import { MARK_NAME_PREFIX } from "./lib/normalize-paste"
+import { COINCIDENT_DRILL_TOL_MM } from "./lib/normalize-drills"
 
 interface PcbSmtPad {
   type: "pcb_smtpad"
@@ -64,6 +65,19 @@ interface SourceNet {
   type: "source_net"
   source_net_id: string
   name: string
+}
+
+interface PcbTrace {
+  type: "pcb_trace"
+  pcb_trace_id: string
+  source_trace_id?: string
+}
+
+interface TraceVia {
+  type: "pcb_via"
+  pcb_trace_id: string
+  x: number
+  y: number
 }
 
 const args = process.argv.slice(2)
@@ -412,6 +426,8 @@ const sourceComponents = new Map<string, SourceComponent>()
 const pcbPorts = new Map<string, PcbPort>()
 const sourceTraces: SourceTrace[] = []
 const smtPads: PcbSmtPad[] = []
+const pcbTraces = new Map<string, PcbTrace>()
+const traceVias: TraceVia[] = []
 
 for (const elm of circuitJson) {
   if (elm.type === "source_net") sourceNets.set(elm.source_net_id, elm as SourceNet)
@@ -419,6 +435,8 @@ for (const elm of circuitJson) {
   else if (elm.type === "source_component") sourceComponents.set(elm.source_component_id, elm as SourceComponent)
   else if (elm.type === "pcb_port") pcbPorts.set(elm.pcb_port_id, elm as PcbPort)
   else if (elm.type === "source_trace") sourceTraces.push(elm as SourceTrace)
+  else if (elm.type === "pcb_trace") pcbTraces.set(elm.pcb_trace_id, elm as PcbTrace)
+  else if (elm.type === "pcb_via" && elm.pcb_trace_id) traceVias.push(elm as TraceVia)
   else if (elm.type === "pcb_smtpad" && elm.layer === "top") smtPads.push(elm as PcbSmtPad)
   // pcb_plated_hole: skipped on purpose — through-hole pads already span all
   // layers by construction, so they bond top→inner planes without a stitch via.
@@ -509,6 +527,21 @@ const planeNetIds = new Set(
     .map((n) => n.source_net_id),
 )
 
+const sourceTraceRoot = new Map<string, string>()
+for (const trace of sourceTraces) {
+  const first = trace.connected_source_port_ids[0] ?? trace.connected_source_net_ids[0]
+  if (first) sourceTraceRoot.set(trace.source_trace_id, find(first))
+}
+const traceViaNetRoot = (via: TraceVia): string | undefined => {
+  const sourceTraceId = pcbTraces.get(via.pcb_trace_id)?.source_trace_id
+  return sourceTraceId ? sourceTraceRoot.get(sourceTraceId) : undefined
+}
+const traceDrillsSameNetAt = (x: number, y: number, netId: string): boolean =>
+  traceVias.some(
+    (via) =>
+      Math.hypot(via.x - x, via.y - y) <= COINCIDENT_DRILL_TOL_MM && traceViaNetRoot(via) === find(netId),
+  )
+
 const netIdByPort = new Map<string, string>()
 for (const sp of sourcePorts.values()) {
   const root = find(sp.source_port_id)
@@ -575,6 +608,7 @@ const harvestPad = (
   const pos = padPositionOverrides[label]
   const viaX = pos?.x ?? padX
   const viaY = pos?.y ?? padY
+  if (traceDrillsSameNetAt(viaX, viaY, netId)) return
   const padOverride =
     label in padSizeOverrides ? padSizeOverrides[label] : viaOuterFor(viaX, viaY, pcbPortId)
   list.push({

@@ -3,7 +3,7 @@
   "consumer": "maskExpansion",
   "pending": false,
   "board": "maskpill",
-  "description": "The tape-adapter's four USB-C shield pill plated holes (1.50 x 1.20 mm copper), written by circuit-json-to-gerber 0.0.126. DEFECT: the writer's output with no soldermask_margin, an O opening equal to the copper (1.499997 x 1.199998), which is what shipped once the old flash-stroke-flash text reshape stopped matching. The check:fabdfm mask-expansion rule must flag each pill on both masks. CLEAN: the same holes after expandPillMaskMargins, an O opening of 1.619997 x 1.319998 (0.06 mm a side), which must pass with no finding.",
+  "description": "The tape-adapter's four USB-C shield pill plated holes (1.50 x 1.20 mm copper), written by circuit-json-to-gerber 0.0.126. DEFECT: the writer's output with no soldermask_margin, an O opening equal to the copper (1.499997 x 1.199998), which is what shipped once the old flash-stroke-flash text reshape stopped matching. The check:fabdfm mask-expansion rule must flag each pill on both masks. CLEAN: the same holes with solderMaskMargin 0.06 mm, an O opening of 1.619997 x 1.319998 (0.06 mm a side), which must pass with no finding.",
   "defect": {
     "minHard": 8
   },

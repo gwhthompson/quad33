@@ -21,8 +21,8 @@ interface PourStackUp4LayerProps {
   /** Pour boardEdgeMargin in mm. Defaults to "0.5mm". */
   boardEdgeMargin?: string
   /** Optional explicit pour boundary polygon (board coords, mm). When given,
-   *  ALL FOUR pours are clipped to this ring and `boardEdgeMargin` is ignored
-   *  by the solver (bake edge margins into the points). The power supply uses it
+   *  ALL FOUR pours are clipped to this ring, inset by `boardEdgeMargin`
+   *  (copper-pour-solver 0.0.74). The power supply passes "0mm" and uses it
    *  to keep every copper layer out of the 230 V primary zone, which a pour
    *  flooding the board at DRC clearance would breach. */
   outline?: { x: number; y: number }[]

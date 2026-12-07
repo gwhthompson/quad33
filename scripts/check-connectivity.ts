@@ -2,11 +2,10 @@
 /**
  * Connectivity DRC — every named net must be one connected component.
  *
- * tscircuit DRC catches missing routes on individual source_traces, but
- * it does NOT catch the case where a multi-pad net has all its
- * source_traces routed individually yet ends up fragmented because the
- * autorouter left two pad-groups on different connectivity components
- * (e.g. plane-bonded vs surface-routed segments that never meet).
+ * It fails a multi-pad net whose source_traces are each routed but whose
+ * pads end up on different connectivity components (e.g. plane-bonded
+ * and surface-routed segments that never meet). It was written against
+ * @tscircuit/checks 0.0.125.
  *
  * Empirical anchor: the 2026-05-10 amplifier audit found `GND` fragmented
  * into 5 disjoint connectivityComponents after a `pcbPack` reshuffle moved

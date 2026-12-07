@@ -32,6 +32,7 @@ simulation/spice/*.log
 # Tool runtime output
 node_modules/
 .playwright-mcp/
+/checks/
 
 # Ad-hoc screenshots at the repository root
 /pcb-*.png

@@ -204,9 +204,7 @@ interface SilkParse {
   strokes: SilkStroke[]
   flashes: SilkFlash[]
   circleApertures: { code: string; width: number }[]
-  /** aperture D-codes actually referenced by a draw/flash (NOT merely defined —
-   * circuit-json-to-gerber emits the full shared aperture table on every layer,
-   * so most defs are unused per side). */
+  /** aperture D-codes actually referenced by a draw/flash (NOT merely defined). */
   usedCodes: Set<string>
   nonCircleUsedInDraw: boolean
 }
@@ -460,7 +458,7 @@ function drilledInPaste(cj: Cj[], board: string, gate: string, netOf: (id: strin
  * over at least MIN_PASTE_COVERAGE of its land (finger/wipe components exempt).
  * pad-no-paste catches a pad with no aperture (TPSM82913 VIN
  * land shipped with zero stencil aperture past JLCDFM and 21 gates);
- * pad-underpasted catches core's own 0.7-inset aperture shipping on a land the
+ * pad-underpasted catches core's default 0.7-inset aperture shipping on a land the
  * stencil policy owns (TPSM82912 lands at 45 %, the amp card's K52 pills at 49 % until 30 Oct 2026).
  */
 function pasteCoverage(cj: Cj[], board: string, gate: string, netOf: (id: string) => string | undefined): { findings: Finding[]; scanned: number } {

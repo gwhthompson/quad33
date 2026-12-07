@@ -15,15 +15,18 @@ lines about what the router does or needs describe an autorouted board.
 
 > **If a group will use `pcbPack` with any anchored children, read
 > [LAYOUT.md § "pcbPack gotchas"](LAYOUT.md) first** — rules 2 and 7 cover
-> the single most common silent failure (anchored leaves become pad-bbox-only
-> obstacles, courtyards stop being authoritative). The fix uses `<constraint>`
-> instead of `pcbX/pcbY` to keep parts inside the dynamic-packing path.
+> how the packer treats anchored children and parts without a courtyard. The
+> project's pattern uses `<constraint>` instead of `pcbX/pcbY` to keep parts
+> inside the dynamic-packing path.
 
 ## How the router thinks
 
-tscircuit's autorouter emits strictly **0°, 45°, and 90°** segments on an
-axis-aligned grid. Consequence: pin-pair vectors that already sit on 0°,
-45°, or 90° route as single straight segments; other angles staircase.
+This project's traces run at **0°, 45° and 90°** only, and `check:octilinear`
+fails any other angle. tscircuit's autorouter does not keep to that: on
+`@tscircuit/capacity-autorouter` 0.0.1165 it drew 134 of 488 segments off-axis
+on the preamplifier and 20 of 42 on the disc adaptor. Consequence: pin-pair
+vectors that already sit on 0°, 45° or 90° route as single straight segments;
+other angles need a bend.
 
 You don't need to tune solver internals. You need to present the router with
 placements it can route cleanly.
@@ -36,7 +39,6 @@ placements it can route cleanly.
 
 - JLCPCB and other PCBA services expect cardinal angles for pick-and-place —
   other rotations trigger the well-known CPL rotation-offset quirk.
-- The router's grid agrees.
 
 Mounting holes can rotate freely — the constraint is on component bodies.
 
@@ -71,9 +73,10 @@ keeps their traces local. This is the single biggest lever for dense boards.
 
 ### 5. Decoupling caps: wire them to the supply's net
 
-`decouplingFor` and `decouplingTo` join the capacitor port to port with the
-supply pin, and core then puts an automatic 1 mm `max_decoupling_trace_length`
-on that capacitor's traces. No board here uses them. Put both pads on their
+Core 0.0.2491 puts an automatic 1 mm `max_decoupling_trace_length` on a
+two-pin capacitor whose power-side port is wired by a trace straight to a
+chip's supply pin, as `decouplingFor` wires it, and whose other port reaches
+ground. The limit then applies to every trace of one or two ports on that capacitor. No board here uses `decouplingFor` or `decouplingTo`. Put both pads on their
 nets, and end the leg from the supply pin on the supply's net, its copper drawn
 as one `pcbPaths` path from pad to pad:
 
@@ -142,9 +145,6 @@ somewhere to go.
 
 - Non-orthogonal placement tricks (30° / 60° arrangements). They incur
   misalignment penalties without improving anything.
-- Hand-drawn trace geometry. The router produces clean octilinear routes
-  when placement is clean. Reach for `<trace>` with `pcbRouteHints` only
-  when the autorouter provably can't achieve the required geometry.
 
 ## When it's still wrong
 

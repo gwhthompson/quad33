@@ -20,7 +20,7 @@
  *     `supplier_footprint_mismatch_warning` for everything rule 1 is silent on
  *     (custom footprints, QFN/SOT/THT — no size token on either side). Its
  *     measure is upstream's BOUNDING-BOX copper IoU vs the supplier's own
- *     footprint, warned below 0.8 (@tscircuit/core SUPPLIER_FOOTPRINT_IOU_WARNING_THRESHOLD).
+ *     footprint, warned below 0.8 (@tscircuit/core 0.0.2491 SUPPLIER_FOOTPRINT_IOU_WARNING_THRESHOLD).
  *     Carried in `gapMm` so a waiver's `gapFloor` means "void if the IoU drops
  *     BELOW the reviewed value" — the same monotone envelope semantics the
  *     clearance waivers use.

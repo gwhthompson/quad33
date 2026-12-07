@@ -1,13 +1,13 @@
 {
-  "class": "coincident-drills-nullnet",
+  "class": "coincident-drills-unresolvable-net",
   "consumer": "normalizeDrills",
   "pending": false,
-  "description": "a null-net via coincident with a resolvable-net via — cannot prove same-net, so merging would hide a possible short (fail-closed)",
+  "description": "a via with no resolvable net 0.01 mm from a via of a named net; the export fails naming the point as a possible short",
   "defect": {
-    "minConflicts": 1
+    "minConflicts": 1,
+    "conflictMatches": "possible short"
   },
   "clean": {
-    "maxConflicts": 0,
-    "minNotes": 1
+    "maxConflicts": 0
   }
 }

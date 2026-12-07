@@ -104,7 +104,7 @@ export const Talema70013K = (props: ChipProps<typeof pinLabels>) => {
         {/* M4 clear hole for the blind insert (M4×6 deep, part underside).
             Bolt from below the board into the insert — the standoff height
             (≥10mm) leaves room for the bolt head. */}
-        <hole pcbX="0mm" pcbY="0mm" diameter="4.3mm" />
+        <hole pcbX="0mm" pcbY="0mm" diameter="4.3mm" solderMaskMargin="0.148mm" />
 
         {/* Silkscreen — square body outline */}
         <silkscreenpath route={[

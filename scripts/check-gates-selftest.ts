@@ -44,7 +44,6 @@ import { viaAnnular, pthAnnular, silkScan, drilledInPaste, artifactTextScans, ma
 import { checkPackageVsLand } from "./lib/package-land.ts"
 import { getFullConnectivityMapFromCircuitJson } from "circuit-json-to-connectivity-map"
 import { normalizePaste, pasteCoverageGaps, pasteAreaRatioFindings } from "./lib/normalize-paste.ts"
-import { normalizeMaskDetailed } from "./lib/normalize-mask.ts"
 import { checkDeckValues } from "./check-deck-values.ts"
 import { innerCopperPresent } from "./lib/inner-copper.ts"
 import { checkGerberErc } from "./lib/gerber-erc/erc.ts"
@@ -165,10 +164,11 @@ for (const dir of readdirSync(FX).filter((d) => d !== "live-snapshots" && exists
     case "normalizeDrills": {
       const d = normalizeDrills(load(`${dir}/defect.circuit.json`)).stats
       const c = normalizeDrills(load(`${dir}/clean.circuit.json`)).stats
-      const dOk = d.conflicts.length >= (e.defect.minConflicts ?? 1)
-      const cOk = c.conflicts.length <= (e.clean.maxConflicts ?? 0) && c.notes.length >= (e.clean.minNotes ?? 0)
+      const dOk = d.conflicts.length >= (e.defect.minConflicts ?? 1) &&
+        d.conflicts.some((conflict) => conflict.includes(e.defect.conflictMatches ?? ""))
+      const cOk = c.conflicts.length <= (e.clean.maxConflicts ?? 0)
       ok = dOk && cOk
-      detail = `defect conflicts=${d.conflicts.length}, clean conflicts=${c.conflicts.length} notes=${c.notes.length}`
+      detail = `defect conflicts=${d.conflicts.length}, clean conflicts=${c.conflicts.length}`
       break
     }
     case "analyzeBoardCrossings": {
@@ -303,24 +303,19 @@ for (const dir of readdirSync(FX).filter((d) => d !== "live-snapshots" && exists
       break
     }
     case "pasteCoverage": {
-      // reporter: the census must flag the defect...
+      // The census flags the defect and the export fails on it; the clean twin
+      // (core's own paste at solderPasteMargin={0}) passes both, unchanged.
       const dGaps = pasteCoverageGaps(load(`${dir}/defect.circuit.json`))
-      // ...corrector: normalizePaste rule 5 must close exactly what it flags...
-      const fixed = normalizePaste(load(`${dir}/defect.circuit.json`))
-      const fixedGaps = pasteCoverageGaps(fixed.circuitJson)
-      // ...clean twin (= corrector output on disk): gap-free AND idempotent.
-      // Slabs/windows REGENERATE each pass (identical bytes), so idempotency
-      // is asserted on the paste set itself, not on the synth counter.
+      const dFailures = normalizePaste(load(`${dir}/defect.circuit.json`)).stats.failures
       const cGaps = pasteCoverageGaps(load(`${dir}/clean.circuit.json`))
       const rerun = normalizePaste(load(`${dir}/clean.circuit.json`))
       const pasteOf = (cj: any[]) =>
         JSON.stringify(cj.filter((el) => el.type === "pcb_solder_paste").sort((a, b) => String(a.pcb_solder_paste_id).localeCompare(String(b.pcb_solder_paste_id))))
       const stable = pasteOf(rerun.circuitJson) === pasteOf(load(`${dir}/clean.circuit.json`))
-      ok = dGaps.length >= (e.defect.minGaps ?? 1) &&
-           fixed.stats.synthesizedPolygon >= 1 && fixedGaps.length === 0 &&
-           cGaps.length <= (e.clean.maxGaps ?? 0) &&
+      ok = dGaps.length >= (e.defect.minGaps ?? 1) && dFailures.length >= (e.defect.minGaps ?? 1) &&
+           cGaps.length <= (e.clean.maxGaps ?? 0) && rerun.stats.failures.length === 0 &&
            stable && rerun.stats.snapped === 0
-      detail = `defect gaps=${dGaps.length}, synth=${fixed.stats.synthesizedPolygon} postFixGaps=${fixedGaps.length}, clean gaps=${cGaps.length} pasteStable=${stable}`
+      detail = `defect gaps=${dGaps.length} exportFailures=${dFailures.length}, clean gaps=${cGaps.length} exportFailures=${rerun.stats.failures.length} pasteStable=${stable}`
       break
     }
     case "pasteAreaRatio": {
@@ -334,20 +329,6 @@ for (const dir of readdirSync(FX).filter((d) => d !== "live-snapshots" && exists
       const cHard = pasteAreaRatioFindings(load(`${dir}/clean.circuit.json`)).filter((f) => f.severity === "hard").length
       ok = dHard >= (e.defect.minHard ?? 1) && fHard === 0 && cHard <= (e.clean.maxHard ?? 0)
       detail = `defect arHard=${dHard}, postFix arHard=${fHard}, clean arHard=${cHard}`
-      break
-    }
-    case "normalizeMask": {
-      const cj = load(`${dir}/circuit.json`)
-      const gbrName = `${e.board ?? dir}-F_Mask.gbr`
-      const dIn = text(`${dir}/defect/${gbrName}`)
-      const cIn = text(`${dir}/clean/${gbrName}`)
-      const d = normalizeMaskDetailed(dIn, cj, "top")
-      const c = normalizeMaskDetailed(cIn, cj, "top")
-      const noOp = c.gbr === cIn
-      ok = d.stats.npthExpanded >= (e.defect.minNpthExpanded ?? 1) &&
-           c.stats.npthExpanded <= (e.clean.maxNpthExpanded ?? 0) &&
-           (!e.clean.expectByteNoOp || noOp)
-      detail = `defect npthExpanded=${d.stats.npthExpanded}, clean npthExpanded=${c.stats.npthExpanded} byteNoOp=${noOp}`
       break
     }
     case "classifyComponentValue": {

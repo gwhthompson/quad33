@@ -29,8 +29,6 @@ export const STITCH_VIAS: Record<string, AutoStitchPoint[]> = {
     { x: 24.460, y: -11.770, near: "C2.pin2" },
     { x: 38.032, y: 8.300, near: "U1.IN2" },
     { x: 36.322, y: 8.300, near: "C6.pin1" },
-    { x: 39.200, y: 9.468, near: "U1.IN1" },
-    { x: 40.500, y: 9.468, near: "U1.EN" },
     { x: 24.460, y: 17.745, near: "D1.K" },
     { x: 24.460, y: 20.320, near: "C1.pin2" },
   ],

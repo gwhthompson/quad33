@@ -115,7 +115,7 @@ interface CensusRow {
   owners: string[]
 }
 
-/** Nominal hole size, 0.01 mm. The emitter writes mil→mm conversion residue
+/** Nominal hole size, 0.01 mm. The tool diameters carry mil to mm conversion residue
  *  (1.199896 / 1.199998 / 1.300023 are three "the same hole" tools), and JLC's CAM
  *  merges them anyway. Rows carry the exact tool diameters as a footnote. */
 const nominal = (d: number) => Math.round(d * 100) / 100
@@ -311,8 +311,8 @@ const VIA_FILL_INSTRUCTION = [
 /** JLC's published stencil opening-process standard is pitch-indexed and covers IC
  *  pitch classes, BGA, 0805-and-larger passives and SOT223/252. It is SILENT on
  *  QFN/DFN exposed pads and on polygon lands — which is precisely the geometry we
- *  engineered by hand (TI EXAMPLE STENCIL DESIGN windowpanes, and the synthesized
- *  slabs on the TPSM82913's notched B0QFN lands). Their standard clears the
+ *  engineered by hand (TI EXAMPLE STENCIL DESIGN windowpanes, and the full-land
+ *  apertures on the TPSM82913's notched B0QFN lands). Their standard clears the
  *  IPC-7525 release floor on every fine-pitch group we ship, so a blanket "keep our
  *  apertures exactly as supplied" would throw away their rounded corners, length
  *  extension and anti-solder-bead handling for no gain. Scope the ask to the gap. */

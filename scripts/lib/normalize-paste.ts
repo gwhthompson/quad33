@@ -5,37 +5,21 @@
  *
  * Closes the JLCDFM paste findings (reports 2026-07-07, all boards):
  *
- *   1. ORPHAN PASTE ON PLATED HOLES — @tscircuit/core emits pcb_solder_paste
- *      for plated holes (film-cap pins, J1's A/B stitch holes). Through-hole
- *      pads are never stenciled; every paste element without a pcb_smtpad_id
- *      is dropped.
+ *   1. ORPHAN PASTE ON PLATED HOLES — @tscircuit/core 0.0.2491 writes
+ *      pcb_solder_paste for the plated holes of a part classed as SMT, by its
+ *      isSmt prop or, when that is unset, by having smtpads (today the tape
+ *      card's USB-C shield pills; the edge connector sets isSmt={false}).
+ *      Through-hole pads are never stenciled; every paste element without a
+ *      pcb_smtpad_id is dropped.
  *
  *   3. NO PASTE ON GOLD FINGERS — edge fingers are wipe contacts, never
- *      stenciled. All paste belonging to the edge-connector component (J1) is
- *      dropped regardless of position.
+ *      stenciled. The edge connector sets isSmt={false} in edge-connector.tsx, so
+ *      any paste on the edge-connector component (J1) fails the export.
  *
  *   4. PASTE↔PAD COINCIDENCE GUARD — any surviving paste must sit within
  *      SNAP_TOL of its parent pad's center. Displaced paste is snapped to the
  *      pad (and counted) so a future core transform regression cannot silently
  *      ship a stencil with apertures over soldermask.
- *
- *   5. POLYGON-PAD PASTE — core pastes a polygon smtpad (the TPSM82912's eight
- *      notched B0QFN corner lands, incl. its only VIN pad) with its outline
- *      inset at the 0.7 default, 45 % of the land. Core's aperture is dropped
- *      and replaced with rect apertures from a scanline slab decomposition of
- *      the (rectilinear) outline, each slab inset SYNTH_INSET per side.
- *      Synthesized elements are id-tagged (paste_synth_polygon_*) and exempt
- *      from the rule-4 snap — slab centers are off pad-center by design.
- *      EXEMPT: MARK* copper identity marks (MARK_NAME_PREFIX below) — their
- *      polygon pads are artwork, not lands.
- *
- *   5b. ROTATED-PILL PASTE: core pastes a `rotated_pill` smtpad (an obround land
- *      on a part turned 90°; no board carries one since the amp card's K52 left
- *      on 30 Oct 2026) with a pill at 0.7 linear. Core's aperture is dropped and each such pad at a quarter-turn
- *      gets one rect aperture inscribed in the pill at the R6.4 0.90 linear
- *      width, the length cut back so its corners stay inside the round ends
- *      (id-tagged paste_synth_pill_*, regenerated on every run like the rule-5
- *      slabs).
  *
  * Every outer-layer pad must leave with at least MIN_PASTE_COVERAGE of its land
  * pasted, bar the designed exemptions; `stats.failures` names any that do not.
@@ -47,19 +31,8 @@ type Cj = Record<string, any>
 
 export interface PasteStats {
   droppedPlatedHole: number
-  droppedFinger: number
-  /** paste elements removed because they sat on a MARK* identity-mark pad */
-  droppedMark: number
-  /** MARK* pads deliberately left with no aperture (rule-5 synthesis skipped) */
-  exemptMarkPads: number
   snapped: number
   kept: number
-  synthesizedPolygon: number
-  /** rotated_pill pads given a rule-5b aperture */
-  synthesizedPill: number
-  /** core apertures on polygon and rotated-pill lands, replaced by rules 5 and 5b */
-  replacedCore: number
-  r60TestPointDropped: number
   r61Windowpaned: number
   r62OneToOne: number
   r64Rescaled: number
@@ -69,14 +42,6 @@ export interface PasteStats {
 }
 
 const SNAP_TOL = 0.05 // mm — paste more displaced than this from its pad is snapped
-// Rule-5 slabs at INSET 0 abut and re-form the land, so the release area-ratio
-// is the LAND's (TPSM82913 B0QFN: 1.093 @ 0.12 mm) instead of the sliver's
-// (0.365) — stencil-policy R6.3, 2026-07-28. Laser stencil cutters merge
-// contiguous apertures.
-const SYNTH_INSET = 0 // mm — per-side inset of synthesized slab apertures
-const SYNTH_MIN_DIM = 0.15 // mm — disjoint slivers below this get no own aperture
-const SYNTH_ID_MARK = "paste_synth_polygon" // survives panel-merge id-prefixing
-const SYNTH_PILL_ID_MARK = "paste_synth_pill" // rule 5b; survives panel-merge id-prefixing
 
 // ------------------------------------------------------- copper identity marks
 // `<CopperMark>` (boards/tscircuit/silk/copper-mark.tsx) emits the board's drawing number and
@@ -108,7 +73,8 @@ export function markPcbComponentIds(circuitJson: Cj[]): Set<string> {
 
 // ---------------------------------------------------------------- rule 6 policy
 // Stencil aperture policy (2026-07-28):
-// @tscircuit/core hard-codes paste at 0.70 linear × pad = 49 % area, putting
+// @tscircuit/core 0.0.2491 pastes a pad at 0.70 linear × pad = 49 % area unless
+// the pad's solderPasteMargin or the board's defaultSolderPasteMargin sets one, putting
 // 124/465 panel apertures below the IPC-7525 release floor (AR ≥ 0.66) at the
 // 0.12 mm stencil this order pins. Every TI part on the fleet publishes a 1:1
 // EXAMPLE STENCIL DESIGN at 0.125 mm. Ordered rules, first match wins, every
@@ -116,7 +82,7 @@ export function markPcbComponentIds(circuitJson: Cj[]): Set<string> {
 //   R6.0 test points (ftype simple_test_point)      → NO paste (bare probe pads)
 //   R6.1 datasheet exposed pads                      → vendor windowpane (table)
 //   R6.2 leadless/fine-pitch ICs + connectors        → 1:1 of land
-//   R6.3 polygon lands                               → rule-5 slabs at inset 0
+//   R6.3 polygon lands                               → core's paste, the land itself at margin 0
 //   R6.4 everything else                             → 0.90 linear (81 % area)
 export const STENCIL_THICKNESS_MM = 0.12 // pinned on the order form; AR gate evaluates here
 
@@ -206,57 +172,6 @@ const EP_WINDOWS: Array<{
 const WIN_ID_MARK = "paste_win" // rule-6.1 output; survives panel-merge prefixing
 const R64_SCALE = 0.9 // linear; 81 % area — industry norm for chip passives
 
-/** Decompose a rectilinear polygon into maximal axis-aligned rects (scanline
- *  bands over unique Ys, even-odd x-intervals at each band midpoint, then
- *  vertical merge of bands with identical intervals). */
-export function rectilinearSlabs(
-  points: Array<{ x: number; y: number }>,
-): Array<{ x0: number; y0: number; x1: number; y1: number }> {
-  const ys = [...new Set(points.map((p) => p.y))].sort((a, b) => a - b)
-  const n = points.length
-  type Band = { y0: number; y1: number; ivals: Array<[number, number]> }
-  const bands: Band[] = []
-  for (let i = 0; i + 1 < ys.length; i++) {
-    const y0 = ys[i]
-    const y1 = ys[i + 1]
-    const ym = (y0 + y1) / 2
-    const xs: number[] = []
-    for (let j = 0; j < n; j++) {
-      const a = points[j]
-      const b = points[(j + 1) % n]
-      // vertical (or near-vertical) edges crossing the band midpoint
-      if (Math.min(a.y, b.y) < ym && Math.max(a.y, b.y) > ym) {
-        xs.push(a.x + ((b.x - a.x) * (ym - a.y)) / (b.y - a.y))
-      }
-    }
-    xs.sort((a, b) => a - b)
-    const ivals: Array<[number, number]> = []
-    for (let j = 0; j + 1 < xs.length; j += 2) ivals.push([xs[j], xs[j + 1]])
-    if (ivals.length) bands.push({ y0, y1, ivals })
-  }
-  // merge vertically adjacent bands with identical interval sets
-  const rects: Array<{ x0: number; y0: number; x1: number; y1: number }> = []
-  const sameIvals = (a: Band, b: Band) =>
-    a.ivals.length === b.ivals.length &&
-    a.ivals.every((iv, k) => Math.abs(iv[0] - b.ivals[k][0]) < 1e-6 && Math.abs(iv[1] - b.ivals[k][1]) < 1e-6)
-  let run: Band | null = null
-  const flush = () => {
-    if (!run) return
-    for (const [x0, x1] of run.ivals) rects.push({ x0, y0: run.y0, x1, y1: run.y1 })
-    run = null
-  }
-  for (const b of bands) {
-    if (run && sameIvals(run, b) && Math.abs(run.y1 - b.y0) < 1e-6) {
-      run.y1 = b.y1
-    } else {
-      flush()
-      run = { y0: b.y0, y1: b.y1, ivals: b.ivals.map((iv) => [...iv] as [number, number]) }
-    }
-  }
-  flush()
-  return rects
-}
-
 export function normalizePaste(
   circuitJson: Cj[],
   opts: { fingerComponentNames?: string[] } = {},
@@ -264,15 +179,8 @@ export function normalizePaste(
   const fingerNames = new Set(opts.fingerComponentNames ?? ["J1"])
   const stats: PasteStats = {
     droppedPlatedHole: 0,
-    droppedFinger: 0,
-    droppedMark: 0,
-    exemptMarkPads: 0,
     snapped: 0,
     kept: 0,
-    synthesizedPolygon: 0,
-    synthesizedPill: 0,
-    replacedCore: 0,
-    r60TestPointDropped: 0,
     r61Windowpaned: 0,
     r62OneToOne: 0,
     r64Rescaled: 0,
@@ -324,30 +232,19 @@ export function normalizePaste(
       stats.notes.push(`paste ${e.pcb_solder_paste_id ?? "?"} references missing pad ${e.pcb_smtpad_id} — dropped`)
       continue
     }
-    // rule 3: gold fingers
+    // rule 3: the edge connector sets isSmt={false}, so core writes no finger paste
     if (fingerPcbComponentIds.has(pad.pcb_component_id)) {
-      stats.droppedFinger++
+      stats.failures.push(`paste ${e.pcb_solder_paste_id ?? "?"} on gold-finger pad ${pad.pcb_smtpad_id}: the edge connector must set isSmt={false}`)
       continue
     }
-    // rule 3b: copper identity marks (core pastes their polygon pads)
+    // rule 3b: copper identity marks set isSmt={false}, so core writes no paste on them
     if (markPcbIds.has(pad.pcb_component_id)) {
-      stats.droppedMark++
+      stats.failures.push(`paste ${e.pcb_solder_paste_id ?? "?"} on copper-mark pad ${pad.pcb_smtpad_id}: the mark must set isSmt={false}`)
       continue
     }
-    // Rule-5 slabs / rule-6.1 windows from an earlier pass: DROP — both are
-    // regenerated deterministically below (identical bytes on a re-run), and
-    // the rule-4 snap would otherwise drag the off-center apertures onto the
-    // pad center. Regenerating (rather than keeping) also self-heals inputs
-    // carrying pre-policy slab geometry (the inset-0.06 era), which the AR
-    // census's slab-union assumption would mis-grade.
-    const eid = String(e.pcb_solder_paste_id ?? "")
-    if (eid.includes(SYNTH_ID_MARK) || eid.includes(SYNTH_PILL_ID_MARK) || eid.includes(WIN_ID_MARK)) {
-      continue
-    }
-    if (pad.shape === "polygon" || pad.shape === "rotated_pill") {
-      stats.replacedCore++
-      continue
-    }
+    // Rule-6.1 windows from an earlier pass are regenerated below; the rule-4
+    // snap would otherwise drag the off-centre windows onto the pad centre.
+    if (String(e.pcb_solder_paste_id ?? "").includes(WIN_ID_MARK)) continue
     // rule 4: coincidence guard against core placing paste off its pad.
     // Polygon pads/paste carry world-coord `points` instead of x/y.
     const center = (el: Cj): { x: number; y: number } | null => {
@@ -379,83 +276,6 @@ export function normalizePaste(
     }
     stats.kept++
     out.push(e)
-  }
-
-  // rule 5: slab apertures for every polygon land
-  for (const pad of padById.values()) {
-    if (pad.shape !== "polygon") continue
-    if (!Array.isArray(pad.points) || pad.points.length < 3) continue
-    if (fingerPcbComponentIds.has(pad.pcb_component_id)) continue
-    // MARK* identity marks: letters/plate slabs are artwork — synthesizing
-    // slabs here would print paste across the whole mark.
-    if (markPcbIds.has(pad.pcb_component_id)) {
-      stats.exemptMarkPads++
-      continue
-    }
-    const pts = pad.points.map((q: Cj) => ({ x: Number(q.x), y: Number(q.y) }))
-    let emitted = 0
-    for (const r of rectilinearSlabs(pts)) {
-      const w = r.x1 - r.x0
-      const h = r.y1 - r.y0
-      const ix = Math.min(SYNTH_INSET, Math.max(0, (w - SYNTH_MIN_DIM) / 2))
-      const iy = Math.min(SYNTH_INSET, Math.max(0, (h - SYNTH_MIN_DIM) / 2))
-      const iw = w - 2 * ix
-      const ih = h - 2 * iy
-      if (iw < SYNTH_MIN_DIM || ih < SYNTH_MIN_DIM) continue // sliver band
-      out.push({
-        type: "pcb_solder_paste",
-        pcb_solder_paste_id: `${SYNTH_ID_MARK}_${pad.pcb_smtpad_id}_${emitted}`,
-        shape: "rect",
-        layer: pad.layer,
-        x: (r.x0 + r.x1) / 2,
-        y: (r.y0 + r.y1) / 2,
-        width: iw,
-        height: ih,
-        pcb_component_id: pad.pcb_component_id,
-        pcb_smtpad_id: pad.pcb_smtpad_id,
-      })
-      emitted++
-    }
-    if (emitted) {
-      stats.synthesizedPolygon++
-    } else {
-      stats.notes.push(`polygon pad ${pad.pcb_smtpad_id} has no synthesizable slab: LEFT UNPASTED`)
-    }
-  }
-
-  // rule 5b: an inscribed rect aperture for each rotated pill at a quarter-turn
-  for (const pad of padById.values()) {
-    if (pad.shape !== "rotated_pill") continue
-    if (fingerPcbComponentIds.has(pad.pcb_component_id) || markPcbIds.has(pad.pcb_component_id)) continue
-    const turns = (((pad.ccw_rotation ?? 0) % 360) + 360) % 360
-    if (turns % 90 !== 0) {
-      stats.notes.push(`rotated pill ${pad.pcb_smtpad_id} at ${turns}° is not at a quarter-turn: LEFT UNPASTED`)
-      continue
-    }
-    const across = Math.min(pad.width, pad.height) // the pill's width; its ends are semicircles of this diameter
-    const along = Math.max(pad.width, pad.height)
-    const r = across / 2
-    const h = across * R64_SCALE
-    const len = along - across + 2 * Math.sqrt(r * r - (h / 2) * (h / 2)) // corners on the round ends
-    const longInX = (pad.width >= pad.height) === (turns % 180 === 0)
-    out.push({
-      type: "pcb_solder_paste",
-      pcb_solder_paste_id: `${SYNTH_PILL_ID_MARK}_${pad.pcb_smtpad_id}`,
-      shape: "rect",
-      layer: pad.layer,
-      x: pad.x,
-      y: pad.y,
-      width: longInX ? len : h,
-      height: longInX ? h : len,
-      pcb_component_id: pad.pcb_component_id,
-      pcb_smtpad_id: pad.pcb_smtpad_id,
-    })
-    stats.synthesizedPill++
-  }
-  if (stats.replacedCore) {
-    stats.notes.push(
-      `core paste on ${stats.replacedCore} polygon or rotated-pill land(s) replaced: ${stats.synthesizedPolygon} polygon(s) slabbed, ${stats.synthesizedPill} pill(s) given an inscribed rect`,
-    )
   }
 
   // ---------------------------------------------------------------- rule 6
@@ -495,13 +315,10 @@ export function normalizePaste(
     const pn = pnOf(sc)
     const pastes = pasteByPad.get(pad.pcb_smtpad_id) ?? []
 
-    // R6.0 — test points: bare probe pads, no paste. (Also removes the two
-    // tightest different-net paste gaps on the panel: TPSM land↔TP1 0.170 mm.)
+    // R6.0: test points are bare probe pads, no paste.
     if (sc?.ftype === "simple_test_point") {
-      if (pastes.length) {
-        for (const p of pastes) dropPaste.add(p)
-        stats.r60TestPointDropped += pastes.length
-      }
+      for (const p of pastes)
+        stats.failures.push(`paste ${p.pcb_solder_paste_id ?? "?"} on test-point pad ${pad.pcb_smtpad_id}: the test point must set isSmt={false}`)
       continue
     }
 
@@ -531,9 +348,9 @@ export function normalizePaste(
       }
     }
 
-    // R6.3 — polygon lands: rule-5 inset-0 slabs already re-form the land.
+    // R6.3: polygon lands keep core's paste, the land itself at solderPasteMargin={0}.
     if (pad.shape === "polygon") continue
-    // Rotated pills: rule 5b's aperture is already final, sized in the pill's own frame.
+    // Rotated pills keep core's aperture for the coverage floor to grade.
     if (pad.shape === "rotated_pill") continue
 
     // R6.2 / R6.4 — rescale existing apertures as an absolute function of the
@@ -554,17 +371,12 @@ export function normalizePaste(
     }
   }
   const finalOut = out.filter((e) => !dropPaste.has(e))
-  stats.failures = pasteCoverageGaps(finalOut, opts).map(
+  stats.failures.push(...pasteCoverageGaps(finalOut, opts).map(
     (g) => `${g.componentName} pad ${g.padId} (${g.layer}) leaves the stencil policy with ${(g.coverage * 100).toFixed(1)} % of its land pasted, under ${MIN_PASTE_COVERAGE * 100} %`,
-  )
-  if (stats.exemptMarkPads || stats.droppedMark) {
+  ))
+  if (stats.r61Windowpaned || stats.r62OneToOne || stats.r64Rescaled) {
     stats.notes.push(
-      `copper identity marks (${MARK_NAME_PREFIX}*): ${stats.exemptMarkPads} pad(s) left unpasted by design, ${stats.droppedMark} stray aperture(s) removed`,
-    )
-  }
-  if (stats.r60TestPointDropped || stats.r61Windowpaned || stats.r62OneToOne || stats.r64Rescaled) {
-    stats.notes.push(
-      `rule 6 aperture policy: ${stats.r60TestPointDropped} test-point aperture(s) removed, ${stats.r61Windowpaned} EP(s) windowpaned, ${stats.r62OneToOne} fine-pitch aperture(s) at 1:1, ${stats.r64Rescaled} rescaled to ${R64_SCALE}`,
+      `rule 6 aperture policy: ${stats.r61Windowpaned} EP(s) windowpaned, ${stats.r62OneToOne} fine-pitch aperture(s) at 1:1, ${stats.r64Rescaled} rescaled to ${R64_SCALE}`,
     )
   }
 
@@ -575,8 +387,8 @@ export function normalizePaste(
  *  pinned stencil (AR = area/(perimeter·t) ≥ 0.66 at STENCIL_THICKNESS_MM).
  *  This is the SUFFICIENCY gate the presence gate (pasteCoverageGaps) lacks —
  *  the exact one-level-up blind spot the 2026-07-28 completeness workflow
- *  confirmed (presence checked, releasability not). Polygon-pad slab groups
- *  are evaluated as their union (the land itself — slabs abut at inset 0).
+ *  confirmed (presence checked, releasability not). A polygon aperture is
+ *  graded by its own area and perimeter.
  *  Known TI-sanctioned exception, reported SOFT: TAD5242 0.25 mm-square corner
  *  anchors (electrically unconnected; TI's own RGE0024R stencil ships AR 0.500
  *  at 0.125 mm — ours is 0.521 at 0.12). */
@@ -596,29 +408,18 @@ export function pasteAreaRatioFindings(
     srcById.get(pcbToSrc.get(pad?.pcb_component_id ?? "") ?? "")?.supplier_part_numbers?.jlcpcb?.[0]
 
   const out: Array<{ padId: string; pasteId: string; ar: number; severity: "hard" | "soft"; note: string }> = []
-  const seenSlabPads = new Set<string>()
   for (const e of circuitJson) {
     if (e.type !== "pcb_solder_paste") continue
     const id = String(e.pcb_solder_paste_id ?? "")
     const pad = padById.get(e.pcb_smtpad_id ?? "")
     let ar: number | null = null
-    let unionNote = ""
-    if (id.includes(SYNTH_ID_MARK)) {
-      // slab group → union = the polygon land; grade once per pad
-      if (!pad || seenSlabPads.has(pad.pcb_smtpad_id)) continue
-      seenSlabPads.add(pad.pcb_smtpad_id)
-      if (Array.isArray(pad.points) && pad.points.length >= 3) {
-        let area = 0
-        let perim = 0
-        const pts = pad.points
-        for (let i = 0; i < pts.length; i++) {
-          const a = pts[i], b = pts[(i + 1) % pts.length]
-          area += a.x * b.y - b.x * a.y
-          perim += Math.hypot(b.x - a.x, b.y - a.y)
-        }
-        ar = Math.abs(area) / 2 / (perim * t)
-        unionNote = " (slab-union = land)"
+    if (Array.isArray(e.points) && e.points.length >= 3) {
+      let perimeter = 0
+      for (let i = 0; i < e.points.length; i++) {
+        const a = e.points[i], b = e.points[(i + 1) % e.points.length]
+        perimeter += Math.hypot(b.x - a.x, b.y - a.y)
       }
+      ar = featureArea(e) / (perimeter * t)
     } else if (typeof e.radius === "number" && e.width == null) {
       ar = (2 * e.radius) / (4 * t)
     } else if (Number.isFinite(e.width) && Number.isFinite(e.height)) {
@@ -634,8 +435,8 @@ export function pasteAreaRatioFindings(
       ar: Number(ar.toFixed(4)),
       severity: isTadAnchor ? "soft" : "hard",
       note: isTadAnchor
-        ? `TAD5242 corner anchor — unconnected, TI RGE0024R ships AR 0.500; ours ${ar.toFixed(3)} @ ${t} mm${unionNote}`
-        : `AR ${ar.toFixed(4)} < 0.66 release floor @ ${t} mm stencil${unionNote}`,
+        ? `TAD5242 corner anchor — unconnected, TI RGE0024R ships AR 0.500; ours ${ar.toFixed(3)} @ ${t} mm`
+        : `AR ${ar.toFixed(4)} < 0.66 release floor @ ${t} mm stencil`,
     })
   }
   return out

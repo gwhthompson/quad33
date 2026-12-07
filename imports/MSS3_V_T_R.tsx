@@ -22,8 +22,8 @@ export const MSS3_V_T_R = (props: Omit<SwitchProps, "type">) => {
 }}
       manufacturerPartNumber="MSS3_V_T_R"
       footprint={<footprint>
-        <hole pcbX="-1.49987mm" pcbY="-0.49999265mm" diameter="1.1000232mm" />
-<hole pcbX="1.500124mm" pcbY="-0.49999265mm" diameter="1.1000232mm" />
+        <hole pcbX="-1.49987mm" pcbY="-0.49999265mm" diameter="1.1000232mm" solderMaskMargin="0.148mm" />
+<hole pcbX="1.500124mm" pcbY="-0.49999265mm" diameter="1.1000232mm" solderMaskMargin="0.148mm" />
 <smtpad portHints={["pin4"]} pcbX="-3.683mm" pcbY="0.55004335mm" width="0.999998mm" height="0.7999984mm" shape="rect" />
 <smtpad portHints={["pin5"]} pcbX="3.700018mm" pcbY="-1.55002865mm" width="0.999998mm" height="0.7999984mm" shape="rect" />
 <smtpad portHints={["pin6"]} pcbX="3.683mm" pcbY="0.55004335mm" width="0.999998mm" height="0.7999984mm" shape="rect" />

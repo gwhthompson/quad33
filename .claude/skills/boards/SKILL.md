@@ -31,7 +31,7 @@ Every board sets board-level `routingDisabled` and draws every connection as an 
 
 - tscircuit's autorouting features do not apply here: bus lanes, saved fanout paths, `<fanout>` and `<breakout>`, `routeRemaining`, `routingPhaseIndex`, a net's `nominalTraceWidth` and the `--autorouter-debug` flags. A trace's width is its own `thickness`.
 - `pcbPath` points are in the frame of the component that owns the `from` port, turned with its `pcbRotation`.
-- `routingDisabled` also turns off the routing checks inside the build, so a build's error count says nothing about trace overlaps, via clearances or disconnected endpoints. `bun run check:routing` runs those checks over the built `circuit.json`, with the project's suppression list in `scripts/lib/gates/routing-tier.ts`.
+- `routingDisabled` also turns off the routing checks inside the build (core 0.0.2491), so a build's error count says nothing about trace overlaps, via clearances or disconnected endpoints. `bun run check:routing` runs those checks over the built `circuit.json`, with the project's suppression list in `scripts/lib/gates/routing-tier.ts`.
 - No decoupling capacitor is wired port to port from a supply pin to ground, so core's automatic 1 mm trace limit never applies; the pattern and the reason are `PLACEMENT.md` rule 5.
 
 ## Constraints first

@@ -196,8 +196,8 @@ export const TapeAdapterBoard = () => (
       orientation="vertical"
       pcbRightEdgeX={tapeAdapterWidth / 2}
       pcbY={TAPE_CONNECTOR_Y}
-      // `internallyConnectedPins` is a routing hint only and does not join the pins to a net: each
-      // GND pin still needs its own `connections` entry, or it floats in the netlist.
+      // Each GND pin also carries its own `connections` entry, so each is on GND by name and not only
+      // through the `internallyConnectedPins` group.
       internallyConnectedPins={[["A1", "A2", "A5", "A7", "A8", "A9", "A15", "A16"]]}
       powerPins={[17]}
       groundPins={[1, 2, 5, 7, 8, 9, 15, 16]}

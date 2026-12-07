@@ -15,8 +15,8 @@ const path = boardOrPath.endsWith(".json")
   ? boardOrPath
   : `dist/boards/tscircuit/${boardOrPath}/circuit.json`
 const circuitJson = JSON.parse(readFileSync(path, "utf8"))
-// Stacked variant renders EVERY schematic sheet (falls back to single-sheet
-// when there is only one) - the plain converter silently drops extra sheets.
+// The boards have several schematic sheets, so this uses the stacked converter,
+// which renders every sheet (the plain one renders one chosen sheet).
 const svg = convertCircuitJsonToStackedSchematicSheetsSvg(circuitJson, {
   grid: false,
 })

@@ -368,7 +368,7 @@ waivers:
     added: 2026-07-27
     added_by: c6-property-gates
   # Hole to pour copper (check:copper, npth-to-copper). The pour is drawn 0.200 mm
-  # clear of every unplated hole, but tscircuit's pour solver draws that clearance
+  # clear of every unplated hole, but copper-pour-solver 0.0.74 draws that clearance
   # as a 32-sided polygon inside the circle (circleToPolygon, 32 segments, with no
   # property to change it), so the middle of each side falls short. The gap is
   # (r + 0.200) cos(π/32) − r:

@@ -48,7 +48,7 @@
  *   in JLC "good" (≥0.21mm) with margin.
  *
  * v3 (2026-10-07), opt-in per board: `<board pcbStyle={{ silkscreenTextPosition: "outside" }}>`
- * (tscircuit's own typed key for refdes outside their part, which core ignores, so the board still
+ * (tscircuit's own typed key for refdes outside their part, which core 0.0.2491 does not read, so the board still
  * type-checks and this pass gives it effect) makes every courtyard a hard obstacle for refdes,
  * starts the candidate ring at the part's own courtyard, accepts a label only where its own part's
  * copper is strictly nearer than any other part's, and drops clipped silk runs under 0.5 mm.

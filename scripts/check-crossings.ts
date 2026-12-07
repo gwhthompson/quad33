@@ -1,6 +1,6 @@
 /**
- * check-crossings — two checks for the same DRC blind-spot class
- * (different-net copper conflicts tscircuit's DRC never reports):
+ * check-crossings: two checks for different-net copper conflicts. @tscircuit/checks
+ * 0.0.283 has both, but every board's `routingDisabled` keeps them off at build:
  *
  * 1. CROSSINGS — no two wire segments of DIFFERENT nets may cross on the
  *    same copper layer. (Verified 2026-07-06: 7 live shorts on tape-adapter

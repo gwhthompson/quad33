@@ -34,8 +34,8 @@
  * SCOPE — the middle (plating) field is deliberately NOT graded. Spec p.142
  * makes `(PTH|Blind|Buried)` mandatory in `.FileFunction`, and KiCad emits
  * `TA.AperFunction,Plated,Buried,ViaDrill` as well as `Plated,PTH,ViaDrill`, so
- * that field carries the span distinction. circuit-json-to-gerber hardcodes
- * `PTH` in both places — a separate defect, filed upstream separately, and inert
+ * that field carries the span distinction. circuit-json-to-gerber 0.0.126 writes
+ * `PTH` in both places for every plated drill, which is inert
  * for us (every via on all six artifacts is a full top<->bottom span; the
  * blind/buried span class itself is caught by check:fabdfm's drill-span rule).
  *
@@ -185,8 +185,8 @@ export interface DrillFileInput {
  * Rules (all hard — a mislabelled or unlabelled tool is a CAM-truth defect):
  *   drill-label-missing   a tool with no TA.AperFunction line before it
  *   drill-label-mismatch  the tool's function token is not one circuit-json
- *                         claims for that diameter (THE stock-emitter bug:
- *                         a Ø0.2 mm via tool labelled ComponentDrill)
+ *                         claims for that diameter (writers before 0.0.113
+ *                         labelled a Ø0.2 mm via tool ComponentDrill)
  *   drill-label-unsplit   a diameter circuit-json claims for BOTH functions is
  *                         emitted as fewer tools than functions — one tool
  *                         cannot carry two attributes (spec p.151)

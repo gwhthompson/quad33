@@ -878,7 +878,7 @@ function courtyardSummary(cy: any): ComponentDetail["courtyards"][number] {
   // outline / polygon courtyards have no width/height/center fields — they carry
   // geometry as a vertex array. Derive an axis-aligned bbox via the canonical
   // bounds fn so callers always get a real physical extent, never null, for
-  // axial caps / THT / RF parts (the field width=2/height=24.5 = pad-bbox bug).
+  // axial caps / THT / RF parts.
   let derived: { width: number; height: number; center: { x: number; y: number } } | null = null;
   if (shape === "outline" || shape === "polygon") {
     try {
@@ -2255,8 +2255,8 @@ function renderBoard(l: Loaded, opts: RenderOpts): RenderResult {
       majorLineColor: "rgba(255,255,255,0.40)",
     },
     // shouldDrawRatsNest: false — redundant with shouldDrawErrors and visually noisy.
-    // showAnchorOffsets: false — crashes resvg geom.rs:27 when a parent anchor sits
-    //   outside the viewport (normal for region zooms). Library bug, leave off.
+    // showAnchorOffsets stays off: with a parent anchor outside the viewport (normal
+    //   for region zooms), @resvg/resvg-js 2.6.2 crashed at geom.rs:27 rasterising it.
   });
 
   // === Compute anchor coords for DRC errors. ===

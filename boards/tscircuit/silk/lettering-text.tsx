@@ -1,11 +1,9 @@
 /**
  * Lettered silkscreen text: real glyph outlines, gerber-filled.
  *
- * Why not `<silkscreentext>`: the gerber emitter (circuit-json-to-gerber
- * chunk-UPPCW5VE.js:2668) UPPERCASES every silkscreentext and draws it in a
- * stock vector line alphabet. Emitting our own geometry bypasses both —
- * lowercase ships, and the letterforms are a drafting hand chosen to
- * match Quad's original cards.
+ * Why not `<silkscreentext>`: this project letters its boards in a drafting
+ * hand chosen to match Quad's original cards, so it emits its own glyph
+ * geometry in place of tscircuit's vector line alphabet.
  *
  * What this component emits:
  *   1. the EXACT closed outline contours as `<silkscreenpath>` at 0.20 mm —

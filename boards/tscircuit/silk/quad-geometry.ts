@@ -248,8 +248,8 @@ export function mirrorPathsX(paths: SilkPath[], axisX: number): SilkPath[] {
 /**
  * Filled disc as a single stroked path: a circle of radius r/2 drawn with
  * strokeWidth r — the round aperture sweeps ink from the centre to the rim.
- * (Core drops `isFilled` on <silkscreencircle> — verified 2026-07-12 on the
- * disc-adapter prototype — so fills must be path-drawn.)
+ * (@tscircuit/core 0.0.2491 does not pass `isFilled` on <silkscreencircle>
+ * through to `pcb_silkscreen_circle`, so fills are path-drawn.)
  */
 export function filledDiscPaths(cx: number, cy: number, r: number): SilkPath[] {
   return [

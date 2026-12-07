@@ -63,16 +63,16 @@ Do not fall back to `tsci build --all-images` + SVG conversion for iteration;
 
 ## Mixing `pcbPack` with anchored children — read this first
 
-The most common silent failure: a `<group pcbPack>` (or `<subcircuit pcbPack>`)
-that also has children with explicit `pcbX/pcbY`. The anchored children are
-converted to **margin-less, pad-bbox-only obstacles** in the pack solver —
-their courtyards (and any `pcbMarginX/Y`) are ignored. Packed siblings will
-sit on top of them, then DRC flags the overlap.
+A `<group pcbPack>` (or `<subcircuit pcbPack>`) may also have children with
+explicit `pcbX/pcbY`. On core 0.0.2491 with `calculate-packing` 0.0.90 those
+children stay put as fixed parts, and the packer keeps packed siblings off
+each part's courtyard; a part with no courtyard collides by its pad boxes plus
+any `pcbMarginX/Y`.
 
-Two clean patterns:
+This project keeps to two patterns:
 
-- **Either** the parent is `pcbPack` and **no** child has `pcbX/pcbY` — every
-  part traverses the dynamic-packing path that honours courtyards.
+- **Either** the parent is `pcbPack` and **no** child has `pcbX/pcbY`, so
+  every part is packed.
 - **Or** the parent is hand-placed and **every** child has explicit `pcbX/pcbY`.
 
 If you need both (e.g. one cap aligned to a connector pin), drop the cap's
@@ -80,8 +80,8 @@ If you need both (e.g. one cap aligned to a connector pin), drop the cap's
 centerToCenter ... />` to express the alignment. The constrained cluster
 becomes a rigid unit the packer places cleanly.
 
-The full rationale + the elongated-obstacle bug + constraint syntax footguns
-live in `.claude/skills/boards/LAYOUT.md` § "pcbPack gotchas". Read it
+The packing rules, the first-component start position and the constraint
+syntax live in `.claude/skills/boards/LAYOUT.md` § "pcbPack gotchas". Read it
 before designing any group that pcbPacks complex audio passives.
 
 ## Dense layouts — spawn an Explore agent before placing

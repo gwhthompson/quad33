@@ -79,8 +79,8 @@ export interface PourStats {
  * @tscircuit/copper-pour-solver (`pcb_hole` → pad with connectivityKey "hole:", carved at
  * `cutoutMargin ?? 0`), fed by core's `props.cutoutMargin ?? props.clearance ?? 0.2`;
  * `pour-stackup.tsx` passes neither, so the nominal is core's 0.2 exactly. The 32 is
- * hard-coded in the solver's `circleToPolygon(center, radius, numSegments = 32)` with NO prop
- * — raising it needs a bun patch. Disposition 2026-08-05: LEAVE AS IS. Mask never opens as
+ * the default of the solver's `circleToPolygon(center, radius, numSegments = 32)`, with no
+ * prop to set it (copper-pour-solver 0.0.74). Disposition 2026-08-05: LEAVE AS IS. Mask never opens as
  * far as the copper at any NPTH (worst −0.041 mm PSU / −0.048 mm tape, so no copper is exposed
  * at any hole wall), and JLC's own NPTH drill tolerance is ±0.08 mm — 3.5× the deficit.
  */

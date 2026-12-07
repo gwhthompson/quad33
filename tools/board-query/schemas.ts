@@ -32,8 +32,8 @@ export const ALL_AUDIENCES: Array<"user" | "assistant"> = ["user", "assistant"];
 
 /** Reverse-DNS prefix for every _meta key the server emits.
  *  Spec: https://modelcontextprotocol.io/specification/2025-11-25/basic/index
- *  Second label `atopile` is not in the reserved {mcp, modelcontextprotocol} set. */
-export const META_PREFIX = "dev.atopile.quad33/";
+ *  Second label `gwht` is not in the reserved {mcp, modelcontextprotocol} set. */
+export const META_PREFIX = "uk.gwht.quad/";
 
 export function prefixMeta(
   bare: Record<string, unknown>,

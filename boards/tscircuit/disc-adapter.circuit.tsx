@@ -259,9 +259,8 @@ export const DiscAdapterBoard = () => (
     <netlabel net="GND" connection="J1.A12" anchorSide="top" />
 
     {/* The filter outputs are named on the R-to-finger run, one label per channel. Anchoring on the
-        resistor's output pin suppresses core's own placement there, because core skips a placement
-        whose pins already carry a user label, and it lets core drop the one-pin stub it would
-        otherwise leave. */}
+        resistor's output pin suppresses core's own placement there, because @tscircuit/core 0.0.2491
+        skips a placement whose pins already carry a user label. */}
 
     {/* The chassis-pad inputs, the preamp's output arriving from the motherboard. Each end carries a
         matching label rather than a wire: the finger and the resistor pin are 3.10 apart, over the

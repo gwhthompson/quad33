@@ -13,10 +13,6 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  GATES_NOT_RUN: check:defect-registry,check:citations,check:spice-acceptance,check:amplifier-netlist
-  FINGERPRINT_SET: sources-as-runs-2026-12-01
-
 jobs:
   build-and-check:
     name: Build and check
@@ -50,10 +46,10 @@ jobs:
         run: bun run snapshot
 
       - name: Fabrication gates
-        run: bun run check:fab --no-bom --skip "$GATES_NOT_RUN"
+        run: bun run check:fab:public
 
       - name: Fingerprint compare
-        run: bun run scripts/fab-fingerprint.ts --compare resources/dfm/fab-fingerprints.json --set "$FINGERPRINT_SET"
+        run: bun run check:fingerprint
 
       - name: Unit tests
         run: bun run test

@@ -22,11 +22,12 @@ Quad 33 V5 drop-in replacement PCBs manufactured by JLCPCB. Tone controls bypass
   amp 26 mm, tape 13 mm, disc 13 mm above the component face; PSU 28.9 mm above the board top.
   Check every new part,
   substitute and mated connector against these before placing it.
+- **Two traces that meet at one via:** one trace declares the via and the other ends there as a `pcbPaths` run on the layer it arrives on. Core 0.0.2491 drills a via at every via point of every trace, a `pcbPath` appends its end pad on the layer it arrives on, and two vias at one point fail `export:gerbers`.
 
 1. **Single continuous GND plane on inner1; partition by function — never split.** (Ott Ch17, Pithadia, Maxim 5450, ADR-021) Clean/dirty returns must not share metal except at PSU 0V star. Decoupling caps return to power-entry. (Self EFV §16, Brokaw AN-202, ADR-023)
 2. **4-layer stack-up:** TOP / inner1=GND / inner2=HT / BOTTOM. Outer layers carry full-board GND fill (`unbroken`). VGND is a routed star-point net, never a pour. (ADR-001/002/006/021) Tight outer-signal-to-plane (Ott Fig 16-13 verbatim: ≤10-mil prepreg outer / ≥40-mil core; +12 dB EMI / +24 dB crosstalk free. JLC7628 default = 8.28/41.9 mil — passes both; the old "5-mil" paraphrase was stricter than Ott. 2026-08-03 analysis: buying a thinner stackup moves fleet-worst crosstalk 0.0127 dB — never buy it.)
 3. **Decoupling cap → via → plane → via → IC GND pin.** Never trace-routed. 100 nF per supply pin both V+ and V−. Avoid 10:1 cap ratios. (Brokaw AN-202, ADI BLD Fig 12.66, Ott §11.7, OPA2210 §10.1)
-4. **Stitch vias for every top-side power/GND pad — except IC ground pins bonded to an exposed pad.** Use `bun run scripts/sync-stitch-vias.ts <board>` to auto-derive coordinates. Apply `unbroken` flag on every `<copperpour>`. (ADR-022) Central-ground-area amendment (2026-07-13, fleet-wide): ICs with an exposed pad (TAD5242, TPS7A4700, OPA2210) follow the TI pattern instead — GND pin pads carry no in-pad via; each bonds by an explicit octilinear `EPG_*` spoke trace into the EP, and the EP alone carries the via array (`dropPads`/`extraVias` in `sync-stitch-vias.ts`). Exceptions: ESP32 module EPAD grid + TPSM82913 PGND lands keep via-in-pad (vendor-mandated). A dropped pad without a spoke is a floating islet (outer pours are CAM-carved off every pad). Never drop an in-pad via unless the board has `routingDisabled` (all 5 do since 2026-07-13) — a live autorouter MST-bonds bare plane pads with free-angle traces.
+4. **Stitch vias for every top-side power/GND pad — except IC ground pins bonded to an exposed pad.** Use `bun run scripts/sync-stitch-vias.ts <board>` to auto-derive coordinates. Apply `unbroken` flag on every `<copperpour>`. (ADR-022) Central-ground-area amendment (2026-07-13, fleet-wide): ICs with an exposed pad (TAD5242, TPS7A4700, OPA2210) follow the TI pattern instead — GND pin pads carry no in-pad via; each bonds by an explicit octilinear `EPG_*` spoke trace into the EP, and the EP alone carries the via array (`dropPads`/`extraVias` in `sync-stitch-vias.ts`). Exceptions: ESP32 module EPAD grid + TPSM82913 PGND lands keep via-in-pad (vendor-mandated). A dropped pad without a spoke is a floating islet (outer pours are CAM-carved off every pad). Never drop an in-pad via unless the board has `routingDisabled` (all 5 do since 2026-07-13) — a live autorouter (capacity-autorouter 0.0.1165) MST-bonds bare plane pads with free-angle traces.
 5. **Chassis↔PCB-GND bond is multi-point via the card-cage edge-finger GND ties** (no chassis screw — ADR-023 rescinded the "single bond at a preamp mounting screw" 2026-05-08; the Quad 33 is a card-cage, PCBs don't touch chassis metal). The V5 4-layer GND plane makes the multiple ties ≈ one bond. RCA outer shells direct to chassis at the rear panel, never to circuit GND (AES48). HBR 2.2-4.7 Ω at the disc-adapter input ground tie = candidate retrofit, not default BOM. (Russell 2023, Ott §3.2.5, ADR-023 revised, ADR-030)
 6. **Mains transformer: distance + orientation > screening.** Place toroid at one chassis end, audio at the other. Both stereo channels physically adjacent. (Self EFV §16)
 7. **No RC roofing filter on the V5 phono input.** ADR-027 reversed the original roofing-filter rule on 2026-05-08 (SPICE A/B: any 47 pF–1 nF shunt cap × the AT-VM95E's 550 mH kills 20 kHz response — 1 nF → −15 dB at 20 kHz). Rely on cartridge LR + 47 kΩ load (114 dB natural RF rejection at 1.6 MHz) + OPA2210 EMIRR (about 46 dB at 900 MHz, ADR-027 Amendment 4) + short input traces with adjacent GND return. Don't add "insurance" caps at RCA hot→chassis — they resurrect the reversed failure mode. (A future *line-level* input ⇒ Self SSAD §18's 100 Ω + 220 pF; the phono path has no filter.) (Self SSAD §18, Ott §14.2, ADR-027 reversed)
@@ -92,7 +93,7 @@ Always model AT-VM95E as `L_CART 550m` + 47k load + 100p Cload.
 
 Before any `tsci export`, before any PR that touches `boards/tscircuit/**`, before saying "the board is ready":
 
-1. `bun run build`: exits 0 and its output does not contain `⚠ Build completed with errors`. `tsci build` exits 1 on build errors unless `--ignore-errors` is passed (cli 0.1.2490), and `scripts/build-board.ts` passes that status on. Read the output all the same: `routingDisabled` turns off the routing checks inside the build, so trace overlaps, via clearances and disconnected endpoints never reach its error count; `check:routing` grades them.
+1. `bun run build`: exits 0 and its output does not contain `⚠ Build completed with errors`. `tsci build` exits 1 on build errors unless `--ignore-errors` is passed (cli 0.1.2490), and `scripts/build-board.ts` passes that status on. Read the output all the same: `routingDisabled` turns off the routing checks inside the build (core 0.0.2491), so trace overlaps, via clearances and disconnected endpoints never reach its error count; `check:routing` grades them.
 2. `tsci check pin_specification <file>` on each board whose parts changed: output ends in `Errors: 0` (warnings OK if understood). `check:fab` does not run it.
 3. `bun run check:fab`, which reads the build on disk and runs, in this order:
    - Stage 0, one after another: `staleness`, `check:gates-selftest`, `check:defect-registry`, `check:unit-tests`.
@@ -101,13 +102,13 @@ Before any `tsci export`, before any PR that touches `boards/tscircuit/**`, befo
    - Stage 3, together: `check:copper`, `check:fabdfm`, `check:panel`, `check:gerber-erc`, `check:drill-labels`.
    - Stage 4: `check:spice-acceptance`.
 
-**Always pass the board file to `tsci check`.** With no file argument it silently falls back to `mainEntrypoint` = `boards/tscircuit/amplifier.circuit.tsx`, and since the MARK1 power/ground warning pair appears on every board the output looks plausible for whichever board you meant (found live 2026-08-12).
+**Always pass the board file to `tsci check`.** With no file argument it falls back to `mainEntrypoint` = `boards/tscircuit/amplifier.circuit.tsx` (cli 0.1.2490 says so in one "Using entrypoint from tscircuit config" line), and since the MARK1 power/ground warning pair appears on every board the output looks plausible for whichever board you meant (found live 2026-08-12).
 
-Three of the Stage 1 gates catch what the build and tscircuit's DRC cannot, and each also runs alone on named boards (`bun run check:octilinear <board>`):
+Three of the Stage 1 gates catch what the build does not check, and each also runs alone on named boards (`bun run check:octilinear <board>`):
 
 - `check:pin-connections` — datasheet pin-connection audit (manifests in `boards/tscircuit/pin-requirements.ts`, fail-closed). Netlist DRC only validates declared connections; this gate catches pins the datasheet requires connected that nobody declared (found live 2026-07-06: TPS7A4700 SENSE/OUT1/GND floating, preamp U3 spare channel open-loop, TAD5242 corner VSS pads floating — all on a green `check:fab`). When adding or rewiring any active part, update its manifest; an unclassified pin is a hard fail by design. Pins deliberately parked on single-port `_nc` dummy nets count as floating (correct for must-float pins like TPSM82913 SW).
-- `check:octilinear` — every built pcb_trace wire segment must be 0/45/90° (a hard style rule: free-angle slants are a regression even as the shortest via-to-via path). Walks post-transform world coords, so it also catches pcbPath frame mistakes invisible in source. Achieve straightness by aligning placement (pin rows/columns), then exact-45° for unavoidable bends. NB: the capacity-autorouter emits arbitrary-angle segments — an autorouted board fails this gate by design (V5 ships hand-routed only; the tape-adapter relayout landed 2026-07-06, so all 5 boards now pass). 45°-into-pad trap (found live 2026-07-10, preamp R7/R57): a 45° segment ending on one pad of a 1.02 mm-pitch passive (0603-class) is geometrically pinned to a line that passes 0.30 mm from the other pad's corner — with a 0.4 mm trace that's a 0.10 mm different-net gap (below the 0.127 floor, soft `check:copper` finding, invisible to JLC's checker). Both 45° directions kiss (symmetric corners). Fix pattern: bend early and enter the pad orthogonally for the last ~0.7 mm; riding a same-net trace lane into a shared pad junction is fine.
-- `check:crossings` — no two wire segments of different nets may cross on the same copper layer. tscircuit's DRC does not detect same-layer trace-trace crossings — found live 2026-07-06: 7 shorts on tape-adapter (I2S lanes × USB D± columns, DAC_OUT_R × DAC_OUT_L) and 1 on the shipped preamplifier (RIAA_OUT_L × the VGND Vbridge arm), all on zero-error builds. Same-net junctions are exempt (union-find over source connectivity). A failure here is a manufactured short: fix with a 2-via bridge on the other layer or replan the corridor.
+- `check:octilinear` — every built pcb_trace wire segment must be 0/45/90° (a hard style rule: free-angle slants are a regression even as the shortest via-to-via path). Walks post-transform world coords, so it also catches pcbPath frame mistakes invisible in source. Achieve straightness by aligning placement (pin rows/columns), then exact-45° for unavoidable bends. NB: the capacity-autorouter (0.0.1165) emits free-angle segments, so an autorouted board fails this gate unless the `simplify` reroute phase straightens it, as it did on three of the five boards on `tscircuit` 0.0.3313 (V5 ships hand-routed only; the tape-adapter relayout landed 2026-07-06, so all 5 boards now pass). 45°-into-pad trap (found live 2026-07-10, preamp R7/R57): a 45° segment ending on one pad of a 1.02 mm-pitch passive (0603-class) is geometrically pinned to a line that passes 0.30 mm from the other pad's corner — with a 0.4 mm trace that's a 0.10 mm different-net gap (below the 0.127 floor, soft `check:copper` finding, invisible to JLC's checker). Both 45° directions kiss (symmetric corners). Fix pattern: bend early and enter the pad orthogonally for the last ~0.7 mm; riding a same-net trace lane into a shared pad junction is fine.
+- `check:crossings` — no two wire segments of different nets may cross on the same copper layer. `@tscircuit/checks` 0.0.283 flags a crossing in its routing tier (`checkEachPcbTraceNonOverlapping`), but board-level `routingDisabled` switches that tier off at build, so this gate covers it; on 2026-07-06 it found 7 shorts on tape-adapter (I2S lanes × USB D± columns, DAC_OUT_R × DAC_OUT_L) and 1 on the shipped preamplifier (RIAA_OUT_L × the VGND Vbridge arm), all on zero-error builds. Same-net junctions are exempt (union-find over source connectivity). A failure here is a manufactured short: fix with a 2-via bridge on the other layer or replan the corridor.
 
 Advisory (review, don't block):
 - `tsci check routing-difficulty <file>` — any `<CongestedRegion probabilityOfFailure="X%">` with X ≥ 10% warrants placement adjustment.
@@ -120,23 +121,26 @@ If any hard gate fails, stop and fix; don't paper over with config edits. This i
 ## Silkscreen: emitted width, and the fleet title block (2026-08-10)
 
 - **Never judge silk from a render.** `dist/renders/<b>.png` and `<b>-fab.png` draw silk text
-  in a proportional sans; the gerber uses tscircuit's vector line alphabet, which is
-  **uppercase-only** and tracks at `0.4 × 0.7 × font_size`. Emitted width is
-  **`0.90 × font_size × charCount`** — roughly 1.7× what those PNGs show. Judge silk on
+  in a proportional sans; the gerber draws stock text in tscircuit's vector line alphabet
+  (`circuit-json-to-gerber` 0.0.126 with `@tscircuit/alphabet` 0.0.25), upper and lower case,
+  advancing **`0.692 × font_size`** per character with no extra letter spacing, so a string's
+  ink runs to about **`0.68 × font_size × charCount`**. Judge silk on
   `dist/renders/<b>-gerber-top.png` (`bun run render:gerber`, rendered from the shipped
   gerbers) or measure with `silkTextExtent` / `silkTextStrokes` from
   `scripts/lib/normalize-silkscreen.ts`. NB `silkTextStrokes` returns local coords —
   translate so the segment bbox centre lands at `anchor + (dx,dy)` before comparing to
   anything. This gap shipped real defects: title text printed inside the QUAD badge on two
   boards, and legend words struck through by the very line they labelled.
-- **Font size is the only stroke lever** (stroke = `font_size / 8`), so 1.2 mm is the hard
-  floor for any silk text (0.15 mm stroke). A 20-char string therefore cannot be narrower
-  than 21.65 mm.
+- **Font size is the only stroke lever** for stock text (writer 0.0.126 strokes at
+  `0.09 × font_size`), so `SILK_TEXT_FLOOR_FS` in `scripts/lib/normalize-silkscreen.ts`,
+  1.8 mm, is the floor that meets JLC's 0.15 mm stroke and 1.0 mm text height; the CAM raises
+  refdes and smaller fixed labels to it. A 20-character stock string at that floor is about
+  24.5 mm wide.
 - **Fleet title-block convention.** Board name above drawing number, centred on one axis,
-  ~1.0–1.1 mm ink gap, never split across the board. The number line (`M120xx GT ISS.1 2026`,
-  20 chars) is pinned at 1.2 → 21.65 mm, and that is the fleet measure: the name is sized
-  to fill it — 9 chars → 2.6, 12 chars → 2.0, 13 chars → 1.8 (emitted 21.7–22.6 mm). All
-  five boards match. Keep ≥1.5 mm to the QUAD badge and ≥1.0 mm to bodies/pads/holes.
+  ~1.0–1.1 mm ink gap, never split across the board. Neither is stock text: the name is
+  `<LetteringText cap={SILK.name}>` and the number line is the copper mark placed in
+  `boards/tscircuit/silk/copper-mark-windows.ts`, so the stock-text figures above do not size
+  them. Keep ≥1.5 mm to the QUAD badge and ≥1.0 mm to bodies/pads/holes.
 - **Refdes are CAM-placed, not source-placed** — `scripts/lib/normalize-silkscreen.ts` decides
   their final position at export. Don't fight them in source; change the placer. It tries
   label-to-label spacing at 0.40 mm first and falls back to 0.15 mm, so a wider gap can move a

@@ -2,9 +2,9 @@
 /**
  * Standalone Gerber + Excellon-drill export for fab.
  *
- * Calls the standalone circuit-json-to-gerber (the version pinned in package.json)
- * on each built dist/boards/tscircuit/<board>/circuit.json, so the inner layers
- * are always emitted; `tscircuit-cli export -f gerbers` is not used.
+ * Runs the CAM passes in memory, then the standalone circuit-json-to-gerber pinned
+ * in package.json (0.0.126; @tscircuit/cli 0.1.2490 bundles 0.0.123), on each built
+ * dist/boards/tscircuit/<board>/circuit.json; `tscircuit-cli export` is not used.
  *
  *   bun run export:gerbers                 # all boards → dist/fab/<board>.zip
  *   bun run export:gerbers amplifier       # one board
@@ -14,7 +14,7 @@
  * dist/fab/<board>.zip (JLCPCB uploads the zip directly).
  *
  * Exit non-zero if any board's circuit.json is missing, or any >=4-layer board is
- * missing/empty In1_Cu or In2_Cu (the exact regression the old cli patch guarded).
+ * missing/empty In1_Cu or In2_Cu.
  */
 import {
   convertCircuitJsonToExcellonDrillCommandLayers,
@@ -42,7 +42,7 @@ import {
   OUTER_PAD_GAP_FLOOR_MM,
 } from "./lib/gerber-antipads"
 import { normalizeExcellon } from "./lib/normalize-excellon"
-import { expandPillMaskMargins, normalizeMaskDetailed } from "./lib/normalize-mask"
+import { maskOpeningShortfalls } from "./lib/normalize-mask"
 import { applyBadgeRelief } from "./lib/badge-relief"
 import { applyPanelCam } from "./lib/panelize"
 import { buildFabNotes } from "./lib/fab-notes"
@@ -102,8 +102,8 @@ for (const board of targets) {
 
   // CAM-style normalization (in-memory only; the on-disk circuit.json stays as
   // design intent). Silk: stroke clamp + pad/hole clip + component-anchored
-  // refdes placement. Paste: strip plated-hole + gold-finger paste, snap any
-  // displaced aperture onto its pad (core transform-bug guard). Closes the
+  // refdes placement. Paste: drop plated-hole paste, fail on any finger paste,
+  // snap displaced apertures, apply the stencil policy. Closes the
   // JLCDFM silk + paste findings (reports 2026-07-07). See lib/normalize-*.ts.
   // Refdes size and the v3 rules: the board's own pcbStyle; the panel keeps each board's finished
   // size and applies the rules to the instances whose board asks for them.
@@ -136,9 +136,9 @@ for (const board of targets) {
     failed = true
   }
   const { circuitJson: pasteNormalized, stats: paste } = normalizePaste(silkNormalized)
-  if (paste.droppedPlatedHole || paste.droppedFinger || paste.snapped || paste.replacedCore) {
+  if (paste.droppedPlatedHole || paste.snapped) {
     console.log(
-      `  ${board} paste: kept ${paste.kept}, dropped ${paste.droppedPlatedHole} plated-hole + ${paste.droppedFinger} finger${paste.snapped ? `, ⚠ ${paste.snapped} snapped-to-pad` : ""}`,
+      `  ${board} paste: kept ${paste.kept}, dropped ${paste.droppedPlatedHole} plated-hole${paste.snapped ? `, ⚠ ${paste.snapped} snapped-to-pad` : ""}`,
     )
     for (const n of paste.notes) console.log(`    · ${n}`)
   }
@@ -147,10 +147,8 @@ for (const board of targets) {
     failed = true
   }
   const { circuitJson: drillNormalized, stats: drills } = normalizeDrills(pasteNormalized)
-  if (drills.droppedDuplicateVias || drills.droppedViasInPlatedHoles || drills.conflicts.length) {
-    console.log(
-      `  ${board} drills: dropped ${drills.droppedDuplicateVias} duplicate via(s) + ${drills.droppedViasInPlatedHoles} via(s) inside plated holes`,
-    )
+  if (drills.droppedViasInPlatedHoles || drills.notes.length) {
+    console.log(`  ${board} drills: dropped ${drills.droppedViasInPlatedHoles} via(s) inside plated holes`)
     for (const n of drills.notes) console.log(`    · ${n}`)
   }
   if (drills.conflicts.length) {
@@ -159,13 +157,13 @@ for (const board of targets) {
   }
 
   // Pours: keep every plated hole clear of both inner planes (the solver bonds
-  // same-net holes solid). After normalizeDrills, so the hole and via set is deduped.
+  // same-net holes solid). After normalizeDrills, so no via sits inside a plated hole.
   const { circuitJson: poursNormalized, stats: pours } = normalizePours(drillNormalized, board)
 
   // F-A: the carve is net-blind, so it can delete the ONLY bond a plated hole
   // has (PSU C5.pin1 shipped floating, 2026-07-27). Hard-fail rather than emit
   // an artifact with a floating pad; the fix belongs in the board source, and
-  // skipping the carve instead would re-open F0's plane-to-plane short.
+  // skipping the carve instead would bond same-net barrels to the planes.
   if (pours.orphans.length) {
     for (const line of formatSoleBondOrphans(pours.orphans, board)) console.error(`  ✗ ${line}`)
     failed = true
@@ -204,14 +202,13 @@ for (const board of targets) {
 
   // normalizeSilkscreen works on a loose local element type; the gerber lib
   // types its input strictly. The data is a parsed circuit.json either way.
-  const pillMasks = expandPillMaskMargins(circuitJson)
-  const cj = pillMasks.circuitJson as AnyCircuitElement[]
+  const cj = circuitJson as AnyCircuitElement[]
   const gerberLayers = convertCircuitJsonToGerberCommands(cj)
   const gerberFiles = stringifyGerberCommandLayers(gerberLayers)
   const drillLayers = convertCircuitJsonToExcellonDrillCommandLayers({ circuitJson: cj })
 
-  // The regression the old cli patch existed to prevent: 4-layer boards silently
-  // exporting without In1_Cu/In2_Cu. Require both keys present AND non-empty.
+  // A 4-layer board must not export without In1_Cu/In2_Cu. Require both keys
+  // present AND non-empty.
   let innerOk = innerCopperPresent(gerberFiles, numLayers)
   if (!innerOk) {
     console.error(`✗ ${board}: ${numLayers}-layer board missing/empty inner copper (In1_Cu/In2_Cu).`)
@@ -219,9 +216,8 @@ for (const board of targets) {
   }
 
   // F0 guard: assert every plated hole inside an inner plane is antipadded in the
-  // EMITTED gerber (parses the In*_Cu the normalizePours output produced). Catches
-  // the flood-over-barrel short that no circuit-json gate can see. Runs on every
-  // export + in --check mode.
+  // EMITTED gerber (parses the In*_Cu the normalizePours output produced). Runs on
+  // every export + in --check mode.
   if (numLayers >= 4) {
     const anti = checkPlatedHoleAntipads(cj, gerberFiles)
     const per = Object.entries(anti.perPlane)
@@ -309,15 +305,10 @@ for (const board of targets) {
     }
     if (layer === "F_Mask" || layer === "B_Mask") {
       const side = layer === "F_Mask" ? ("top" as const) : ("bottom" as const)
-      const { gbr, stats } = normalizeMaskDetailed(content, cj, side)
-      content = gbr
-      if (stats.npthExpanded || pillMasks.pillsExpanded) {
-        console.log(`  ${board} ${layer}: NPTH-expanded ${stats.npthExpanded}, pill margin set on ${pillMasks.pillsExpanded}`)
-        for (const n of stats.notes) console.log(`    · ${n}`)
-      }
-      if (stats.failures.length) {
+      const shortfalls = maskOpeningShortfalls(content, cj)
+      if (shortfalls.length) {
         failed = true
-        for (const f of stats.failures) console.error(`  ✗ ${board} ${layer} mask: ${f}`)
+        for (const f of shortfalls) console.error(`  ✗ ${board} ${layer} mask: ${f}`)
       }
       // Mask-relief QUAD badges (front face only) — gold panel, green letters.
       const badge = applyBadgeRelief(content, cj, board, side)

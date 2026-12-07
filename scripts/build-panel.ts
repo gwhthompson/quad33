@@ -5,22 +5,19 @@
  *
  *   bun run build:board panel  # writes dist/boards/tscircuit/panel/circuit.json
  *
- * Why merge instead of tscircuit's native <panel> (decided 2026-07-08 after a
- * working native prototype): the panel-context build has two upstream
- * placement bugs that corrupt REAL copper, both invisible until a per-instance
- * geometric diff against the standalone builds was run —
- *   1. edge-anchor placement (pcbBottomEdgeY / pcbRightEdgeX, used by every
- *      J1 edge connector) resolves at BOARD-LOCAL coordinates under a panel:
- *      all four card boards' finger pads landed unoffset, scattered across
- *      other instances' areas;
- *   2. pcbPack stage groups (preamplifier) re-run in panel context and apply
- *      the board's X offset twice (43 components at 2·pcbX, Y correct).
- * Fixing either at source would change how the verified boards resolve their
- * own placement frames (J1-anchored pcbPath traces are written board-absolute
- * BECAUSE of the edge-anchor mechanism) — an unacceptable re-verification cost
- * for boards that are DFM-clear (JLCDFM round 3). Merging sidesteps the whole
- * class: panel geometry is the round-3-verified per-board content BY
- * CONSTRUCTION, translated by the panel-spec offsets.
+ * Why merge instead of tscircuit's native <panel>: on @tscircuit/core 0.0.2491
+ * three placement faults move real copper under a panel.
+ *   1. A part anchored to the card's edge (pcbBottomEdgeY / pcbRightEdgeX, every
+ *      J1 edge connector) stays in the card's own frame.
+ *   2. A copper pour `outline` stays in the card's own frame.
+ *   3. A group positioned with `calc(board.minX ...)` (the preamplifier's) takes
+ *      the board offset twice.
+ * Each can be worked round in the board source, but two boards' pours then differ
+ * slightly from their standalone builds. The furniture falls short too:
+ * `<paneltab>` refuses an outline that is not a rectangle (core 0.0.2491), and
+ * circuit-json-to-gerber 0.0.126 draws only the panel rectangle in Edge_Cuts.
+ * Merging makes panel geometry the verified per-board content BY CONSTRUCTION,
+ * translated by the panel-spec offsets.
  *
  * What this does per instance (spec: boards/tscircuit/panel-spec.ts):
  *   - loads dist/fab/<board>/fab.circuit.json — the POST-CAM as-fabricated board,

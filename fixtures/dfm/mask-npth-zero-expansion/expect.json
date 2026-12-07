@@ -1,14 +1,13 @@
 {
   "class": "mask-opening-equals-feature",
-  "consumer": "normalizeMask",
+  "consumer": "maskExpansion",
   "pending": false,
   "board": "masknpth",
-  "description": "F12 / round-1 class 7 Class A: a soldermask opening emitted at exactly the drill diameter (zero pull-back), so the mask edge sits on the hole edge and can overhang. DEFECT: the PSU's \u00d83.2 mm corner NPTH, whose F_Mask aperture is `%ADD38C,3.200000*%` flashed at the hole centre, as the writer emits it. The pass must expand the opening to drill + 2 x 0.148 mm = \u00d83.496 (NPTH_MASK_CLEARANCE_PER_SIDE) and retire the now-unused \u00d83.2 aperture def. CLEAN: the identical gerber with the aperture already at \u00d83.496000, outside DIA_TOL 0.003 mm of the 3.2 mm drill, so no match, no expansion, and the input string is returned byte-for-byte (the pass's idempotency proof).",
+  "description": "F12 / round-1 class 7 Class A: a soldermask opening emitted at exactly the drill diameter (zero pull-back), so the mask edge sits on the hole edge and can overhang. DEFECT: the PSU's Ø3.2 mm corner NPTH with its F_Mask aperture `%ADD38C,3.200000*%` flashed at the hole centre, as the writer emits it when the `<hole>` sets no solderMaskMargin. The check:fabdfm mask-expansion rule must flag it. CLEAN: the identical gerber with the aperture at Ø3.496000, drill + 2 x 0.148 mm (NPTH_MASK_CLEARANCE_PER_SIDE), as the writer emits it from solderMaskMargin 0.148 mm, which must pass with no finding.",
   "defect": {
-    "minNpthExpanded": 1
+    "minHard": 1
   },
   "clean": {
-    "maxNpthExpanded": 0,
-    "expectByteNoOp": true
+    "maxFindings": 0
   }
 }

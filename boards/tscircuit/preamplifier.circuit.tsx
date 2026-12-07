@@ -173,7 +173,7 @@ const pinX = (n: number) =>
   halfSpan +
   preamp.pinPositions.find((p) => p.pin === n)!.offset
 
-// tscircuit's calc() exposes board.minX, maxX, minY and maxY but no centre, so cx() turns an offset
+// calc() in @tscircuit/core 0.0.2491 exposes board.minX, maxX, minY and maxY, so cx() turns an offset
 // from the board's centre into a calc string through board.minX.
 const HALF_W = preamplifierWidth / 2  // 44.45 mm
 const cx = (offset_mm: number) =>
@@ -410,8 +410,8 @@ const Channel = ({ ch }: { ch: ChannelCfg }) => {
           connections={{ pin1: `net.${inNet}`, pin2: n("CART") }}
           supplierPartNumbers={{ jlcpcb: [JLC.c470n_1206] }} />
         {/* R1 and R2 as one group, mirrored between the channels by rotation. Children take explicit
-            coordinates: on a nested group that is not a subcircuit, tscircuit's packing collapses the
-            group's bounds to a single part. */}
+            coordinates: on @tscircuit/core 0.0.1245, packing a nested group that is not a subcircuit
+            collapsed its bounds to a single part. */}
         <group name={`load_div_${s}`}
           pcbX={s === "L" ? -6.07 : 3.07} pcbY={-1.58}
           pcbRotation={s === "L" ? "0deg" : "180deg"}
@@ -640,24 +640,26 @@ export const PreamplifierBoard = () => (
 
     {/* U3's pins 1, 2 and 5 are VGND: the follower's output, its feedback and the spare channel's
         reference. Pins 1 and 2 join on top, because vias at the 0.5 mm pin pitch would overlap. The
-        link to pin 5 runs in U3's frame, down a via, along the bottom under the exposed pad and up
-        again. It carries the right channel's whole VGND arm, so it is 0.4 mm wide like the trunk;
-        its stub at pin 5 passes close to IN2_NEG's pad, so do not move that via or widen this
-        trace. The only metal the two channels' VGND arms share is the OUTA pad and its barrel. */}
+        link to pin 5 runs in U3's frame, down a via, along the bottom under the exposed pad to the
+        right arm's via at pin 5. It carries the right channel's whole VGND arm, so it is 0.4 mm wide
+        like the trunk; the right arm's stub at pin 5 passes close to IN2_NEG's pad, so do not move
+        that via or widen these traces. The only metal the two channels' VGND arms share is the OUTA
+        pad and its barrel.
+        Core drills a via at every via point of every trace, so where two traces meet at one via only
+        one declares it. The other is a pcbPaths run that ends there on the bottom: a pcbPath would
+        append its end pad on the bottom layer too, and pcbPaths appends nothing. */}
     <trace name="U3.OUTA--U3.IN1_NEG" from=".U3 > .OUTA" to=".U3 > .IN1_NEG" pcbPath={[
       { x: -1.407, y: 0.75 },
       { x: -1.407, y: 0.25 },
     ]} />
-    <trace name="U3.OUTA--U3.IN2_POS" from=".U3 > .OUTA" to=".U3 > .IN2_POS" thickness={0.4} pcbPath={[
+    <trace name="U3.OUTA--U3.IN2_POS" from=".U3 > .OUTA" to=".U3 > .IN2_POS" thickness={0.4} pcbPaths={[[
+      ".U3 > .OUTA",
       { x: -1.407, y: 0.75, via: true, toLayer: "bottom" },
       { x: -1.407, y: 0.75 },
       { x: -1.407, y: -0.15 },
       { x: -0.707, y: -0.85 },
       { x: 1.407, y: -0.85 },
-      { x: 1.407, y: -0.85, via: true, toLayer: "top" },
-      { x: 1.407, y: -0.85 },
-      { x: 1.407, y: -0.75 },
-    ]} />
+    ]]} />
     {/* U3's spare channel B is a follower: IN2_POS holds VGND and IN2_NEG ties to OUTB. OUTB must
         not join VGND, where it would fight OUTA, and a channel left open rails on its own offset. */}
     <trace name="U3.IN2_NEG--U3.OUTB" from=".U3 > .IN2_NEG" to=".U3 > .OUTB" pcbPath={[
@@ -1090,14 +1092,15 @@ export const PreamplifierBoard = () => (
 
     {/* The left arm runs on the bottom from the OUTA via to a via in C8.pin2's pad and continues to
         the hub as C8's own arm. It passes under HF_OUT_L on the other outer layer, with both inner
-        planes between them. */}
-    <trace name="U3.OUTA--C8.pin2" from=".U3 > .OUTA" to=".C8 > .pin2" thickness={0.4} pcbPath={[
-      { x: -1.407, y: 0.75, via: true, toLayer: "bottom" },
-      { x: -1.407, y: 0.75 },
-      { x: -6.018, y: 0.75 },
+        planes between them. It is authored from C8.pin2 and ends on the OUTA via, which the pin 5
+        link drills. */}
+    <trace name="U3.OUTA--C8.pin2" from=".U3 > .OUTA" to=".C8 > .pin2" thickness={0.4} pcbPaths={[[
+      ".C8 > .pin2",
+      { x: -15.755, y: -8.987, via: true, toLayer: "bottom" },
       { x: -15.755, y: -8.987 },
-      { x: -15.755, y: -8.987, via: true, toLayer: "top" },
-    ]} />
+      { x: -6.018, y: 0.75 },
+      { x: -1.407, y: 0.75 },
+    ]]} />
     {/* The right arm leaves pin 5, the same VGND node reached through the bridge under U3, on one
         45° to the plunge into the C53 hub. The board query server's describe_net VGND then reports
         two connectivity components, because pin 5 is not a declared VGND member; the copper is
@@ -1114,7 +1117,8 @@ export const PreamplifierBoard = () => (
       { x: 12.1047, y: -21.0768 },
     ]} />
     {/* R12 to the left hub: down a via at pin 2, north on the bottom along x = −24.66, and a short
-        45° into the hole. R3 chains onto the same via. Authored in R12's frame, turned 90°:
+        45° into the hole. R3's run is authored from R3.pin2 and ends on the same via. Both are
+        authored in R12's frame, turned 90°:
         world x = −24.66 − py, world y = −14.1 + px. */}
     <trace name="R12.pin2--C3.pin2" from=".R12 > .pin2" to=".C3 > .pin2" thickness={0.4} pcbPath={[
       { x: 0.825, y: 0, via: true, toLayer: "bottom" },
@@ -1139,13 +1143,13 @@ export const PreamplifierBoard = () => (
       { x: 2.295, y: -35.74 },
       { x: 2.295, y: -34.81 },
     ]} />
-    <trace name="R12.pin2--R3.pin2" from=".R12 > .pin2" to=".R3 > .pin2" thickness={0.4} pcbPath={[
-      { x: 0.825, y: 0.0, via: true, toLayer: "bottom" },
-      { x: 0.825, y: 0.0 },
-      { x: 2.295, y: -1.47 },
+    <trace name="R12.pin2--R3.pin2" from=".R12 > .pin2" to=".R3 > .pin2" thickness={0.4} pcbPaths={[[
+      ".R3 > .pin2",
+      { x: 2.295, y: -5.83, via: true, toLayer: "bottom" },
       { x: 2.295, y: -5.83 },
-      { x: 2.295, y: -5.83, via: true, toLayer: "top" },
-    ]} />
+      { x: 2.295, y: -1.47 },
+      { x: 0.825, y: 0 },
+    ]]} />
 
     {/* C83, the HT bulk capacitor, takes HT and GND from the planes through vias in its pads, so it
         needs no trace and can sit anywhere along them. It sits east of C59 so that its body clears

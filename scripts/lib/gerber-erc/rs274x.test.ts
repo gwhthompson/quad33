@@ -105,7 +105,7 @@ describe("primitives the fleet actually ships", () => {
 
   test("HORZPILL macro expands to a centre rect plus two end discs", () => {
     // VERBATIM body from dist/fab/amplifier/amplifier-F_Cu.gbr, including the
-    // emitter's unterminated comment on the "$4" line. Do not "tidy" this — the
+    // emitter's (circuit-json-to-gerber 0.0.126) unterminated comment on the "$4" line. Do not "tidy" this — the
     // missing '*' is load-bearing (see the absorption test below).
     const body = [
       "%AMHORZPILL*",

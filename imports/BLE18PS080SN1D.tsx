@@ -9,6 +9,10 @@ export const BLE18PS080SN1D = (props: ChipProps<typeof pinLabels>) => {
   return (
     <chip
       pinLabels={pinLabels}
+      pinAttributes={{
+        pin1: { isPassive: true, requiresGround: false },
+        pin2: { isPassive: true, requiresGround: false },
+      }}
       supplierPartNumbers={{
   "jlcpcb": [
     "C3764407"

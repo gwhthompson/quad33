@@ -7,7 +7,7 @@ first" lever.
 
 > Empirically characterised + source-verified 2026-06-02 against `@tscircuit/core` 0.0.1282,
 > `@tscircuit/props` 0.0.542, `@tscircuit/capacity-autorouter` 0.0.529 (patched), and
-> written because the `connections=` form is a footgun (see below).
+> written because the `connections=` form takes port selectors, not net names (see below).
 >
 > State on 30 Nov 2026: the `index.js` line numbers below are from core 0.0.1282, the
 > autorouter patch named above has been retired, and no board in this repository autoroutes.
@@ -25,15 +25,14 @@ There are **two** ways to assign a connection to a phase, and they resolve throu
 | a **net** (by name) | `routingPhaseIndex={N}` **on the `<net>` element** | `connection.name === net.source_net_id` (core `connectionIsInRoutingPhase`, index.js:19114) |
 | an explicit **`<trace>`** | `routingPhaseIndex={N}` on the `<trace>`, **or** `<autoroutingphase connections={[…]}>` whose strings are **port/endpoint selectors** | `traceHasEndpointMatchingConnectionSelector` over `<trace>` port-path selectors (index.js:18844) |
 
-**`<autoroutingphase connections={["MY_NET"]}>` does NOT match net names.** The `connections`
-strings are matched against **explicit `<trace>` endpoints** via `convertPortSelectorToEndpointKey`,
-and `getTracePortPathSelectors()` *explicitly filters out* any selector containing `net.`
-(index.js:5205-5208). On a **pure net-membership board (no `<trace>` elements)** the
-connection-targeted phase matches nothing → its filtered SimpleRouteJson has 0 connections →
-the phase is `continue`-skipped (index.js:20223) → the unphased (null) plan routes everything →
-**output is byte-identical to no phasing (silently inert).** This burned an earlier session: three
-`<autoroutingphase connections={["AMP_OUT","VGND","OUT_POST_R"]}>` configs all produced identical
-no-ops before the net-name path (below) was found.
+**`<autoroutingphase connections={["MY_NET"]}>` does not phase a net.** As tscircuit's element
+page documents, the `connections` strings are port selectors matched against **explicit `<trace>`
+endpoints** via `convertPortSelectorToEndpointKey`, and `getTracePortPathSelectors()` leaves out
+any selector containing `net.` (index.js:5205-5208). On a **pure net-membership board (no
+`<trace>` elements)** a connection-targeted phase therefore matches nothing, its filtered
+SimpleRouteJson has 0 connections, the phase is skipped (index.js:20223) and the unphased (null)
+plan routes everything, so the output is the same as with no phasing. To phase a net, use the
+net-name path below.
 
 ## Phasing a net — the form that actually works on connection-wired boards
 
@@ -130,15 +129,17 @@ Takeaways, all empirically grounded:
 - **`routingDisabled` + `pcbPath` manual route** — viable as a last resort, but the disabled cluster
   must be a **`<group subcircuit routingDisabled>`** (not a plain group): only a *descendant subcircuit's*
   hand-routed copper is re-imported as an obstacle for the board pass (`descendantTraces` requires
-  `subcircuit_id !== parent`, index.js:14475). A plain `routingDisabled` group's pcbPath copper is **not**
-  an obstacle → the main router can run copper over it. Two caveats: you must `pcbPath` *every* internal
-  net (a disabled scope autoroutes nothing, silently), and `routingDisabled` also turns off routing-DRC
-  for that scope (index.js:22818) — hand routes aren't clearance-checked.
+  `subcircuit_id !== parent`, index.js:14475). On core 0.0.1282 a plain `routingDisabled` group's pcbPath copper
+  was **not** an obstacle, so the main router could run copper over it. Two caveats: you must `pcbPath` *every* internal
+  net (a disabled scope autoroutes nothing), and `routingDisabled` also turns off routing-DRC
+  for that scope (core 0.0.2491 index.js:169187, :169201), so the build does not clearance-check
+  hand routes.
 - **`groupMode: "sequential-trace"`** (`autorouter={{ local: true, groupMode: "sequential-trace" }}`)
-  routes explicit/synthesized traces one-at-a-time in **document order**. **Two traps:** (a) the token
-  is **hyphenated** — `"sequential_trace"` (underscore) is silently accepted by the props enum but
-  never matched by core (it compares `=== "sequential-trace"`, index.js:20830), so it's a no-op; (b)
-  even correctly spelled it routes each trace independently and **fails plane/island nets** (on the
+  routes explicit/synthesized traces one-at-a-time in **document order**. **Two limits:** (a) on
+  core 0.0.2491 it is a deprecated legacy mode: in either spelling, as a preset or as `groupMode`,
+  core reports a `source_invalid_component_property_error` unless the platform sets
+  `allowLegacyAutorouters` (index.js:165130-165148, :165349-165356); (b)
+  where it ran (core 0.0.1282) it routed each trace independently and **failed plane/island nets** (on the
   amp: 29 traces, 2 DRC "Failed to route net islands for GND/VGND", ~2× wire length). Not useful for
   plane-heavy audio boards.
 - **`effort`** (`autorouterEffortLevel="Nx"`, default 1) scales the rip budget — a convergence lever

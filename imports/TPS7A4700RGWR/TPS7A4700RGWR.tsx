@@ -1,4 +1,5 @@
 import type { ChipProps } from "tscircuit"
+import { pinAttributesFromManifest } from "../../boards/tscircuit/pin-requirements"
 
 const pinLabels = {
   pin1: ["OUT1"],
@@ -46,6 +47,12 @@ export const TPS7A4700RGWR = (props: ChipProps<typeof pinLabels>) => {
   return (
     <chip
       pinLabels={pinLabels}
+      pinAttributes={pinAttributesFromManifest("TPS7A4700RGWR", {
+        IN1: "power",
+        IN2: "power",
+        GND: "ground",
+        EP: "ground",
+      })}
       schPinArrangement={{
         leftSide: { pins: ["IN1", "IN2", "EN", "NR"], direction: "top-to-bottom" },
         rightSide: { pins: ["OUT1", "OUT2", "SENSE"], direction: "top-to-bottom" },

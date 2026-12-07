@@ -182,7 +182,7 @@ const Refdes = ({ of }: { of: string }) => {
   const { dx, dy, r } = REFDES[of]!
   return <silkscreentext text={of} pcbX={PL[of]!.x + dx} pcbY={PL[of]!.y + dy} pcbRotation={r ?? 0} fontSize={1.4} anchorAlignment="center" layer="top" />
 }
-/** Silk legend text, right-aligned on x (its centre from the emitted width, 0.9 x font x characters). */
+/** Silk legend text, centred half of 0.9 x font x characters left of `right`. */
 const Legend = ({ text, right, y }: { text: string; right: number; y: number }) => (
   <silkscreentext text={text} pcbX={right - (0.9 * 1.4 * text.length) / 2} pcbY={y} fontSize={1.4} anchorAlignment="center" layer="top" />
 )
@@ -203,7 +203,7 @@ const PlusMark = ({ of, dx, dy }: { of: Place; dx: number; dy: number }) => {
 type Corner = string | readonly [number, number] | readonly [number, number, "top" | "bottom"]
 const pin = (ref: string) => `.${ref.replace(".", " > .")}`
 /** One hand-drawn run from a pad (the floorplan's routes). `to` is a pad, or "net.X" for a run that ends
- *  on another run of its net at its last corner. core reads pcbPath in the from-part's own frame,
+ *  on another run of its net at its last corner. core 0.0.2491 reads pcbPath in the from-part's frame,
  *  so each corner is carried into it here. */
 const Run = ({ from, to, via = [], w = 0.3, name }: { from: string; to: string; via?: Corner[]; w?: number; name?: string }) => {
   const at = PL[from.split(".")[0]!]!

@@ -4,7 +4,8 @@
  *
  * It reads the built circuit.json in world coordinates, so it also catches frame mistakes in hand-drawn
  * pcbPath coordinates that the source does not show. Boards are found in dist/. tscircuit's autorouter
- * draws free-angle segments, so an autorouted board fails this gate, and every board is routed by hand.
+ * (capacity-autorouter 0.0.1165) draws free-angle segments unless its `simplify` reroute phase runs,
+ * so an autorouted board can fail this gate, and every board is routed by hand.
  *
  * Usage: bun run scripts/check-octilinear.ts [board ...]   (default: every built board)
  */

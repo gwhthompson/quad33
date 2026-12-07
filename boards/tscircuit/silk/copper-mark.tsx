@@ -91,17 +91,23 @@ export const CopperMark = (props: CopperMarkProps) => {
   const copperBottom = Math.min(...ringYs)
   const copperTop = Math.max(...ringYs)
   const gndPorts: string[] = []
-  const pinAttributes: Record<string, { mustBeConnected?: true; doNotConnect?: true }> = {}
+  const pinAttributes: Record<
+    string,
+    { mustBeConnected?: true; requiresGround?: true; isPassive?: true; doNotConnect?: true }
+  > = {}
   for (const g of geom.groups)
     for (const p of g.ports) {
       if (g.gndBonded) gndPorts.push(p)
-      pinAttributes[p] = g.gndBonded ? { mustBeConnected: true } : { doNotConnect: true }
+      pinAttributes[p] = g.gndBonded
+        ? { mustBeConnected: true, requiresGround: true, isPassive: true }
+        : { doNotConnect: true }
     }
   return (
     <>
       <chip
         name={name}
         doNotPlace
+        isSmt={false}
         /* No symbol on the sheet: this is artwork, not a part. Honoured by core
            (Chip.doInitialSchematicComponentRender early-returns on the flag). */
         noSchematicRepresentation
@@ -144,10 +150,9 @@ export const CopperMark = (props: CopperMarkProps) => {
           watches. No pcbPath — like every pour-bonded pad on the fleet, the
           copper bond is the via array below, not a route. */}
       {gndPorts.map((p) => (
-        /* The list key rides a Fragment, not the <trace>: core READS props.key on
-           a trace, so a keyed one logs React's "`key` is not a prop" warning
-           (measured — 2 per build), while a keyless list logs React's missing-key
-           warning. Wrapping is the only spelling that emits neither. */
+        /* The list key rides a Fragment, not the <trace>: on @tscircuit/core 0.0.2491
+           a keyed trace logs React's "`key` is not a prop" warning, and a keyless list
+           logs React's missing-key warning. Wrapping emits neither. */
         <Fragment key={`gt${p}`}>
           <trace name={`${name}.${p}--GND`} from={`.${name} > .${p}`} to="net.GND" />
         </Fragment>

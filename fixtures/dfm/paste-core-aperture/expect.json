@@ -2,7 +2,7 @@
   "class": "paste-core-aperture-on-policy-land",
   "consumer": "pasteCoverage",
   "pending": false,
-  "description": "Core's own paste on a land the stencil policy owns. DEFECT, lifted from the raw @tscircuit/core 0.0.2491 build: tape U2 (TPSM82912) pin18, a notched polygon land carrying core's 0.7-inset polygon aperture (45.8 % of the land), and amplifier K52 (CPC1117N) pin1, a rotated pill carrying core's 0.7-linear pill (49.0 %). The check:fabdfm pad-underpasted rule must flag both. The case also runs the defect through normalizePaste, which must replace both apertures (rule 5 slabs, rule 5b inscribed rect) and leave no gap. CLEAN is that corrector output, which must pass and regenerate identically on a second run.",
+  "description": "Core's default-inset paste on a polygon or rotated-pill land. DEFECT, lifted from the raw @tscircuit/core 0.0.2491 build: tape U2 (TPSM82912) pin18, a notched polygon land carrying core's 0.7-inset polygon aperture (45.8 % of the land), and amplifier K52 (CPC1117N) pin1, a rotated pill carrying core's 0.7-linear pill (49.0 %). The check:fabdfm pad-underpasted rule must flag both, and normalizePaste's coverage floor must fail both. CLEAN is core's paste at solderPasteMargin={0}, the land itself on both pads, which must pass and leave normalizePaste's paste unchanged.",
   "defect": {
     "minGaps": 2
   },

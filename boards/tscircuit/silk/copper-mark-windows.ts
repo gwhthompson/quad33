@@ -8,11 +8,9 @@
  *     each window so the mark reads as gold artwork on a dark field instead of
  *     dissolving into the fill.
  *
- * WHY A CAM PASS AND NOT A KEEPOUT: the pour solver's obstacle set is smtpad,
- * plated_hole, via, trace, hole, cutout, not `pcb_keepout` (in
- * @tscircuit/copper-pour-solver/dist), and same-net pads are never
- * carved at all, so a GND lettering pad inside a GND pour simply MERGES with it
- * and the mark disappears. The window must therefore be cut after the solver, in
+ * THE WINDOW: a GND lettering pad inside a GND pour joins it, as the pour solver
+ * intends for same-net pads, so without a window the mark disappears. The window
+ * is cut by the CAM pass after the solver, in
  * the same place the plane antipads are cut, with the result written
  * back to `dist/fab/<board>/fab.circuit.json` so every downstream gate reasons
  * about post-CAM truth (this is exactly why the mask-relief badge was dropped:
