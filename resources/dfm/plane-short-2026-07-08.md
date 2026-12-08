@@ -3,6 +3,8 @@
 These are the passages of the project's manufacturing audit and project record that describe F0, the short found on 8 July 2026 between the inner ground and supply planes at every plated hole on all five boards, quoted as recorded.
 The round's other findings and pointers to working files are left out.
 
+The files of 8 July, [kept in `fixtures/`](../../fixtures/dfm/live-snapshots/README.md), have 85 plated holes inside plane copper, 20 of them on the preamplifier, where the audit below counts 18 and 83 in all: the check of 8 July tested each hole's centre, and two preamplifier holes whose centres fell in a gap of the pour, with copper still touching their barrels, were found when it began testing the whole hole.
+
 ## The project record, 8 July 2026
 
 **Round-2 DFM remediation + structural gate suite: COMPLETE 2026-07-08 (F0–F16), awaiting JLCDFM round 3.** Round-2 triage found and fixed THREE manufactured-short classes invisible to both JLCDFM (netlist-blind) and the old gates: **F0** inner-plane pours flooded every plated-hole barrel (GND×HT bridge, all 5 boards: copper-pour-solver never carves `pcb_plated_hole`; `layers:["top","bottom"]` describes pad copper, not the barrel).
